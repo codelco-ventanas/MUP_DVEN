@@ -191,6 +191,7 @@ footer b{color:var(--g)}
 @media(max-width:1300px){.mg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){.mg{grid-template-columns:1fr;margin:0 10px 10px}.mg>.bn{grid-column:1!important}.mg>.bn.cv{order:1}.mg>.cvc{order:2}.mg>.bn.ap{order:3}.mg>.bn.full{display:none}.mg>.apc{order:4}}
 .mg{gap:6px}.mg .pc ul{padding:5px}.mg .lv2+.lv2,.mg .cvc .lv2+.lv2{margin-top:4px}.mg .l2b{padding:3px 6px 0}.mg .l2h{margin-bottom:2px}.mg .vd{padding:2px 8px;margin-top:2px}.mg .ph{min-height:32px;padding:2px 8px}.mg .addp{padding:4px 10px}
+@media(min-width:1001px){.mg{grid-template-rows:auto 1fr auto 1fr;align-content:stretch}}
 </style>
 </head>
 <body>
@@ -322,7 +323,7 @@ const procBlk=c=>{const num=NUM[c.id],o=EXP.has(c.id);
 const card=(g,k)=>`<article class="pc ${k}"><div class="ph"><button type="button" class="phb" data-open="${esc(g.id)}"><span class="pn">${NUM[g.id]}</span><span class="pt">${esc(g.nombre)}</span></button>${rp(g)}</div><ul>${kidsOf(g.id).map(c=>`<li class="lv2">${procBlk(c)}</li>`).join('')}<li class="lv2">${addForm('p',g.id,'proceso')}</li></ul></article>`;
 const view=document.getElementById('view'),kp=document.getElementById('kp');
 const kchip=(f,b,l,s,d)=>`<button type="button" ${f?`data-f="${f}" aria-pressed="${F===f}"`:'class="av" tabindex="-1"'}><span class="kn">${d?`<i class="d ${d}"></i>`:''}<b>${b}</b></span><span class="kt"><span class="lf">${l}</span><span class="ls">${s}</span></span></button>`;
-function render(){
+let render=function(){
  numerar();const r=root();if(!r){view.innerHTML='';return}
  document.querySelectorAll('.tabs [data-tab]').forEach(a=>{const on=a.dataset.tab===V;a.classList.toggle('on',on);a.setAttribute('aria-pressed',on)});
  const L1=kidsOf(r.id),cv=L1.filter(g=>g.banda==='cv'),ap=L1.filter(g=>g.banda!=='cv');
@@ -353,7 +354,7 @@ function render(){
   view.innerHTML=`<div class="bn cv">CADENA DE VALOR</div><div class="avw">${cv.map(g=>row(g,'cv1')).join('')}</div><div class="bn ap">PROCESOS DE APOYO</div><div class="avw">${ap.map(g=>row(g,'ap1')).join('')}</div>`;
  }
  if(SEL&&dr.classList.contains('on'))fill(SEL);
-}
+};
 const dr=document.getElementById('dr'),drb=document.getElementById('drb');
 function fill(id){const n=P.find(p=>String(p.id)===String(id));if(!n)return close();
  const anc=[];let p=P.find(x=>x.id===n.padre_id);while(p){anc.unshift(p);p=P.find(x=>x.id===p.padre_id)}
@@ -405,6 +406,8 @@ if(SUPABASE_URL.startsWith('https://')&&SUPABASE_KEY.length>20&&window.supabase)
  let t;const re=()=>{clearTimeout(t);t=setTimeout(load,250)};
  sb.channel('mapa-cambios').on('postgres_changes',{event:'*',schema:'public',table:'subprocesos'},re).on('postgres_changes',{event:'*',schema:'public',table:'procesos'},re).subscribe();
 }
+function equal(){const mg=document.querySelector('.mg');if(!mg)return;mg.style.gridTemplateRows='';if(innerWidth<=1000)return;const cs=[...mg.querySelectorAll(':scope>.pc')];if(!cs.length)return;cs.forEach(c=>c.style.minHeight='');const h=Math.max(...cs.map(c=>c.scrollHeight));if(cs.some(c=>Math.abs(c.offsetHeight-h)>1))mg.style.gridTemplateRows=`auto ${h}px auto ${h}px`}
+const _r=render;render=function(){_r();equal()};addEventListener('resize',equal);
 P=LP.map(r=>({...r}));S=LS.map(r=>({...r}));setLive();render();load();
 }
 </script>
