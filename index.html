@@ -261,7 +261,7 @@ window.MAPA_SEED={P:SEED_P,S:SEED_S};
 
 /* ===== Datos ===== */
 let P=[],S=[],sb=null,MODE='local',PENDING=false,BUSY=false;
-let LP=SEED_P.map(r=>({id:r.clave,clave:r.clave,padre_id:r.padre,nivel:r.nivel,nombre:r.nombre,orden:r.orden,banda:r.banda,entrega:r.entrega,responsable:r.responsable,validado:false}));
+let LP=SEED_P.map(r=>({id:r.clave,clave:r.clave,padre_id:r.padre,nivel:r.nivel,nombre:r.nombre,orden:r.orden,banda:r.banda,entrega:r.entrega,responsable:r.responsable,validado:r.nivel<2}));
 let LS=SEED_S.map((r,i)=>({id:'s'+i,proceso_id:r.proceso,nombre:r.nombre,orden:r.orden,validado:false}));
 const T={p:'procesos',s:'subprocesos'};
 const api={
@@ -313,7 +313,7 @@ const procBlk=c=>{const num=NUM[c.id],o=EXP.has(c.id);
  if(isEd('p',c))return`<div class="l2b">${editForm('p',c,num)}</div>`;
  if(isDl('p',c))return`<div class="l2b">${delForm('p',c,num)}</div>`;
  return`<div class="l2b"><div class="l2h bx2${off(c)}">${vdot(c)}<button type="button" class="ln" data-open="${esc(c.id)}"><b>${num}</b><span>${esc(c.nombre)}</span></button>${acts('p',c,1)}${rp(c)}</div>${o?`<div class="l3g">${subsOf(c.id).map(subBox).join('')}${addForm('s',c.id,'subproceso')}</div>`:''}${vdBar(c,o)}</div>`};
-const card=(g,k)=>`<article class="pc ${k}"><div class="ph${off(g)}">${vdot(g)}<button type="button" class="phb" data-open="${esc(g.id)}"><span class="pn">${NUM[g.id]}</span><span class="pt">${esc(g.nombre)}</span></button>${acts('p',g,0)}${rp(g)}</div><ul>${kidsOf(g.id).map(c=>`<li class="lv2">${procBlk(c)}</li>`).join('')}<li class="lv2">${addForm('p',g.id,'proceso')}</li></ul></article>`;
+const card=(g,k)=>`<article class="pc ${k}"><div class="ph"><button type="button" class="phb" data-open="${esc(g.id)}"><span class="pn">${NUM[g.id]}</span><span class="pt">${esc(g.nombre)}</span></button>${rp(g)}</div><ul>${kidsOf(g.id).map(c=>`<li class="lv2">${procBlk(c)}</li>`).join('')}<li class="lv2">${addForm('p',g.id,'proceso')}</li></ul></article>`;
 const view=document.getElementById('view'),kp=document.getElementById('kp');
 const kchip=(f,b,l,s,d)=>`<button type="button" ${f?`data-f="${f}" aria-pressed="${F===f}"`:'class="av" tabindex="-1"'}><span class="kn">${d?`<i class="d ${d}"></i>`:''}<b>${b}</b></span><span class="kt"><span class="lf">${l}</span><span class="ls">${s}</span></span></button>`;
 function render(){
@@ -321,7 +321,7 @@ function render(){
  document.querySelectorAll('.tabs [data-tab]').forEach(a=>{const on=a.dataset.tab===V;a.classList.toggle('on',on);a.setAttribute('aria-pressed',on)});
  const L1=kidsOf(r.id),cv=L1.filter(g=>g.banda==='cv'),ap=L1.filter(g=>g.banda!=='cv');
  if(V==='mapa'){
-  document.getElementById('rt').innerHTML=`${vdot(r)}<button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${r.validado?'<span class="vb on">✓ Validado</span>':`<button type="button" class="vb" data-act="val" data-t="p" data-id="${esc(r.id)}">Validar</button>`}${rp(r)}`;
+  document.getElementById('rt').innerHTML=`<button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
   const all=[...P,...S],v=all.filter(x=>x.validado).length;
   kp.innerHTML=kchip('all',all.length,'Total<br>mapas','Total')+kchip('val',v,'Validados','Validados','ok')+kchip('pv',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación');
   view.innerHTML=`<div class="bn cv">CADENA DE VALOR</div><div class="cvg">${cv.map(g=>card(g,'cvc')).join('')}</div><div class="bn ap">PROCESOS DE APOYO</div><div class="apg">${ap.map(g=>card(g,'apc')).join('')}</div>`;
@@ -341,7 +341,7 @@ const dr=document.getElementById('dr'),drb=document.getElementById('drb');
 function fill(id){const n=P.find(p=>String(p.id)===String(id));if(!n)return close();
  const anc=[];let p=P.find(x=>x.id===n.padre_id);while(p){anc.unshift(p);p=P.find(x=>x.id===p.padre_id)}
  const ks=kidsOf(n.id),ss=subsOf(n.id);
- drb.innerHTML=`<div class="dh"><div class="crumb">${anc.map(a=>`<button data-open="${esc(a.id)}">${esc(a.nombre)}</button>`).join(' › ')||'Mapa divisional'}</div><h3>${NUM[n.id]?`<span style="color:var(--a)">${NUM[n.id]}</span> `:''}${esc(n.nombre)}</h3></div><div class="db"><span class="pill">${vdot(n)}${n.validado?'Validado':'Pendiente de validación'}</span> <span class="pill">${edot(n)}${esc(est(n))}</span><h5>Responsable</h5><p>${esc(n.responsable||'Por definir')}</p>${ks.length?`<h5>Procesos</h5><ul class="kl">${ks.map(c=>`<li><button data-open="${esc(c.id)}">${vdot(c)}<b style="color:var(--t);min-width:34px">${NUM[c.id]}</b>${esc(c.nombre)}</button></li>`).join('')}</ul>`:''}${ss.length?`<h5>Subprocesos · ${ss.filter(x=>x.validado).length} de ${ss.length} validados</h5><ul class="kl">${ss.map(s=>`<li><span class="kli">${vdot(s)}<b style="color:var(--t);min-width:38px">${NUM['s'+s.id]}</b>${esc(s.nombre)}</span></li>`).join('')}</ul>`:''}</div>`}
+ drb.innerHTML=`<div class="dh"><div class="crumb">${anc.map(a=>`<button data-open="${esc(a.id)}">${esc(a.nombre)}</button>`).join(' › ')||'Mapa divisional'}</div><h3>${NUM[n.id]?`<span style="color:var(--a)">${NUM[n.id]}</span> `:''}${esc(n.nombre)}</h3></div><div class="db">${n.nivel<2?'':`<span class="pill">${vdot(n)}${n.validado?'Validado':'Pendiente de validación'}</span> `}<span class="pill">${edot(n)}${esc(est(n))}</span><h5>Responsable</h5><p>${esc(n.responsable||'Por definir')}</p>${ks.length?`<h5>Procesos</h5><ul class="kl">${ks.map(c=>`<li><button data-open="${esc(c.id)}">${vdot(c)}<b style="color:var(--t);min-width:34px">${NUM[c.id]}</b>${esc(c.nombre)}</button></li>`).join('')}</ul>`:''}${ss.length?`<h5>Subprocesos · ${ss.filter(x=>x.validado).length} de ${ss.length} validados</h5><ul class="kl">${ss.map(s=>`<li><span class="kli">${vdot(s)}<b style="color:var(--t);min-width:38px">${NUM['s'+s.id]}</b>${esc(s.nombre)}</span></li>`).join('')}</ul>`:''}</div>`}
 function open(id){SEL=id;fill(id);dr.classList.add('on')}
 function close(){dr.classList.remove('on');SEL=null}
 
