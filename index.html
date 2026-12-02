@@ -321,7 +321,7 @@ function render(){
  document.querySelectorAll('.tabs [data-tab]').forEach(a=>{const on=a.dataset.tab===V;a.classList.toggle('on',on);a.setAttribute('aria-pressed',on)});
  const L1=kidsOf(r.id),cv=L1.filter(g=>g.banda==='cv'),ap=L1.filter(g=>g.banda!=='cv');
  if(V==='mapa'){
-  document.getElementById('rt').innerHTML=`<button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
+  document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
   const all=[...P,...S],v=all.filter(x=>x.validado).length;
   kp.innerHTML=kchip('all',all.length,'Total<br>mapas','Total')+kchip('val',v,'Validados','Validados','ok')+kchip('pv',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación');
   view.innerHTML=`<div class="bn cv">CADENA DE VALOR</div><div class="cvg">${cv.map(g=>card(g,'cvc')).join('')}</div><div class="bn ap">PROCESOS DE APOYO</div><div class="apg">${ap.map(g=>card(g,'apc')).join('')}</div>`;
