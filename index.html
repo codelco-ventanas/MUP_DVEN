@@ -95,7 +95,7 @@ input[type=search]{font-size:13px;min-height:30px;padding:0 10px;border:0;border
 .desc{font-size:10.5px;color:var(--mut);margin:0;padding-left:17px}.l2h+.desc{margin-top:-3px}
 .cvg{margin:0 14px}
 .cvc>ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cvc>ul>.lv2{margin:0}
-.apg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:stretch;margin:0 14px 12px;flex:1}
+.apg{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:8px;align-items:stretch;margin:0 14px 12px;flex:1}
 .stack{display:grid;gap:8px;align-content:start}
 .ln b,.bx b,.pn,.kp b{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 .pd{margin:4px 0 0 15px;font-size:10.5px;font-style:italic;color:var(--mut)}
@@ -324,7 +324,7 @@ function render(){
   document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
   const all=[...P,...S],v=all.filter(x=>x.validado).length;
   kp.innerHTML=kchip('all',all.length,'Total<br>mapas','Total')+kchip('val',v,'Validados','Validados','ok')+kchip('pv',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación');
-  view.innerHTML=`<div class="bn cv">CADENA DE VALOR</div><div class="cvg">${cv.map(g=>card(g,'cvc')).join('')}</div><div class="bn ap">PROCESOS DE APOYO</div><div class="apg">${ap.map(g=>card(g,'apc')).join('')}</div>`;
+  view.innerHTML=`<div class="bn cv">CADENA DE VALOR</div><div class="cvg">${cv.map(g=>card(g,'cvc')).join('')}</div><div class="bn ap">PROCESOS DE APOYO</div><div class="apg" style="--n:${ap.length}">${ap.map(g=>card(g,'apc')).join('')}</div>`;
  }else if(V==='val'){
   document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
   const all=[...P,...S],v=all.filter(x=>x.validado).length;
