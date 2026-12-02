@@ -186,10 +186,11 @@ footer b{color:var(--g)}
 .kp .d.pv{box-shadow:none}
 @media(max-width:1000px){.kp{grid-template-columns:repeat(5,minmax(0,1fr))!important}.live{margin-left:0}.cvg .pc ul{grid-template-columns:1fr}}
 .mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 14px 12px;align-items:stretch;flex:1;align-content:start}
-.mg>.bn{margin:6px 0 0}.mg>.bn.cv{grid-column:1}.mg>.bn.ap{grid-column:2/-1}
+.mg>.bn{margin:6px 0 0}.mg>.bn.full{grid-column:1/-1;margin-top:4px}
 .mg .pc{display:flex;flex-direction:column}.mg .cvc ul{display:block}.mg .cvc .lv2+.lv2{margin-top:6px}
 @media(max-width:1300px){.mg{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:1000px){.mg{grid-template-columns:1fr;margin:0 10px 10px}.mg>.bn.ap{grid-column:1}.mg>.bn.cv{order:1}.mg>.cvc{order:2}.mg>.bn.ap{order:3}.mg>.apc{order:4}}
+@media(max-width:1000px){.mg{grid-template-columns:1fr;margin:0 10px 10px}.mg>.bn{grid-column:1!important}.mg>.bn.cv{order:1}.mg>.cvc{order:2}.mg>.bn.ap{order:3}.mg>.bn.full{display:none}.mg>.apc{order:4}}
+.mg{gap:6px}.mg .pc ul{padding:5px}.mg .lv2+.lv2,.mg .cvc .lv2+.lv2{margin-top:4px}.mg .l2b{padding:3px 6px 0}.mg .l2h{margin-bottom:2px}.mg .vd{padding:2px 8px;margin-top:2px}.mg .ph{min-height:32px;padding:2px 8px}.mg .addp{padding:4px 10px}
 </style>
 </head>
 <body>
@@ -329,7 +330,8 @@ function render(){
   document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
   const all=[...P,...S],v=all.filter(x=>x.validado).length;
   kp.innerHTML=kchip('all',all.length,'Total<br>mapas','Total')+kchip('val',v,'Validados','Validados','ok')+kchip('pv',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación');
-  view.innerHTML=`<div class="mg"><div class="bn cv">CADENA DE VALOR</div><div class="bn ap">PROCESOS DE APOYO</div>${cv.map(g=>card(g,'cvc')).join('')}${ap.map(g=>card(g,'apc')).join('')}</div>`;
+  const k1=Math.max(0,4-cv.length),a1=ap.slice(0,k1),a2=ap.slice(k1);
+  view.innerHTML=`<div class="mg"><div class="bn cv" style="grid-column:span ${Math.max(1,cv.length)}">CADENA DE VALOR</div>${a1.length?`<div class="bn ap" style="grid-column:span ${a1.length}">PROCESOS DE APOYO</div>`:''}${cv.map(g=>card(g,'cvc')).join('')}${a1.map(g=>card(g,'apc')).join('')}${a2.length?`<div class="bn ap full">PROCESOS DE APOYO</div>${a2.map(g=>card(g,'apc')).join('')}`:''}</div>`;
  }else if(V==='val'){
   document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
   const all=[...P,...S],v=all.filter(x=>x.validado).length;
