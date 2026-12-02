@@ -177,7 +177,7 @@ footer b{color:var(--g)}
 .ab.ok2{background:var(--t);border-color:var(--t);color:#fff}.ab.rd{background:var(--no);border-color:var(--no);color:#fff}
 .add{border:1px dashed #b6c3c8;background:transparent;border-radius:5px;padding:3px 8px;font:600 10.5px Inter;color:var(--t);cursor:pointer;text-align:left;width:100%}
 .add:hover{border-color:var(--o);color:var(--o);background:#fff}
-.addp{padding:6px 10px;color:var(--a2)}
+.addp{padding:6px 10px;color:var(--a2)}.cvc .addp{color:var(--t);border-color:#7fc3cb}.cvc .addp:hover{color:#fff;background:var(--t);border-color:var(--t)}
 .cvg .pc ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cvg .pc ul>.lv2{margin:0}
 .kli{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
 .es{font-size:10.5px;color:var(--mut);white-space:nowrap}
@@ -198,7 +198,7 @@ footer b{color:var(--g)}
  </div>
  <div id="view"></div>
 </div>
-<footer><span><b>Mapa de Procesos Refinería División Ventanas</b> · Estado según lámina de levantamiento de mapas de procesos (VP Operaciones, 01-12-2026). Clasificación Cadena de Valor / Procesos de apoyo según lineamiento corporativo y definición divisional.</span><span>Codelco · © 2026 Codelco Chile. Todos los derechos reservados</span></footer>
+<footer style="justify-content:flex-end"><span>Codelco · © 2026 Codelco Chile. Todos los derechos reservados</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <aside id="dr" aria-live="polite"><button class="x" aria-label="Cerrar">×</button><div id="drb"></div></aside>
@@ -308,7 +308,7 @@ const addForm=(t,parent,label)=>AD&&AD.t===t&&AD.parent===parent?`<div class="bx
 const isEd=(t,x)=>ED&&ED.t===t&&ED.id===x.id, isDl=(t,x)=>DL&&DL.t===t&&DL.id===x.id;
 const subBox=s=>{const num=NUM['s'+s.id];if(isEd('s',s))return editForm('s',s,num);if(isDl('s',s))return delForm('s',s,num);
  return`<div class="bx${off(s)}">${vdot(s)}<b>${num}</b><span class="nm2">${esc(s.nombre)}</span>${acts('s',s,1)}</div>`};
-const vdBar=(c,o)=>{const l=subsOf(c.id),v=l.filter(r=>r.validado).length;return`<button type="button" class="vd" data-v2="${esc(c.id)}" aria-expanded="${o}">${o?'Ocultar detalle':'Ver detalle'}${l.length?` · ${v}/${l.length} validados`:''}${I.chev}</button>`};
+const vdBar=(c,o)=>{const l=subsOf(c.id),v=l.filter(r=>r.validado).length;return`<button type="button" class="vd" data-v2="${esc(c.id)}" aria-expanded="${o}">${o?'Ocultar detalle':'Ver detalle'}${l.length?` · ${v}/${l.length} validados`:' · sin subprocesos definidos'}${I.chev}</button>`};
 const procBlk=c=>{const num=NUM[c.id],o=EXP.has(c.id);
  if(isEd('p',c))return`<div class="l2b">${editForm('p',c,num)}</div>`;
  if(isDl('p',c))return`<div class="l2b">${delForm('p',c,num)}</div>`;
