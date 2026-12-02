@@ -180,7 +180,7 @@ footer b{color:var(--g)}
 .addp{padding:6px 10px;color:var(--a2)}.cvc .addp{color:var(--t);border-color:#7fc3cb}.cvc .addp:hover{color:#fff;background:var(--t);border-color:var(--t)}
 .cvg .pc ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cvg .pc ul>.lv2{margin:0}
 .kli{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
-.es{font-size:10.5px;color:var(--mut);white-space:nowrap}
+.es{font-size:10.5px;color:var(--mut);white-space:nowrap}.sb .pv{background:#c9d1d5}.cn .pg{color:#7d8a90}
 .toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:var(--g);color:#fff;font:600 12.5px Inter;padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .kp .d.pv{box-shadow:none}
@@ -194,7 +194,7 @@ footer b{color:var(--g)}
 <div class="frame">
  <div class="tbar">
   <h1 id="rt"></h1><span class="live local" id="live"></span>
-  <nav class="tabs" aria-label="Vistas"><button type="button" data-tab="mapa">Mapa de procesos</button><button type="button" data-tab="avance">Avance de entrega</button></nav>
+  <nav class="tabs" aria-label="Vistas"><button type="button" data-tab="mapa">Mapa de procesos</button><button type="button" data-tab="avance">Avance de entrega</button><button type="button" data-tab="val">Control de validación</button></nav>
  </div>
  <div id="view"></div>
 </div>
@@ -325,6 +325,16 @@ function render(){
   const all=[...P,...S],v=all.filter(x=>x.validado).length;
   kp.innerHTML=kchip('all',all.length,'Total<br>mapas','Total')+kchip('val',v,'Validados','Validados','ok')+kchip('pv',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación');
   view.innerHTML=`<div class="bn cv">CADENA DE VALOR</div><div class="cvg">${cv.map(g=>card(g,'cvc')).join('')}</div><div class="bn ap">PROCESOS DE APOYO</div><div class="apg">${ap.map(g=>card(g,'apc')).join('')}</div>`;
+ }else if(V==='val'){
+  document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
+  const all=[...P,...S],v=all.filter(x=>x.validado).length;
+  kp.innerHTML=kchip('',all.length,'Total<br>mapas','Total')+kchip('',v,'Validados','Validados','ok')+kchip('',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación');
+  const vb=(a)=>{const k={v:a.filter(x=>x.validado).length,T:a.length};k.p=k.T-k.v;return k};
+  const bar=k=>`<div class="sb" role="img" aria-label="${k.v} validados y ${k.p} pendientes de ${k.T}">${k.T?`<i class="ok" style="width:${k.v/k.T*100}%"></i><i class="pv" style="width:${k.p/k.T*100}%"></i>`:''}</div>`;
+  const items=g=>{const ks=kidsOf(g.id);return[g,...ks,...ks.flatMap(c=>subsOf(c.id))]};
+  const row=(g,cl)=>{const k=vb(items(g)),o=OPEN.has(g.id);
+   return`<div class="avi ${cl}${o?' op':''}"><div class="avr"><button class="avh" data-x="${esc(g.id)}" aria-expanded="${o}"><span></span><span class="pn">${NUM[g.id]}</span><span class="nm">${esc(g.nombre)}</span>${bar(k)}<span class="cn"><span>Mapas <b>${k.T}</b></span><span>Validados <b class="g">${k.v}</b></span><span>Pendientes de validación <b class="pg">${k.p}</b></span></span><span class="pct">${k.T?Math.round(k.v/k.T*100):0}%</span><svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>${rp(g)}</div><div class="avd">${kidsOf(g.id).map(c=>{const ss=subsOf(c.id),q=vb([c,...ss]);return`<div class="l2b"><div class="l2h">${vdot(c)}<button type="button" class="ln" data-open="${esc(c.id)}"><b>${NUM[c.id]}</b><span>${esc(c.nombre)}</span></button>${rp(c)}</div><div class="mini">${bar(q)}<span>${q.v} de ${q.T}</span></div>${ss.length?`<div class="l3g">${ss.map(s=>`<div class="bx">${vdot(s)}<b>${NUM['s'+s.id]}</b><span class="nm2">${esc(s.nombre)}</span></div>`).join('')}</div>`:'<p class="pd">Sin subprocesos definidos</p>'}</div>`}).join('')||'<p class="pd">Sin procesos</p>'}</div></div>`};
+  view.innerHTML=`<div class="bn cv">CADENA DE VALOR</div><div class="avw">${cv.map(g=>row(g,'cv1')).join('')}</div><div class="bn ap">PROCESOS DE APOYO</div><div class="avw">${ap.map(g=>row(g,'ap1')).join('')}</div>`;
  }else{
   document.getElementById('rt').innerHTML=`${edot(r)}<button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
   const M=P,c={ok:0,obs:0,no:0};M.forEach(x=>c[x.entrega==='ok'?'ok':x.entrega==='obs'?'obs':'no']++);
