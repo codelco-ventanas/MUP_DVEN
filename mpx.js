@@ -103,17 +103,16 @@
     }
   }
 
-  function fillCasa(ws, d) {
-    const c = d.casa || {}; (c.std || []).slice(0, 9).forEach((x, i) => { ws.getCell('B' + (10 + i)).value = x.origen || null; ws.getCell('F' + (10 + i)).value = x.entrada || null; });
-    (c.te || []).slice(0, 2).forEach((x, i) => { ws.getCell('B' + (21 + i)).value = x.origen || null; ws.getCell('F' + (21 + i)).value = x.codigo || null; ws.getCell('G' + (21 + i)).value = x.entrada || null; });
-    (c.ts || []).slice(0, 2).forEach((x, i) => { ws.getCell('AC' + (21 + i)).value = x.codigo || null; ws.getCell('AD' + (21 + i)).value = x.salida || null; ws.getCell('AK' + (21 + i)).value = x.destino || null; });
+  function fillCasa(ws) { // contenido corporativo fijo; se eliminan las «Salidas transversales»
+    unmergeIn(ws, 20, 22, 29, 44); for (let r = 20; r <= 22; r++) clearCells(ws, r, 29, 44);
   }
 
   // ---------- Organigrama ----------
-  function orgLayout(people) {
+  function orgLayout(people, o) {
+    o = o || {};
     const ids = new Set(people.map(p => p.id));
     const kids = {}; people.forEach(p => { const j = p.jefe && ids.has(p.jefe) && p.jefe !== p.id ? p.jefe : null; (kids[j || '__root'] = kids[j || '__root'] || []).push(p); });
-    const W = 240, H = 70, GX = 25, GY = 50; const pos = {}; let maxX = 0, maxD = 0;
+    const W = o.W || 240, H = o.H || 70, GX = o.GX || 25, GY = o.GY || 50; const pos = {}; let maxX = 0, maxD = 0;
     const width = p => { const k = kids[p.id] || []; return k.length ? Math.max(W, k.reduce((s, c) => s + width(c), 0) + GX * (k.length - 1)) : W; };
     const place = (p, x, d, seen) => { if (seen.has(p.id)) return; seen.add(p.id); const w = width(p); pos[p.id] = { x: x + (w - W) / 2, y: d * (H + GY), w: W, h: H, d }; maxD = Math.max(maxD, d); maxX = Math.max(maxX, x + w);
       let cx = x; (kids[p.id] || []).forEach(c => { place(c, cx, d + 1, seen); cx += width(c) + GX; }); };
@@ -141,24 +140,54 @@
     return out.join('');
   }
 
-  async function injectOrg(JSZip, buf, sheetName, people) {
-    if (!people || !people.length) return buf;
-    const z = await JSZip.loadAsync(buf);
+  const FPB = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<FeaturePropertyBags xmlns="http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag"><bag type="Checkbox"/><bag type="XFControls"><bagId k="CellControl">0</bagId></bag><bag type="XFComplement"><bagId k="XFControls">1</bagId></bag><bag type="XFComplements" extRef="XFComplementsMapperExtRef"><a k="MappedFeaturePropertyBags"><bagId>2</bagId></a></bag></FeaturePropertyBags>';
+  async function sheetPathOf(z, sheetName) {
     const wbx = await z.file('xl/workbook.xml').async('string');
-    const esc = sheetName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const m = new RegExp(`<sheet [^>]*name="${xml(sheetName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*r:id="(rId\\d+)"`).exec(wbx) || new RegExp(`<sheet [^>]*name="${esc}"[^>]*r:id="(rId\\d+)"`).exec(wbx);
-    if (!m) return buf;
+    const m = [...wbx.matchAll(/<sheet [^>]*>/g)].map(x => x[0]).find(t => (/name="([^"]*)"/.exec(t) || [])[1] === xml(sheetName));
+    if (!m) return null; const rid = /r:id="([^"]+)"/.exec(m)[1];
     const rels = await z.file('xl/_rels/workbook.xml.rels').async('string');
-    const t = new RegExp(`Id="${m[1]}"[^>]*Target="([^"]+)"`).exec(rels) || new RegExp(`Target="([^"]+)"[^>]*Id="${m[1]}"`).exec(rels);
-    const sheetPath = 'xl/' + t[1].replace(/^\/?xl\//, '');
-    const srel = z.file(sheetPath.replace('worksheets/', 'worksheets/_rels/') + '.rels');
-    if (!srel) return buf;
-    const sr = await srel.async('string'); const dm = /Target="\.\.\/drawings\/(drawing\d+\.xml)"/.exec(sr); if (!dm) return buf;
+    const t = [...rels.matchAll(/<Relationship [^>]*>/g)].map(x => x[0]).find(r => r.includes('Id="' + rid + '"'));
+    return 'xl/' + /Target="([^"]+)"/.exec(t)[1].replace(/^\/?xl\//, '');
+  }
+  async function addCheckboxes(z, sheetName, cells) { // casillas de verificación nativas de Excel (como en el formato original)
+    const sp = await sheetPathOf(z, sheetName); if (!sp) return;
+    let sx = await z.file(sp).async('string'); let st = await z.file('xl/styles.xml').async('string');
+    const cm = /<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/.exec(st); if (!cm) return;
+    const xfs = cm[2].match(/<xf [^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g) || []; const map = {}; let add = '';
+    for (const a of cells) {
+      const re = new RegExp('<c r="' + a + '"([^>]*?)(/?)>'); const m = re.exec(sx); if (!m) continue;
+      const si = +((/ s="(\d+)"/.exec(m[1]) || [0, 0])[1]);
+      if (!(si in map)) { let x = xfs[si] || '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>';
+        const ext = '<extLst><ext uri="{C7286773-470A-42A8-94C5-96B5CB345126}" xmlns:xfpb="http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag"><xfpb:xfComplement i="0"/></ext></extLst>';
+        x = x.replace(/<extLst>[\s\S]*?<\/extLst>/, ''); x = x.endsWith('/>') ? x.slice(0, -2) + '>' + ext + '</xf>' : x.replace('</xf>', ext + '</xf>');
+        map[si] = xfs.length + Object.keys(map).length; add += x; }
+      const attrs = / s="\d+"/.test(m[1]) ? m[1].replace(/ s="\d+"/, ' s="' + map[si] + '"') : m[1] + ' s="' + map[si] + '"';
+      sx = sx.replace(m[0], '<c r="' + a + '"' + attrs + m[2] + '>');
+    }
+    if (!add) return;
+    st = st.replace(cm[0], '<cellXfs count="' + (xfs.length + Object.keys(map).length) + '">' + cm[2] + add + '</cellXfs>');
+    z.file('xl/styles.xml', st); z.file(sp, sx);
+    z.file('xl/featurePropertyBag/featurePropertyBag.xml', FPB);
+    let ct = await z.file('[Content_Types].xml').async('string');
+    if (!ct.includes('featurePropertyBag')) ct = ct.replace('</Types>', '<Override PartName="/xl/featurePropertyBag/featurePropertyBag.xml" ContentType="application/vnd.ms-excel.featurepropertybag+xml"/></Types>');
+    z.file('[Content_Types].xml', ct);
+    let rl = await z.file('xl/_rels/workbook.xml.rels').async('string');
+    if (!rl.includes('featurePropertyBag')) rl = rl.replace('</Relationships>', '<Relationship Id="rIdFpb1" Type="http://schemas.microsoft.com/office/2022/11/relationships/FeaturePropertyBag" Target="featurePropertyBag/featurePropertyBag.xml"/></Relationships>');
+    z.file('xl/_rels/workbook.xml.rels', rl);
+  }
+  async function post(JSZip, buf, mapaName, orgName, people) {
+    const z = await JSZip.loadAsync(buf);
+    await addCheckboxes(z, mapaName, ['G11', 'M11', 'S11', 'Y11', 'AE11', 'AK11', 'AR11', 'AR10']);
+    if (people && people.length) await injectOrg(z, orgName, people);
+    return await z.generateAsync({ type: root.Blob && !root.process ? 'blob' : 'nodebuffer', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  async function injectOrg(z, sheetName, people) {
+    const sheetPath = await sheetPathOf(z, sheetName); if (!sheetPath) return;
+    const srel = z.file(sheetPath.replace('worksheets/', 'worksheets/_rels/') + '.rels'); if (!srel) return;
+    const sr = await srel.async('string'); const dm = /Target="\.\.\/drawings\/(drawing\d+\.xml)"/.exec(sr); if (!dm) return;
     const dp = 'xl/drawings/' + dm[1]; let dx = await z.file(dp).async('string');
     if (!/xmlns:a=/.test(dx)) dx = dx.replace('<xdr:wsDr ', '<xdr:wsDr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ');
-    dx = dx.replace('</xdr:wsDr>', orgShapes(people, 40, 110) + '</xdr:wsDr>');
-    z.file(dp, dx);
-    return await z.generateAsync({ type: root.Blob && !root.process ? 'blob' : 'nodebuffer', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    z.file(dp, dx.replace('</xdr:wsDr>', orgShapes(people, 40, 110) + '</xdr:wsDr>'));
   }
 
   async function build(ExcelJS, JSZip, tpl, d) {
@@ -168,11 +197,11 @@
     fillMapa(g('Mapa Proceso'), d);
     fillActs(g('Actividades'), d, d.actividades || []);
     fillKpi(g('Plantilla KPIS Actividades'), d);
-    fillCasa(g('Detalle Entradas Casa Matriz'), d);
+    fillCasa(g('Detalle Entradas Casa Matriz'));
     const og = g('Organigrama del Proceso'); og.getCell('A1').value = 'Organigrama del proceso ' + ((d.header && d.header.nombre) || '') + ' – División Ventanas';
     wb.creator = 'Mapa de Procesos DVEN'; wb.modified = new Date();
     const buf = await wb.xlsx.writeBuffer();
-    return injectOrg(JSZip, buf, og.name, d.org || []);
+    return post(JSZip, buf, g('Mapa Proceso').name, og.name, d.org || []);
   }
 
   const api = { build, orgLayout, spCode, sortActs };
