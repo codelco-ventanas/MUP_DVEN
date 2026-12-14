@@ -261,6 +261,38 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 .chs{width:16px;flex:none}
 @media(max-width:700px){.mth{display:none}.tree,.tb{flex-direction:column;align-items:stretch}.tree{min-width:0}.tc{padding-left:0;margin-left:12px;border-left:1.5px solid #b9c5ca}.tc::before,.tb::after{display:none}.tb{padding:0 0 0 12px}.tb::before{top:18px;width:12px}.tc.t1{gap:10px;margin-top:8px;padding-top:8px}.tc.t2{gap:4px;margin-top:4px}.tc.t3{margin-top:3px}.tnr,.tn1,.tn2{width:auto}.tn3{max-width:none}.mt{overflow-x:visible}}
 @media(max-width:1000px){.mt{--w0:186px;margin:0 8px 10px}.mtb{margin:8px 10px 4px}.mxa{margin-left:0}.vtw{margin:8px 8px 6px}}
+
+/* ===== Vista MUP v2 ===== */
+.mtb{gap:10px 12px;margin:10px 14px 6px;align-items:flex-end}
+.fsel{display:flex;flex-direction:column;gap:3px}
+.fsel span{font:700 9.5px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.fsel select{font:600 12px Inter;color:var(--g);border:1px solid #cdd6da;border-radius:7px;padding:6px 30px 6px 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%236b767d' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center/14px;appearance:none;-webkit-appearance:none;min-width:220px;max-width:380px;cursor:pointer}
+.fsel select:focus{outline:2px solid var(--t2);outline-offset:1px}
+.mxc{border:1px solid #cdd6da;background:#fff;color:var(--g);font:600 11.5px Inter;border-radius:7px;padding:6px 12px;cursor:pointer}.mxc:hover{background:#f3f6f7}
+.mxa{padding:6px 12px}
+.mleg{margin:4px 14px 8px}
+.mt{--w0:300px;--w1:380px;--w2:560px;padding:0 0 10px;margin:0 14px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.mtin{position:relative;min-width:max-content}
+.lanes{position:absolute;inset:0;display:flex;pointer-events:none}
+.lanes i{display:block;flex:none;border-right:1px solid #dfe5e8}
+.lanes i:nth-child(1){width:var(--w0);background:#fbf3ee}.lanes i:nth-child(2){width:var(--w1);background:#f7f9fa}
+.lanes i:nth-child(3){width:var(--w2);background:#fff}.lanes i:nth-child(4){flex:1;min-width:440px;background:#f7f9fa;border-right:0}
+.mth{position:relative;display:flex;padding:0;margin:0 0 12px;border-bottom:1px solid #dfe5e8;min-width:0}
+.lh{flex:none;display:flex;align-items:center;gap:8px;padding:9px 14px;font:800 10.5px Inter;letter-spacing:.07em;text-transform:uppercase;color:var(--g)}
+.lh em{font-style:normal;font:700 10px Inter;letter-spacing:0;background:#fff;border:1px solid #d6dde0;border-radius:10px;padding:1px 7px;color:var(--mut)}
+.lh.l0{width:var(--w0);color:var(--o)}.lh.l1{width:var(--w1)}.lh.l2{width:var(--w2)}.lh.l3{flex:1;min-width:440px}
+.tree{position:relative;padding:0 0 4px 14px}
+.tnr{width:calc(var(--w0) - 40px);background:#e8530e;box-shadow:none;border-radius:10px;padding:10px 12px;font:800 13px/1.2 Inter;white-space:nowrap}
+.tn1{width:calc(var(--w1) - 38px);background:none;padding:0 6px 0 2px;white-space:nowrap}
+.tn1.cvn{background:#1b9aaa}.tn1.apn{background:#e9a000}
+.tn1 .tnb{padding:8px 6px}.tn1 .tnm{flex:1;font:800 12.5px/1.2 Inter;overflow:hidden;text-overflow:ellipsis}
+.tnn{font:800 17px/1 Inter;min-width:18px}
+.tpc{font:700 10px Inter;background:rgba(255,255,255,.95);color:var(--g);border-radius:9px;padding:1px 7px}
+.tn2{width:calc(var(--w2) - 38px);white-space:nowrap}
+.tn2 .tnm{overflow:hidden;text-overflow:ellipsis}
+.tn3{white-space:nowrap;max-width:none}
+.mte{position:relative;margin:10px 14px;color:var(--mut);font-size:12px}
+@media(max-width:700px){.mtin{min-width:0}.tn2 .tnm,.tn1 .tnm{white-space:normal}.lanes,.mth{display:none}.mt{border:0;background:none}.tree{padding:0}.tnr,.tn1,.tn2{width:auto;white-space:normal}.tn3{white-space:normal}.fsel{flex:1 1 100%}.fsel select{max-width:none;width:100%}.mtb{margin:8px 10px 4px}.mleg{margin:4px 10px 8px}}
 </style>
 </head>
 <body>
@@ -270,7 +302,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <div class="frame">
  <div class="tbar">
   <h1 id="rt"></h1><span class="live local" id="live"></span>
-  <nav class="tabs" aria-label="Vistas"><button type="button" data-tab="mup">Vista MUP Divisional</button><button type="button" data-tab="mapa">Mapa de procesos</button><button type="button" data-tab="val">Avance validación</button></nav>
+  <nav class="tabs" aria-label="Vistas"><button type="button" data-tab="mup">Vista MUP Divisional</button><button type="button" data-tab="mapa">Validación de procesos</button><button type="button" data-tab="val">Avance validación</button></nav>
  </div>
  <div id="view"></div>
 </div>
@@ -365,7 +397,7 @@ const tst=document.getElementById('toast');let tt;
 function toast(m){tst.textContent=m;tst.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tst.classList.remove('on'),3500)}
 
 /* ===== Vista ===== */
-let V='mup',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set(),MX=new Set();
+let V='mup',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set(),MX=new Set(),MF={p:'',s:'',e:'all'};
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>';
 const rp=n=>{const w=n.responsable;const tip=w?`Responsable: <b>${esc(w)}</b>`:'Responsable por definir';return`<button type="button" class="rp${w?'':' nd'}" aria-label="${w?'Responsable: '+esc(w):'Responsable por definir'}">${ICON}<span class="tip" role="tooltip">${tip}</span></button>`};
 const I={val:'<svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
@@ -418,15 +450,29 @@ let render=function(){
   document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
   kpiV();
   const chev=`<svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
-  const sub=x=>`<div class="tb"><div class="tn3${x.validado?'':' pe'}">${vdot(x)}<b>${NUM['s'+x.id]}</b><span>${esc(x.nombre)}</span></div></div>`;
-  const proc=(c,cl)=>{const ss=subsOf(c.id),sv=ss.filter(x=>x.validado).length,o=MX.has(c.id);
-   return`<div class="tb"><div class="tn2 ${cl}${c.validado?'':' pe'}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(c.id)}" aria-expanded="${o}">${vdot(c)}<b>${NUM[c.id]}</b><span class="tnm">${esc(c.nombre)}</span><span class="tcn">${ss.length?`${sv}/${ss.length}`:'0'}</span>${ss.length?chev:''}</button>${rp(c)}</div>${o&&ss.length?`<div class="tc t3">${ss.map(sub).join('')}</div>`:''}</div>`};
-  const mac=g=>{const cs=kidsOf(g.id),cv2=g.banda==='cv',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],v=it.filter(x=>x.validado).length,pc=it.length?Math.round(v/it.length*100):0,cl=cv2?'cvn':'apn';
-   return`<div class="tb"><div class="tn1 ${cl}"><button type="button" class="tnb" data-mxg="${esc(g.id)}" title="Mostrar u ocultar las actividades genéricas de ${esc(g.nombre)}"><span class="tnn">${NUM[g.id]}</span><span class="tnt"><span class="tnm">${esc(g.nombre)}</span><span class="tsb">${cv2?'Cadena de valor':'Apoyo'} · ${pc}% validado</span></span></button>${rp(g)}</div>${cs.length?`<div class="tc t2">${cs.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
-  const anyO=kidsOf(r.id).some(g=>kidsOf(g.id).some(c=>MX.has(c.id)));
-  view.innerHTML=`<div class="mtb"><div class="mleg"><span><i class="d ok"></i>Validado</span><span><i class="d pv"></i>Pendiente de validación</span><span><i class="sq cv"></i>Cadena de valor</span><span><i class="sq ap"></i>Procesos de apoyo</span><span class="mut">x/y = actividades genéricas validadas / total</span></div><button type="button" class="mxa" data-mxall="${anyO?0:1}">${anyO?'Ocultar actividades genéricas':'Mostrar todas las actividades genéricas'}</button></div>
-  <div class="mt"><div class="mth"><span style="width:var(--w0)">Macroproceso</span><span style="width:var(--w1)">Proceso</span><span style="width:var(--w2)">Subproceso</span><span>Actividad genérica</span></div>
-  <div class="tree"><div class="tnr"><i class="d ok"></i><span>${esc(r.nombre)}</span>${rp(r)}</div><div class="tc t1">${[...cv,...ap].map(mac).join('')}</div></div></div>`;
+  const units=[...cv,...ap],PV=MF.e==='pv';
+  if(MF.p&&!units.some(g=>g.id===MF.p))MF.p='';
+  if(MF.s&&!P.some(c=>c.id===MF.s&&c.nivel===2))MF.s='';
+  const pendS=c=>!c.validado||subsOf(c.id).some(x=>!x.validado);
+  const shownU=units.filter(g=>!MF.p||g.id===MF.p);
+  const procsOf=g=>kidsOf(g.id).filter(c=>(!MF.s||c.id===MF.s)&&(!PV||pendS(c)));
+  const isO=c=>MX.has(c.id)||(MF.s&&c.id===MF.s)||(PV&&subsOf(c.id).some(x=>!x.validado));
+  const sub=x=>`<div class="tb"><div class="tn3${x.validado?'':' pe'}" title="${esc(x.nombre)}">${vdot(x)}<b>${NUM['s'+x.id]}</b><span>${esc(x.nombre)}</span></div></div>`;
+  const proc=(c,cl)=>{let ss=subsOf(c.id);const sv=ss.filter(x=>x.validado).length,n=ss.length,o=isO(c);if(PV)ss=ss.filter(x=>!x.validado);
+   return`<div class="tb"><div class="tn2 ${cl}${c.validado?'':' pe'}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(c.id)}" aria-expanded="${o}" title="${esc(c.nombre)}">${vdot(c)}<b>${NUM[c.id]}</b><span class="tnm">${esc(c.nombre)}</span><span class="tcn" title="${sv} de ${n} actividades genéricas validadas">${sv}/${n}</span>${n?chev:''}</button>${rp(c)}</div>${o&&ss.length?`<div class="tc t3">${ss.map(sub).join('')}</div>`:''}</div>`};
+  const mac=g=>{const cs=kidsOf(g.id),cv2=g.banda==='cv',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],v=it.filter(x=>x.validado).length,pc=it.length?Math.round(v/it.length*100):0,cl=cv2?'cvn':'apn',ks=procsOf(g);
+   return`<div class="tb"><div class="tn1 ${cl}"><button type="button" class="tnb" data-mxg="${esc(g.id)}" title="${esc(g.nombre)} · ${cv2?'Cadena de valor':'Proceso de apoyo'} · ${pc}% validado"><span class="tnn">${NUM[g.id]}</span><span class="tnm">${esc(g.nombre)}</span><span class="tpc">${pc}%</span></button>${rp(g)}</div>${ks.length?`<div class="tc t2">${ks.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
+  const vis=shownU.filter(g=>!PV||procsOf(g).length||(!MF.s&&!kidsOf(g.id).length&&false));
+  const allL2=units.flatMap(g=>kidsOf(g.id)),allS=allL2.flatMap(c=>subsOf(c.id));
+  const optP=units.map(g=>`<option value="${esc(g.id)}"${MF.p===g.id?' selected':''}>${NUM[g.id]} · ${esc(g.nombre)}</option>`).join('');
+  const optS=(MF.p?units.filter(g=>g.id===MF.p):units).map(g=>`<optgroup label="${NUM[g.id]} · ${esc(g.nombre)}">${kidsOf(g.id).map(c=>`<option value="${esc(c.id)}"${MF.s===c.id?' selected':''}>${NUM[c.id]} · ${esc(c.nombre)}</option>`).join('')}</optgroup>`).join('');
+  const anyO=units.some(g=>kidsOf(g.id).some(c=>MX.has(c.id)));
+  const fil=MF.p||MF.s||PV;
+  view.innerHTML=`<div class="mtb"><label class="fsel"><span>Proceso</span><select data-mf="p"><option value="">Todos los procesos</option>${optP}</select></label><label class="fsel"><span>Subproceso</span><select data-mf="s"><option value="">Todos los subprocesos</option>${optS}</select></label><label class="fsel"><span>Estado</span><select data-mf="e"><option value="all">Todos</option><option value="pv"${PV?' selected':''}>Solo pendientes de validación</option></select></label>${fil?'<button type="button" class="mxc" data-mfclear>Limpiar filtros</button>':''}<button type="button" class="mxa" data-mxall="${anyO?0:1}">${anyO?'Ocultar actividades genéricas':'Mostrar todas las actividades genéricas'}</button></div>
+  <div class="mleg"><span><i class="d ok"></i>Validado</span><span><i class="d pv"></i>Pendiente de validación</span><span><i class="sq cv"></i>Cadena de valor</span><span><i class="sq ap"></i>Procesos de apoyo</span></div>
+  <div class="mt"><div class="mtin"><div class="lanes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="mth"><span class="lh l0">Macroproceso<em>1</em></span><span class="lh l1">Proceso<em>${units.length}</em></span><span class="lh l2">Subproceso<em>${allL2.length}</em></span><span class="lh l3">Actividad genérica<em>${allS.length}</em></span></div>
+  <div class="tree"><div class="tnr"><i class="d ok"></i><span>${esc(r.nombre)}</span>${rp(r)}</div>${vis.length?`<div class="tc t1">${vis.map(mac).join('')}</div>`:''}</div>${vis.length?'':'<p class="mte">No hay elementos que coincidan con el filtro.</p>'}</div></div>`;
  }
  if(SEL&&dr.classList.contains('on'))fill(SEL);
 };
@@ -462,6 +508,10 @@ async function act(a,el){
   const mx=Math.max(0,...subsOf(pid).map(k=>k.orden||0));
   return run(async()=>{await api.insert('s',{proceso_id:pid,proceso:NUM[pid],nombre:v,orden:mx+1,validado:true});api.log({accion:'s:agregar',proceso:(P.find(p=>p.id===pid)||{}).nombre,antes:null,despues:v})},'Actividad genérica agregada')}
 }
+document.addEventListener('change',e=>{const sl=e.target.closest('[data-mf]');if(!sl)return;const k=sl.dataset.mf,v=sl.value;
+ if(k==='p'){MF.p=v;if(MF.s){const c=P.find(x=>x.id===MF.s);if(!v||!c||c.padre_id!==v)MF.s=''}}
+ else if(k==='s'){MF.s=v;if(v){const c=P.find(x=>x.id===v);if(c)MF.p=c.padre_id}}
+ else MF.e=v;render()});
 document.addEventListener('click',e=>{
  const ac=e.target.closest('[data-act]');if(ac){act(ac.dataset.act,ac);return}
  const o=e.target.closest('[data-open]');if(o){const id=o.dataset.open;if(SEL===id&&!dr.contains(o))close();else open(id);return}
@@ -472,6 +522,7 @@ document.addEventListener('click',e=>{
  const vx=e.target.closest('[data-vx]');if(vx&&!e.target.closest('.rp')){const k='v'+vx.dataset.vx;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render();return}
  const mxb=e.target.closest('[data-mx]');if(mxb){const k=find('p',mxb.dataset.mx).id;MX.has(k)?MX.delete(k):MX.add(k);render();return}
  const mxg=e.target.closest('[data-mxg]');if(mxg){const cs=kidsOf(find('p',mxg.dataset.mxg).id),on=cs.some(c=>MX.has(c.id));cs.forEach(c=>on?MX.delete(c.id):MX.add(c.id));render();return}
+ if(e.target.closest('[data-mfclear]')){MF.p='';MF.s='';MF.e='all';render();return}
  const mxa=e.target.closest('[data-mxall]');if(mxa){MX.clear();if(mxa.dataset.mxall==='1')P.filter(p=>p.nivel===2).forEach(p=>MX.add(p.id));render();return}
  const xb=e.target.closest('[data-x]');if(xb){const k=find('p',xb.dataset.x).id;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()}
 });
