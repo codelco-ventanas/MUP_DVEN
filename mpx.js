@@ -26,7 +26,32 @@
     const first = {}; acts.forEach((a, i) => { const k = a.sp + '|' + String(a.ag || '').trim().toLowerCase(); if (!(k in first)) first[k] = i; });
     return acts.map((a, i) => ({ a, i })).sort((x, y) => (x.a.sp - y.a.sp) || (first[x.a.sp + '|' + String(x.a.ag || '').trim().toLowerCase()] - first[y.a.sp + '|' + String(y.a.ag || '').trim().toLowerCase()]) || (x.i - y.i)).map(o => o.a);
   }
+  function boxBorder(ws, r1, c1, r2, c2, b) { // borde exterior de un rango (respetando los lados interiores)
+    for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
+      if (r !== r1 && r !== r2 && c !== c1 && c !== c2) continue;
+      const cell = ws.getCell(r, c), cur = clone(cell.border);
+      if (r === r1) cur.top = clone(b); if (r === r2) cur.bottom = clone(b); if (c === c1) cur.left = clone(b); if (c === c2) cur.right = clone(b);
+      cell.border = cur;
+    }
+  }
+  function headerBanner(ws) { // banner superior: bordes, título centrado y logo GRC centrado
+    const b = { style: 'thin', color: { argb: 'FF8FB3C7' } };
+    boxBorder(ws, 2, 2, 7, 11, b); boxBorder(ws, 2, 12, 7, 30, b); boxBorder(ws, 2, 2, 7, 44, b);
+    const t = ws.getCell('L2'); t.alignment = { ...(t.alignment || {}), horizontal: 'center', vertical: 'middle', wrapText: true };
+    const st = ws.getCell('L6'); st.alignment = { ...(st.alignment || {}), horizontal: 'center', vertical: 'middle', wrapText: true };
+    ws.getCell('B2').value = null;
+    const imgs = (ws._media || []).filter(m => m.type === 'image'); if (!imgs.length) return;
+    const id = imgs[0].imageId; ws._media = ws._media.filter(m => m !== imgs[0]);
+    let W = 0; for (let c = 2; c <= 11; c++) W += (ws.getColumn(c).width || 8.43) * 7;
+    let H = 0; for (let r = 2; r <= 7; r++) H += (ws.getRow(r).height || 15) * 96 / 72;
+    const ratio = 868 / 340; let h = H * 0.74, w = h * ratio; if (w > W * 0.9) { w = W * 0.9; h = w / ratio; }
+    const ox = (W - w) / 2, oy = (H - h) / 2;
+    let col = 1, rem = ox; while (col < 11 && rem > (ws.getColumn(col + 1).width || 8.43) * 7) { rem -= (ws.getColumn(col + 1).width || 8.43) * 7; col++; }
+    let row = 1, remY = oy; while (row < 7 && remY > (ws.getRow(row + 1).height || 15) * 96 / 72) { remY -= (ws.getRow(row + 1).height || 15) * 96 / 72; row++; }
+    ws.addImage(id, { tl: { nativeCol: col, nativeColOff: Math.round(rem * EMU), nativeRow: row, nativeRowOff: Math.round(remY * EMU) }, ext: { width: Math.round(w), height: Math.round(h) }, editAs: 'oneCell' });
+  }
   function fillMapa(ws, d) {
+    headerBanner(ws);
     const h = d.header || {};
     ws.getCell('AK2').value = h.area || null; ws.getCell('AK4').value = h.codigo || null; ws.getCell('AK6').value = h.version || null;
     ws.getCell('G14').value = h.centro || null; ws.getCell('Q14').value = h.gerencia || null; ws.getCell('AC14').value = h.superintendencia || null;
