@@ -293,6 +293,24 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 .tn3{white-space:nowrap;max-width:none}
 .mte{position:relative;margin:10px 14px;color:var(--mut);font-size:12px}
 @media(max-width:700px){.mtin{min-width:0}.tn2 .tnm,.tn1 .tnm{white-space:normal}.lanes,.mth{display:none}.mt{border:0;background:none}.tree{padding:0}.tnr,.tn1,.tn2{width:auto;white-space:normal}.tn3{white-space:normal}.fsel{flex:1 1 100%}.fsel select{max-width:none;width:100%}.mtb{margin:8px 10px 4px}.mleg{margin:4px 10px 8px}}
+
+/* ===== Vista MUP v3: ajuste al ancho, sin barras, color único ===== */
+.mt{container-type:inline-size;overflow:visible;--w0:max(12cqw,175px);--w1:max(21cqw,325px);--w3:max(20cqw,250px);--w2:calc(100cqw - var(--w0) - var(--w1) - var(--w3))}
+.tn1 .tnm{font-size:clamp(10.5px,.95cqw,12.5px)}.tn2 .tnm{font-size:clamp(10.5px,.85cqw,11.5px)}.tn2 .tnb>b{font-size:clamp(10.5px,.85cqw,11.5px)}.tn3{font-size:clamp(10px,.78cqw,11px)}.tnr{font-size:12.5px;padding:9px 10px}.tnr .d{flex:none}
+.mtin{min-width:0;border-radius:10px}
+.lanes{border-radius:inherit;overflow:hidden}
+.lanes i:nth-child(4){min-width:0}.lh.l3{min-width:0}
+.tree{padding-top:6px}
+.tnr{white-space:normal}
+.tn1.apn,.tn1.cvn{background:#1b9aaa}
+.tn2.apn .tnb>b{color:var(--t)}
+.tn1{position:relative}
+.tk{position:absolute;left:2px;top:-13px;font:700 8px/1 Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);white-space:nowrap;pointer-events:none}
+.tc.t1{gap:20px;--gp:20px}
+.tc.t1{padding-top:8px}
+.tn3{max-width:calc(var(--w3) - 40px);white-space:normal}
+@media(min-width:701px) and (max-width:1330px){.tn1,.tn2,.tn1 .tnm,.tn2 .tnm{white-space:normal}}
+@media(max-width:700px){.mt{container-type:normal}.tn3{max-width:none}.tc.t1{padding-top:12px}}
 </style>
 </head>
 <body>
@@ -461,7 +479,7 @@ let render=function(){
   const proc=(c,cl)=>{let ss=subsOf(c.id);const sv=ss.filter(x=>x.validado).length,n=ss.length,o=isO(c);if(PV)ss=ss.filter(x=>!x.validado);
    return`<div class="tb"><div class="tn2 ${cl}${c.validado?'':' pe'}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(c.id)}" aria-expanded="${o}" title="${esc(c.nombre)}">${vdot(c)}<b>${NUM[c.id]}</b><span class="tnm">${esc(c.nombre)}</span><span class="tcn" title="${sv} de ${n} actividades genéricas validadas">${sv}/${n}</span>${n?chev:''}</button>${rp(c)}</div>${o&&ss.length?`<div class="tc t3">${ss.map(sub).join('')}</div>`:''}</div>`};
   const mac=g=>{const cs=kidsOf(g.id),cv2=g.banda==='cv',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],v=it.filter(x=>x.validado).length,pc=it.length?Math.round(v/it.length*100):0,cl=cv2?'cvn':'apn',ks=procsOf(g);
-   return`<div class="tb"><div class="tn1 ${cl}"><button type="button" class="tnb" data-mxg="${esc(g.id)}" title="${esc(g.nombre)} · ${cv2?'Cadena de valor':'Proceso de apoyo'} · ${pc}% validado"><span class="tnn">${NUM[g.id]}</span><span class="tnm">${esc(g.nombre)}</span><span class="tpc">${pc}%</span></button>${rp(g)}</div>${ks.length?`<div class="tc t2">${ks.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
+   return`<div class="tb"><div class="tn1 ${cl}"><span class="tk">${cv2?'Cadena de valor':'Proceso de apoyo'}</span><button type="button" class="tnb" data-mxg="${esc(g.id)}" title="${esc(g.nombre)} · ${cv2?'Cadena de valor':'Proceso de apoyo'}"><span class="tnn">${NUM[g.id]}</span><span class="tnm">${esc(g.nombre)}</span></button>${rp(g)}</div>${ks.length?`<div class="tc t2">${ks.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
   const vis=shownU.filter(g=>!PV||procsOf(g).length||(!MF.s&&!kidsOf(g.id).length&&false));
   const allL2=units.flatMap(g=>kidsOf(g.id)),allS=allL2.flatMap(c=>subsOf(c.id));
   const optP=units.map(g=>`<option value="${esc(g.id)}"${MF.p===g.id?' selected':''}>${NUM[g.id]} · ${esc(g.nombre)}</option>`).join('');
@@ -469,7 +487,7 @@ let render=function(){
   const anyO=units.some(g=>kidsOf(g.id).some(c=>MX.has(c.id)));
   const fil=MF.p||MF.s||PV;
   view.innerHTML=`<div class="mtb"><label class="fsel"><span>Proceso</span><select data-mf="p"><option value="">Todos los procesos</option>${optP}</select></label><label class="fsel"><span>Subproceso</span><select data-mf="s"><option value="">Todos los subprocesos</option>${optS}</select></label><label class="fsel"><span>Estado</span><select data-mf="e"><option value="all">Todos</option><option value="pv"${PV?' selected':''}>Solo pendientes de validación</option></select></label>${fil?'<button type="button" class="mxc" data-mfclear>Limpiar filtros</button>':''}<button type="button" class="mxa" data-mxall="${anyO?0:1}">${anyO?'Ocultar actividades genéricas':'Mostrar todas las actividades genéricas'}</button></div>
-  <div class="mleg"><span><i class="d ok"></i>Validado</span><span><i class="d pv"></i>Pendiente de validación</span><span><i class="sq cv"></i>Cadena de valor</span><span><i class="sq ap"></i>Procesos de apoyo</span></div>
+  <div class="mleg"><span><i class="d ok"></i>Validado</span><span><i class="d pv"></i>Pendiente de validación</span></div>
   <div class="mt"><div class="mtin"><div class="lanes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="mth"><span class="lh l0">Macroproceso<em>1</em></span><span class="lh l1">Proceso<em>${units.length}</em></span><span class="lh l2">Subproceso<em>${allL2.length}</em></span><span class="lh l3">Actividad genérica<em>${allS.length}</em></span></div>
   <div class="tree"><div class="tnr"><i class="d ok"></i><span>${esc(r.nombre)}</span>${rp(r)}</div>${vis.length?`<div class="tc t1">${vis.map(mac).join('')}</div>`:''}</div>${vis.length?'':'<p class="mte">No hay elementos que coincidan con el filtro.</p>'}</div></div>`;
