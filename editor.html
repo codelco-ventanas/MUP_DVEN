@@ -104,6 +104,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1250px}
 .from:hover{background:var(--t2);color:#fff}
 .rsp .rtx{color:#fff;font-weight:700}
 .t tr.inh td{background:#f6f8f9}
+.t tr.ag td{background:#f3f9fa;border-top:1px solid #cfe6ea;font-size:12px;padding:6px 8px}.t tr.ag td.code{color:var(--t);font-weight:800}
 .t td .rtx{font-size:12px;padding:5px 6px}
 .ct{width:100%;border-collapse:collapse}
 .ct th{background:#13324f;color:#fff;font:700 10px Inter;letter-spacing:.04em;text-transform:uppercase;padding:7px 10px;text-align:left}
@@ -190,47 +191,55 @@ async function load(){
  const [{data:p,error:e1},{data:s,error:e2},{data:m,error:e3}]=await Promise.all([sb.from('procesos').select('*'),sb.from('subprocesos').select('*'),sb.from('mapas_doc').select('*')]);
  if(e1||e2||e3){$('#main').innerHTML='<div class="err">No se pudo cargar la información: '+esc((e1||e2||e3).message)+'</div>';return}
  P=p;S=s;DOCS=m||[];numerar();
- const root=P.find(x=>x.nivel===0);let n,kind,parent=null,gparent=null,children;
- if(AGID){n=S.find(x=>x.id===AGID);kind='ag';if(n){parent=P.find(x=>x.id===(n.proceso_id??n.proceso));gparent=parent&&P.find(x=>x.id===parent.padre_id)}}
- else{n=P.find(x=>x.id===PID);kind=n&&n.nivel===1?'p1':'p2';if(n&&n.nivel===2)parent=P.find(x=>x.id===n.padre_id)}
- if(!n||(kind!=='ag'&&n.nivel<1)){$('#main').innerHTML='<div class="err">No se encontró el proceso, subproceso o actividad genérica indicado.</div>';return}
- const key=kind==='ag'?'s'+n.id:n.id, num=NUM[key];
- if(kind==='p1')children=kidsOf(n.id).map(c=>({id:c.id,kind:'p',nombre:LBL[c.id]}));
- else if(kind==='p2')children=subsOf(n.id).map(c=>({id:c.id,kind:'s',nombre:LBL['s'+c.id]}));
- else children=[{id:n.id,kind:'s',nombre:LBL[key]}];
- META={n,kind,parent,gparent,root,num,label:LBL[key],children};
- const tipo={p1:'Proceso',p2:'Subproceso',ag:'Actividad genérica'}[kind];
- const crumbs=[root.nombre,gparent&&LBL[gparent.id],parent&&LBL[parent.id],LBL[key]].filter(Boolean);
+ const root=P.find(x=>x.nivel===0);let n,kind,L1=null,SPn=null,AGn=null;
+ if(AGID){n=S.find(x=>x.id===AGID);kind='ag';if(n){AGn=n;SPn=P.find(x=>x.id===(n.proceso_id??n.proceso));L1=SPn&&P.find(x=>x.id===SPn.padre_id)}}
+ else{n=P.find(x=>x.id===PID);if(n&&n.nivel===1){kind='p1';L1=n}else if(n&&n.nivel===2){kind='p2';SPn=n;L1=P.find(x=>x.id===n.padre_id)}}
+ if(!n||!L1){$('#main').innerHTML='<div class="err">No se encontró el proceso, subproceso o actividad genérica indicado.</div>';return}
+ const key=kind==='ag'?'s'+n.id:n.id;
+ const sps=kidsOf(L1.id).map(sp=>({id:sp.id,label:LBL[sp.id],ags:subsOf(sp.id).map(a=>({id:a.id,label:LBL['s'+a.id],nombre:a.nombre}))}));
+ const scope=sps.filter(sp=>!SPn||sp.id===SPn.id).map(sp=>({...sp,ags:sp.ags.filter(a=>!AGn||a.id===AGn.id)}));
+ META={n,kind,L1,SPn,AGn,root,num:NUM[key],label:LBL[key],sps,scope};
+ const tipo={p1:'Mapa del proceso',p2:'Mapa del subproceso',ag:'Mapa de la actividad genérica'}[kind];
+ const crumbs=[root.nombre,LBL[L1.id],SPn&&LBL[SPn.id],AGn&&LBL['s'+AGn.id]].filter(Boolean);
  $('#crumb').textContent=tipo+' · '+crumbs.join(' › ');
  $('#ttl').textContent='Editar mapa de procesos · '+LBL[key];document.title='Mapa de procesos '+LBL[key]+' · DVEN';
  const doc=docOf(kind==='ag'?'s':'p',n.id);DOCKEY=kind==='ag'?{subproceso_id:n.id}:{proceso_id:n.id};
  D=normalize(doc?doc.data:null);LOADED_AT=doc?doc.actualizado:null;
  INH=inherit();setDirty(false);render();
 }
-function locked(){const n=META.n,k=META.kind;return{nombre:META.label,codigo:'MP-DVEN-'+META.num.replace(/\./g,'-'),centro:'División Ventanas'}}
-function defaults(){const n=META.n,k=META.kind,p=META.parent,g=META.gparent;
- return{v:2,header:{area:'',version:'V1 (borrador)',gerencia:k==='p1'?n.nombre:k==='p2'?p.nombre:(g?g.nombre:''),superintendencia:k==='p2'?n.nombre:k==='ag'?(p?p.nombre:''):'',fecha:new Date().toISOString().slice(0,10),dueno:n.responsable||(p&&k==='ag'?p.responsable:'')||'',objetivo:''},
+function locked(){return{nombre:LBL[META.L1.id],dueno:META.L1.responsable||'',codigo:'MP-DVEN-'+META.num.replace(/\./g,'-'),centro:'División Ventanas'}}
+function defaults(){const k=META.kind;
+ return{v:3,header:{area:'',version:'V1 (borrador)',gerencia:META.L1.nombre,superintendencia:META.SPn?META.SPn.nombre:'',fecha:new Date().toISOString().slice(0,10),objetivo:''},
  macro:{todos:false,sel:MACROS.map((_,i)=>i===5)},entradas:[{origen:'',entrada:''}],salidas:[{salida:'',destino:''}],actividades:[],
  kpis:[{tipo:'Indicador de Resultado 1',indicador:''},{tipo:'Indicador de desempeño 1',indicador:''}],
- org:[{id:uid(),nombre:n.responsable||'',cargo:'Dueño/a del proceso',jefe:null,incluido:true}],traz:ROLES.map(rol=>({rol,nombre:'',cargo:'',fecha:''}))}}
+ org:[{id:uid(),nombre:META.L1.responsable||'',cargo:'Dueño/a del proceso',jefe:null,incluido:true}],traz:ROLES.map(rol=>({rol,nombre:'',cargo:'',fecha:''}))}}
+/* Convierte filas antiguas (sp/spid/ag libre) al modelo actual: agid = actividad genérica del MUP */
+function migrateActs(rows,kind,node){const agName=id=>{const a=S.find(x=>x.id===id);return a?a.nombre:''};
+ return (rows||[]).map(r=>{const a={...r};
+  if(!a.agid||!S.some(x=>x.id===a.agid)){let ag=null;
+   if(a.spid&&S.some(x=>x.id===a.spid))ag=a.spid;
+   else if(a.spid&&P.some(x=>x.id===a.spid))ag=(subsOf(a.spid)[0]||{}).id;
+   else if(kind==='ag')ag=node.id;
+   else if(kind==='p2'){const l=subsOf(node.id);ag=(l[Math.min(l.length-1,Math.max(0,+a.sp||0))]||{}).id}
+   else if(kind==='p1'){const l=kidsOf(node.id),sp=l[Math.min(l.length-1,Math.max(0,+a.sp||0))];ag=sp&&(subsOf(sp.id)[0]||{}).id}
+   a.agid=ag||null}
+  if(a.ag!=null){if(a.ag&&norm(a.ag)!==norm(agName(a.agid)))a.esp=a.esp?a.ag+' · '+a.esp:a.ag}
+  delete a.ag;delete a.sp;delete a.spid;return a})}
 function normalize(d){const z=defaults();d=d?JSON.parse(JSON.stringify(d)):z;for(const k in z)if(d[k]==null)d[k]=z[k];d.header={...z.header,...d.header};
- const ch=META.children;
- d.actividades.forEach(a=>{if(!a.spid||!ch.some(c=>c.id===a.spid)){const c=ch[Math.min(ch.length-1,Math.max(0,+a.sp||0))];a.spid=c?c.id:null}delete a.sp});
+ d.actividades=migrateActs(d.actividades,META.kind,META.n);
  while(d.traz.length<3)d.traz.push({rol:ROLES[d.traz.length],nombre:'',cargo:'',fecha:''});d.traz.forEach((t,i)=>t.rol=ROLES[i]);
  d.org.forEach(o=>{if(!o.id)o.id=uid();if(o.incluido==null)o.incluido=true});return d}
 
 /* ===== Herencia: actividad genérica → subproceso → proceso ===== */
 function inherit(){const out={acts:[],entradas:[],salidas:[],kpis:[]};const k=META.kind;
- const addDoc=(doc,from,mapAct)=>{if(!doc)return;const d=doc.data||{};
+ const addDoc=(doc,from,kind,node)=>{if(!doc)return;const d=doc.data||{};
   (d.entradas||[]).filter(e=>e.origen||e.entrada).forEach(e=>out.entradas.push({...e,from}));
   (d.salidas||[]).filter(e=>e.salida||e.destino).forEach(e=>out.salidas.push({...e,from}));
   (d.kpis||[]).filter(e=>e.indicador).forEach(e=>out.kpis.push({...e,from}));
-  (d.actividades||[]).filter(a=>a.tarea||a.ag||a.esp).forEach(a=>out.acts.push(mapAct(a,from)))};
- if(k==='p2'){subsOf(META.n.id).forEach(s=>addDoc(docOf('s',s.id),{kind:'s',id:s.id,label:LBL['s'+s.id]},a=>({...a,spid:s.id})))}
- if(k==='p1'){kidsOf(META.n.id).forEach(c=>{const from={kind:'p',id:c.id,label:LBL[c.id]};
-  const toP1=(a,f)=>({...a,spid:c.id,from:f});
-  addDoc(docOf('p',c.id),from,(a,f)=>toP1(a,f));
-  subsOf(c.id).forEach(s=>addDoc(docOf('s',s.id),{kind:'s',id:s.id,label:LBL['s'+s.id]},(a,f)=>toP1({...a,spid:s.id},f)))})}
+  migrateActs(d.actividades,kind,node).filter(a=>a.tarea||a.esp).forEach(a=>out.acts.push({...a,from}))};
+ const agDocs=sp=>subsOf(sp.id).forEach(a=>addDoc(docOf('s',a.id),{kind:'s',id:a.id,label:LBL['s'+a.id]},'ag',a));
+ if(k==='p2')agDocs(META.SPn);
+ if(k==='p1')kidsOf(META.L1.id).forEach(sp=>{addDoc(docOf('p',sp.id),{kind:'p',id:sp.id,label:LBL[sp.id]},'p2',sp);agDocs(sp)});
  const dd=(arr,key)=>{const seen=new Set();return arr.filter(x=>{const kk=key(x);if(seen.has(kk))return false;seen.add(kk);return true})};
  out.entradas=dd(out.entradas,x=>norm(x.origen)+'|'+norm(x.entrada));out.salidas=dd(out.salidas,x=>norm(x.salida)+'|'+norm(x.destino));out.kpis=dd(out.kpis,x=>norm(x.indicador));
  return out}
@@ -249,35 +258,38 @@ const rt=t=>`<div class="rtx">${esc(t)}</div>`;
 
 /* ===== Vistas ===== */
 function vMapa(){const L=locked(),I=INH;
- const subLbl={p1:'Subprocesos',p2:'Actividades genéricas',ag:'Actividad genérica'}[META.kind];
  return `<div class="sec"><div class="sh">ENCABEZADO</div><div class="sb grid g3">${fld('Área / Sigla',inp('header.area','Ej.: Seguridad / DSSO DVEN'))}${lk('Código de documento',L.codigo,'Código preestablecido: MP-DVEN-N° proceso-N° subproceso')}${fld('Versión',inp('header.version'))}</div></div>
  <div class="sec"><div class="sh shm">A. MACROPROCESO <small>— ¿A cuál(es) macroproceso(s) corresponde su proceso?</small><label class="all"><input type="checkbox" data-mac="todos" ${D.macro.todos?'checked':''}>Marcar TODOS los macroprocesos</label></div><div class="sb"><div class="mac">${MACROS.map((m,i)=>`<label class="${D.macro.sel[i]?'on':''}"><input type="checkbox" data-mac="${i}" ${D.macro.sel[i]?'checked':''}>${esc(m)}</label>`).join('')}</div></div></div>
- <div class="sec"><div class="sh">B. ANTECEDENTES GENERALES</div><div class="sb grid g4">${lk('Centro de trabajo',L.centro,'Igual para todos los mapas')}${fld('Gerencia',inp('header.gerencia'))}${fld('Superintendencia / Área',inp('header.superintendencia'))}${fld('Fecha de levantamiento / actualización',inp('header.fecha','','date'))}</div><div class="sb grid g2" style="padding-top:0">${lk('Nombre del proceso',L.nombre)}${fld('Dueño del proceso',inp('header.dueno','Nombre y/o cargo'))}</div></div>
+ <div class="sec"><div class="sh">B. ANTECEDENTES GENERALES</div><div class="sb grid g4">${lk('Centro de trabajo',L.centro,'Igual para todos los mapas')}${fld('Gerencia',inp('header.gerencia'))}${fld('Superintendencia / Área',inp('header.superintendencia'))}${fld('Fecha de levantamiento / actualización',inp('header.fecha','','date'))}</div><div class="sb grid g2" style="padding-top:0">${lk('Nombre del proceso',L.nombre)}${lk('Dueño del proceso',L.dueno||'Por definir en el MUP','Responsable del proceso en el Mapa Único de Procesos')}</div></div>
  <div class="sec"><div class="sh">C. OBJETIVO Y VALOR DEL PROCESO <small>— ¿Cuál es su razón de ser? · Producto o servicio que entrega</small></div><div class="sb">${ta('header.objetivo','Verbo en infinitivo + qué entrega + valor para el cliente (1 a 2 líneas)',2)}</div></div>
  <div class="sec"><div class="sh">D. ELEMENTOS DEL PROCESO</div><div class="sb"><div class="elem">
   <div class="col"><h4>Entradas <em>${D.entradas.length+I.entradas.length}</em></h4>${D.entradas.map((e,i)=>`<div class="row re"><span class="cd">E${i+1}</span>${ta(`entradas.${i}.origen`,'Proceso de origen (proveedor)')}${ta(`entradas.${i}.entrada`,'Entrada: ¿qué activa el proceso?')}${rowBtns('entradas',i)}</div>`).join('')}<button class="add" data-add="entradas" type="button">+ Agregar entrada</button>
    ${I.entradas.map((e,i)=>`<div class="row re inh"><span class="cd">E${D.entradas.length+i+1}</span>${rt(e.origen)}${rt(e.entrada)}${fromTag(e.from)}</div>`).join('')}</div>
-  <div class="col"><h4>${subLbl} <em>${META.children.length}</em></h4>${META.children.map((c,i)=>`<div class="row rsp" style="grid-template-columns:44px minmax(0,1fr)"><span class="cd">SP${i+1}</span><div class="rtx">${esc(c.nombre)}</div></div>`).join('')||'<p class="hint">Sin elementos definidos en el MUP.</p>'}<p class="hint">Se actualizan automáticamente desde el Mapa Único de Procesos (pestaña Validación de procesos).</p></div>
+  <div class="col"><h4>Subprocesos <em>${META.sps.length}</em></h4>${META.sps.map((c,i)=>`<div class="row rsp" style="grid-template-columns:44px minmax(0,1fr)${META.SPn&&META.SPn.id!==c.id?';opacity:.55':''}"><span class="cd">SP${i+1}</span><div class="rtx">${esc(c.label)}</div></div>`).join('')||'<p class="hint">Sin subprocesos definidos en el MUP.</p>'}<p class="hint">Son los subprocesos de ${esc(LBL[META.L1.id])} y se actualizan automáticamente desde el Mapa Único de Procesos.${META.SPn?' Se destaca el subproceso de este mapa.':''}</p></div>
   <div class="col"><h4>Salidas <em>${D.salidas.length+I.salidas.length}</em></h4>${D.salidas.map((s,i)=>`<div class="row rs"><span class="cd">S${i+1}</span>${ta(`salidas.${i}.salida`,'Salida: ¿qué entrega?')}${ta(`salidas.${i}.destino`,'Proceso de destino (cliente)')}${rowBtns('salidas',i)}</div>`).join('')}<button class="add" data-add="salidas" type="button">+ Agregar salida</button>
    ${I.salidas.map((e,i)=>`<div class="row rs inh"><span class="cd">S${D.salidas.length+i+1}</span>${rt(e.salida)}${rt(e.destino)}${fromTag(e.from)}</div>`).join('')}</div>
  </div>${(I.entradas.length||I.salidas.length)?'<p class="hint" style="margin-top:8px">Las filas punteadas vienen de los mapas de niveles inferiores y se actualizan solas; para cambiarlas, abre el mapa de origen.</p>':''}</div></div>`}
-function actsAll(){const ch=META.children,idx=Object.fromEntries(ch.map((c,i)=>[c.id,i]));
- const ownA=D.actividades.map((a,i)=>({...a,sp:idx[a.spid]??0,_i:i})),inh=INH.acts.map(a=>({...a,sp:idx[a.spid]??0,_inh:1}));
- return MPX.sortActs([...ownA,...inh])}
-function vAct(){const ch=META.children,all=actsAll(),codes=MPX.spCode(all);
- const opt=spid=>ch.map(c=>`<option value="${c.id}"${c.id===spid?' selected':''}>${esc(c.nombre.slice(0,60))}</option>`).join('');
- let html='';
- ch.forEach((c,k)=>{html+=`<tr class="gh"><td colspan="13">SP${k+1} · ${esc(c.nombre)} <button class="mini" style="margin-left:10px" data-addact="${c.id}" type="button">+ Agregar tarea</button></td></tr>`;
-  all.forEach((a,j)=>{if(a.sp!==k)return;const dot=['m','f','nb'].reduce((t,x)=>t+(+a[x]||0),0);
-   if(a._inh){html+=`<tr class="inh"><td>${fromTag(a.from)}</td><td class="code">${codes[j]}</td><td>${rt(a.ag)}</td><td>${rt(a.esp)}</td><td>${rt(a.tarea)}</td><td>${rt(a.rnr)}</td><td>${rt(a.cargo)}</td><td>${rt(a.lugar)}</td><td>${rt(a.m)}</td><td>${rt(a.f)}</td><td>${rt(a.nb)}</td><td class="dot">${dot||''}</td><td></td></tr>`;return}
-   const i=a._i;
-   html+=`<tr data-r="${i}"><td>${ch.length>1?`<select data-k="actividades.${i}.spid">${opt(a.spid)}</select>`:''}</td><td class="code" data-ci="${j}">${codes[j]}</td><td>${ta(`actividades.${i}.ag`,'Actividad genérica')}</td><td>${ta(`actividades.${i}.esp`,'Actividad específica')}</td><td>${ta(`actividades.${i}.tarea`,'Tarea (verbo en infinitivo)')}</td>
-   <td><select data-k="actividades.${i}.rnr"><option value=""></option><option${a.rnr==='R'?' selected':''}>R</option><option${a.rnr==='NR'?' selected':''}>NR</option></select></td><td>${ta(`actividades.${i}.cargo`,'Cargo ejecutor')}</td><td>${ta(`actividades.${i}.lugar`,'Lugar específico')}</td>
-   <td class="num"><input type="number" min="0" data-k="actividades.${i}.m" value="${esc(a.m)}"></td><td class="num"><input type="number" min="0" data-k="actividades.${i}.f" value="${esc(a.f)}"></td><td class="num"><input type="number" min="0" data-k="actividades.${i}.nb" value="${esc(a.nb)}"></td><td class="dot" data-di="${i}">${dot||''}</td>
-   <td><div class="ra"><button class="ib" data-dup="${i}" title="Duplicar fila" type="button">⧉</button><button class="ib del" data-rm="actividades" data-i="${i}" title="Eliminar" type="button">✕</button></div></td></tr>`})});
- return `<div class="sec"><div class="sh">E. EQUIPO EJECUTOR DEL PROCESO <small>— De subproceso a rol operativo · una fila por TAREA</small></div><div class="sb"><p class="note">Subproceso → Actividad genérica → Actividad específica → Tarea. El código N° A (SP.x.y) se calcula solo. Dotación = M + F + NB.${INH.acts.length?' Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.':''}</p>
- <div class="tw"><table class="t"><colgroup><col style="width:170px"><col style="width:64px"><col style="width:15%"><col style="width:15%"><col style="width:22%"><col style="width:74px"><col style="width:13%"><col style="width:11%"><col style="width:52px"><col style="width:52px"><col style="width:52px"><col style="width:44px"><col style="width:34px"></colgroup>
- <thead><tr><th>Subproceso</th><th>N° A</th><th>Actividad genérica</th><th>Actividad específica</th><th>Tarea</th><th>R / NR</th><th>Cargo ejecutor</th><th>Lugar específico</th><th>M</th><th>F</th><th>NB</th><th>Dot.</th><th></th></tr></thead><tbody>${html}</tbody></table></div></div></div>
+function rowsOf(agid){return[...D.actividades.map((a,i)=>({...a,_i:i})).filter(a=>a.agid===agid),...INH.acts.filter(a=>a.agid===agid).map(a=>({...a,_inh:1}))]}
+function orphans(){const ok=new Set(META.scope.flatMap(sp=>sp.ags.map(a=>a.id)));return D.actividades.map((a,i)=>({...a,_i:i})).filter(a=>!ok.has(a.agid))}
+function vAct(){let html='';const spi=id=>META.sps.findIndex(x=>x.id===id)+1;
+ const row=(a,code)=>{const dot=['m','f','nb'].reduce((t,x)=>t+(+a[x]||0),0);
+  if(a._inh)return`<tr class="inh"><td>${fromTag(a.from)}</td><td>${rt(a.esp)}</td><td>${rt(a.tarea)}</td><td>${rt(a.rnr)}</td><td>${rt(a.cargo)}</td><td>${rt(a.lugar)}</td><td>${rt(a.m)}</td><td>${rt(a.f)}</td><td>${rt(a.nb)}</td><td class="dot">${dot||''}</td><td></td></tr>`;
+  const i=a._i;return`<tr><td class="code">${code}</td><td>${ta(`actividades.${i}.esp`,'Actividad específica')}</td><td>${ta(`actividades.${i}.tarea`,'Tarea (verbo en infinitivo)')}</td>
+  <td><select data-k="actividades.${i}.rnr"><option value=""></option><option${a.rnr==='R'?' selected':''}>R</option><option${a.rnr==='NR'?' selected':''}>NR</option></select></td><td>${ta(`actividades.${i}.cargo`,'Cargo ejecutor')}</td><td>${ta(`actividades.${i}.lugar`,'Lugar específico')}</td>
+  <td class="num"><input type="number" min="0" data-k="actividades.${i}.m" value="${esc(a.m)}"></td><td class="num"><input type="number" min="0" data-k="actividades.${i}.f" value="${esc(a.f)}"></td><td class="num"><input type="number" min="0" data-k="actividades.${i}.nb" value="${esc(a.nb)}"></td><td class="dot" data-di="${i}">${dot||''}</td>
+  <td><div class="ra"><button class="ib" data-dup="${i}" title="Duplicar fila" type="button">⧉</button><button class="ib del" data-rm="actividades" data-i="${i}" title="Eliminar" type="button">✕</button></div></td></tr>`};
+ META.scope.forEach(sp=>{const k=spi(sp.id);
+  html+=`<tr class="gh"><td colspan="11">SP${k} · ${esc(sp.label)}</td></tr>`;
+  if(!sp.ags.length)html+=`<tr><td colspan="11" class="hint">Este subproceso no tiene actividades genéricas en el MUP. Agrégalas en la pestaña Validación de procesos.</td></tr>`;
+  sp.ags.forEach(ag=>{const j=META.sps.find(x=>x.id===sp.id).ags.findIndex(x=>x.id===ag.id)+1,code=`SP.${k}.${j}`,rows=rowsOf(ag.id);
+   html+=`<tr class="ag"><td class="code">${code}</td><td colspan="10"><b>${esc(ag.label)}</b> <span class="hint">· ${rows.length} tarea(s)</span> <button class="mini" style="margin-left:8px" data-addact="${ag.id}" type="button">+ Agregar tarea</button></td></tr>`;
+   rows.forEach(a=>html+=row(a,code))})});
+ const orf=orphans();
+ if(orf.length){const opts=META.scope.flatMap(sp=>sp.ags.map(a=>`<option value="${a.id}">${esc(a.label)}</option>`)).join('');
+  html+=`<tr class="gh"><td colspan="11" style="background:#fff4e5;color:#a35f00">Tareas sin actividad genérica del MUP (asígnalas con el selector)</td></tr>`+orf.map(a=>`<tr><td><select data-reasig="${a._i}"><option value="">Asignar a…</option>${opts}</select></td><td>${rt(a.esp)}</td><td>${rt(a.tarea)}</td><td>${rt(a.rnr)}</td><td>${rt(a.cargo)}</td><td>${rt(a.lugar)}</td><td colspan="4"></td><td><button class="ib del" data-rm="actividades" data-i="${a._i}" type="button">✕</button></td></tr>`).join('')}
+ return `<div class="sec"><div class="sh">E. EQUIPO EJECUTOR DEL PROCESO <small>— De subproceso a rol operativo · una fila por TAREA</small></div><div class="sb"><p class="note">Los subprocesos y las actividades genéricas vienen del Mapa Único de Procesos. Agrega bajo cada actividad genérica sus actividades específicas y tareas. Dotación = M + F + NB.${INH.acts.length?' Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.':''}</p>
+ <div class="tw"><table class="t"><colgroup><col style="width:150px"><col style="width:18%"><col style="width:26%"><col style="width:74px"><col style="width:15%"><col style="width:13%"><col style="width:52px"><col style="width:52px"><col style="width:52px"><col style="width:44px"><col style="width:34px"></colgroup>
+ <thead><tr><th>N° A</th><th>Actividad específica</th><th>Tarea</th><th>R / NR</th><th>Cargo ejecutor</th><th>Lugar específico</th><th>M</th><th>F</th><th>NB</th><th>Dot.</th><th></th></tr></thead><tbody>${html}</tbody></table></div></div></div>
  <div class="sec"><div class="sh">F. TRAZABILIDAD <small>— Realizado, revisado y aprobado</small></div><div class="sb">${D.traz.map((t,i)=>`<div class="grid g4" style="grid-template-columns:140px 1fr 1fr 170px;margin-bottom:8px;align-items:end"><b style="padding-bottom:8px">${t.rol}</b>${fld('Nombre',inp(`traz.${i}.nombre`))}${fld('Cargo',inp(`traz.${i}.cargo`))}${fld('Fecha',inp(`traz.${i}.fecha`,'','date'))}</div>`).join('')}</div></div>`}
 function vKpi(){return `<div class="sec"><div class="sh">E. INDICADORES DE PROCESO Y RESULTADOS <small>— ¿Cómo se mide el desempeño del proceso?</small></div><div class="sb"><p class="note">Defina al menos 1 KPI de resultado del proceso y KPIs de desempeño asociados a los subprocesos y salidas. Indique nombre, fórmula de cálculo y meta.</p>
  ${D.kpis.map((k,i)=>`<div class="row" style="grid-template-columns:minmax(0,.9fr) minmax(0,2.4fr) auto">${ta(`kpis.${i}.tipo`,'N° / tipo (ej.: Indicador de Resultado 1 (S2))')}${ta(`kpis.${i}.indicador`,'Indicador (nombre y fórmula de cálculo) · Meta',2)}${rowBtns('kpis',i)}</div>`).join('')}
@@ -325,8 +337,7 @@ function render(){const y=scrollY;$('#main').innerHTML=VIEWS[TAB]();document.que
 /* ===== Eventos ===== */
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;let v=e.target.value;if(e.target.type==='number')v=v===''?'':+v;setP(D,k,v);setDirty(true)});
 document.addEventListener('change',e=>{const t=e.target;
- if(t.dataset.k&&TAB==='act'&&t.dataset.k.endsWith('.spid')){render();return}
- if(t.dataset.k&&TAB==='act'&&t.dataset.k.endsWith('.ag')){const all=actsAll(),c=MPX.spCode(all);document.querySelectorAll('[data-ci]').forEach(td=>td.textContent=c[+td.dataset.ci]);return}
+ if(t.dataset.reasig!==undefined){if(t.value){D.actividades[+t.dataset.reasig].agid=t.value;setDirty(true);render()}return}
  if(t.dataset.k&&TAB==='act'&&/\.(m|f|nb)$/.test(t.dataset.k)){const i=+t.dataset.k.split('.')[1],a=D.actividades[i],s=['m','f','nb'].reduce((x,k)=>x+(+a[k]||0),0);const td=document.querySelector(`[data-di="${i}"]`);if(td)td.textContent=s||'';return}
  if(t.dataset.mac!==undefined){if(t.dataset.mac==='todos'){D.macro.todos=t.checked;if(t.checked)D.macro.sel=MACROS.map(()=>true)}else{D.macro.sel[+t.dataset.mac]=t.checked;if(!t.checked)D.macro.todos=false}setDirty(true);render();return}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -335,7 +346,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.add){D[b.dataset.add].push({...blank[b.dataset.add]});setDirty(true);render();return}
  if(b.dataset.rm){const a=D[b.dataset.rm],i=+b.dataset.i;a.splice(i,1);setDirty(true);render();return}
  if(b.dataset.mv){const a=D[b.dataset.mv],i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setDirty(true);render();return}
- if(b.dataset.addact!==undefined){const k=b.dataset.addact,g=D.actividades.filter(x=>x.spid===k),l=g[g.length-1]||{};D.actividades.push({spid:k,ag:l.ag||(META.kind==='ag'?META.n.nombre:''),esp:l.esp||'',tarea:'',rnr:l.rnr||'R',cargo:l.cargo||'',lugar:l.lugar||'',m:'',f:'',nb:''});setDirty(true);render();return}
+ if(b.dataset.addact!==undefined){const k=b.dataset.addact,g=D.actividades.filter(x=>x.agid===k),l=g[g.length-1]||{};let at=D.actividades.length;if(g.length)at=D.actividades.lastIndexOf(g[g.length-1])+1;D.actividades.splice(at,0,{agid:k,esp:l.esp||'',tarea:'',rnr:l.rnr||'R',cargo:l.cargo||'',lugar:l.lugar||'',m:'',f:'',nb:''});setDirty(true);render();return}
  if(b.dataset.dup!==undefined){const i=+b.dataset.dup;D.actividades.splice(i+1,0,{...D.actividades[i],tarea:''});setDirty(true);render();return}
  if(b.dataset.addkpi){const n=D.kpis.filter(k=>(k.tipo||'').startsWith(b.dataset.addkpi)).length+1;D.kpis.push({tipo:b.dataset.addkpi+' '+n,indicador:''});setDirty(true);render();return}
  const O=D.org,ix=id=>O.findIndex(o=>o.id===id);
@@ -360,11 +371,13 @@ async function save(){if(!D||SAVING)return;SAVING=true;$('#save').disabled=true;
   sb.from('historial').insert({accion:'mapa:guardar',proceso:META.label,antes:null,despues:who}).then(()=>{});
   LOADED_AT=now;setDirty(false);toast('Mapa de procesos guardado');
  }catch(e){toast('No se pudo guardar: '+(e.message||e))}finally{SAVING=false;$('#save').disabled=false}}
-function exportData(){const L=locked(),ch=META.children,idx=Object.fromEntries(ch.map((c,i)=>[c.id,i]));
- const clean=(a)=>a.map(({from,_i,_inh,spid,...r})=>r);
- return{...D,header:{...D.header,nombre:L.nombre,codigo:L.codigo,centro:L.centro},subprocesos:ch.map(c=>({nombre:c.nombre})),
-  entradas:[...own(D.entradas),...clean(INH.entradas)],salidas:[...own(D.salidas),...clean(INH.salidas)],kpis:[...own(D.kpis),...clean(INH.kpis)],
-  actividades:actsAll().map(({from,_i,_inh,spid,...r})=>r)}}
+function exportData(){const L=locked(),acts=[];
+ META.scope.forEach(sp=>{const k=META.sps.findIndex(x=>x.id===sp.id);sp.ags.forEach(ag=>{const rows=rowsOf(ag.id);
+  if(!rows.length)acts.push({sp:k,ag:ag.label,esp:'',tarea:'',rnr:'',cargo:'',lugar:'',m:'',f:'',nb:''});
+  rows.forEach(({from,_i,_inh,agid,...r})=>acts.push({...r,sp:k,ag:ag.label}))})});
+ const clean=a=>a.map(({from,...r})=>r);
+ return{...D,header:{...D.header,nombre:L.nombre,dueno:L.dueno,codigo:L.codigo,centro:L.centro},subprocesos:META.sps.map(c=>({nombre:c.label})),
+  entradas:[...own(D.entradas),...clean(INH.entradas)],salidas:[...own(D.salidas),...clean(INH.salidas)],kpis:[...own(D.kpis),...clean(INH.kpis)],actividades:acts}}
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar '+src));document.head.appendChild(s)})}
 $('#dl').addEventListener('click',async()=>{if(!D)return;const b=$('#dl');b.disabled=true;b.textContent='Generando…';
  try{if(!window.ExcelJS)await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');if(!window.JSZip)await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
