@@ -295,7 +295,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 @media(max-width:700px){.mtin{min-width:0}.tn2 .tnm,.tn1 .tnm{white-space:normal}.lanes,.mth{display:none}.mt{border:0;background:none}.tree{padding:0}.tnr,.tn1,.tn2{width:auto;white-space:normal}.tn3{white-space:normal}.fsel{flex:1 1 100%}.fsel select{max-width:none;width:100%}.mtb{margin:8px 10px 4px}.mleg{margin:4px 10px 8px}}
 
 /* ===== Vista MUP v3: ajuste al ancho, sin barras, color único ===== */
-.mt{container-type:inline-size;overflow:visible;--w0:max(12cqw,175px);--w1:max(19cqw,325px);--w2:var(--w2x,552px);--w3:calc(100cqw - var(--w0) - var(--w1) - var(--w2))}
+.mt{container-type:inline-size;overflow:visible;--w0:max(12cqw,175px);--w1:max(19cqw,350px);--w2:var(--w2x,580px);--w3:calc(100cqw - var(--w0) - var(--w1) - var(--w2))}
 .tn1 .tnm{font-size:clamp(10.5px,.95cqw,12.5px)}.tn2 .tnm{font-size:clamp(10.5px,.85cqw,11.5px)}.tn2 .tnb>b{font-size:clamp(10.5px,.85cqw,11.5px)}.tn3{font-size:clamp(10px,.78cqw,11px)}.tnr{font-size:12.5px;padding:9px 10px}.tnr .d{flex:none}
 .mtin{min-width:0;border-radius:10px}
 .lanes{border-radius:inherit;overflow:hidden}
@@ -331,6 +331,14 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 .mg .addp,.mg .apc .addp,.mg .cvc .addp{color:#1b9aaa;border-color:#7fc3cb}
 .mg .addp:hover{color:#fff;background:#1b9aaa;border-color:#1b9aaa}
 .mg .add{color:#1b9aaa}
+
+/* Enlaces al editor de mapa de procesos */
+.mpl{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--t2);border:1px solid #b9dfe5;background:#fff;flex:none;margin-right:5px;text-decoration:none}
+.mpl svg{width:14px;height:14px}.mpl.on{background:var(--t2);color:#fff;border-color:var(--t2)}.mpl:hover{background:#0f7b85;border-color:#0f7b85;color:#fff}
+.tn1 .mpl{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.55);color:#fff}.tn1 .mpl.on{background:#fff;color:var(--t)}
+.mpt{display:inline-flex;align-items:center;gap:6px;font:700 11px Inter;color:var(--t);text-decoration:none;border:1px solid #b9dfe5;border-radius:7px;padding:4px 9px;background:#fff;white-space:nowrap}
+.mpt svg{width:13px;height:13px}.mpt.on{background:var(--cel)}.mpt:hover{background:var(--t2);border-color:var(--t2);color:#fff}
+.mpbtn{display:inline-flex;align-items:center;gap:7px;margin:10px 0 4px;font:700 12px Inter;color:#fff;background:var(--t2);border-radius:8px;padding:8px 14px;text-decoration:none}.mpbtn svg{width:15px;height:15px}.mpbtn:hover{background:#0f7b85}
 </style>
 </head>
 <body>
@@ -417,8 +425,15 @@ const api={
  async remove(t,id){if(!sb){if(t==='p'){LP=LP.filter(r=>r.id!==id);LS=LS.filter(r=>r.proceso_id!==id)}else LS=LS.filter(r=>r.id!==id);return}const{error}=await sb.from(T[t]).delete().eq('id',id);if(error)throw error},
  async log(e){if(!sb)return;try{await sb.from('historial').insert(e)}catch(_){}}
 };
+let MAPS=new Set();
+async function loadMaps(){if(!sb)return false;try{const {data,error}=await sb.from('mapas_doc').select('proceso_id');if(error)return false;const n=new Set((data||[]).map(r=>r.proceso_id));const ch=n.size!==MAPS.size||[...n].some(x=>!MAPS.has(x));MAPS=n;return ch}catch(e){return false}}
+addEventListener('focus',async()=>{if(await loadMaps()&&!(ED||AD||DL||DRAG))render()});
+const DOCI='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 2.5V6h3.5M7.5 10h5M7.5 13h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const mpHref=n=>'editor.html?id='+encodeURIComponent(n.id);
+const mpl=n=>`<a class="mpl${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" target="_blank" rel="noopener" title="Editar mapa de procesos${MAPS.has(n.id)?' · tiene información guardada':''}" aria-label="Editar mapa de procesos de ${esc(n.nombre)}">${DOCI}</a>`;
+const mpt=n=>`<a class="mpt${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" target="_blank" rel="noopener" title="${MAPS.has(n.id)?'Tiene información guardada':'Aún sin información'}">${DOCI}Editar mapa de procesos</a>`;
 async function load(){
- try{const[p,s]=await Promise.all([api.list('p'),api.list('s')]);P=p;S=s;setLive()}
+ try{const[p,s]=await Promise.all([api.list('p'),api.list('s'),loadMaps()]);P=p;S=s;setLive()}
  catch(e){setLive('error');if(!P.length){P=LP.map(r=>({...r}));S=LS.map(r=>({...r}))}toast('Sin conexión con la base de datos: los cambios no se guardarán.')}
  if(ED||AD||DRAG){PENDING=true;return}
  render();
@@ -458,8 +473,8 @@ const vdBar=(c,o)=>{const l=subsOf(c.id),v=l.filter(r=>r.validado).length;return
 const procBlk=c=>{const num=NUM[c.id],o=EXP.has(c.id);
  if(isEd('p',c))return`<div class="l2b">${editForm('p',c,num)}</div>`;
  if(isDl('p',c))return`<div class="l2b">${delForm('p',c,num)}</div>`;
- return`<div class="l2b"><div class="l2h bx2${off(c)}">${vdot(c)}<button type="button" class="ln" data-open="${esc(c.id)}"><b>${num}</b><span>${esc(c.nombre)}</span></button>${acts('p',c,1)}${rp(c)}</div>${o?`<div class="l3g">${subsOf(c.id).map(subBox).join('')}${addForm('s',c.id,'actividad genérica')}</div>`:''}${vdBar(c,o)}</div>`};
-const card=(g,k)=>`<article class="pc ${k}"><div class="ph"><button type="button" class="phb" data-open="${esc(g.id)}"><span class="pn">${NUM[g.id]}</span><span class="pt">${esc(g.nombre)}</span></button>${rp(g)}</div><ul>${kidsOf(g.id).map(c=>`<li class="lv2">${procBlk(c)}</li>`).join('')}<li class="lv2">${addForm('p',g.id,'subproceso')}</li></ul></article>`;
+ return`<div class="l2b"><div class="l2h bx2${off(c)}">${vdot(c)}<button type="button" class="ln" data-open="${esc(c.id)}"><b>${num}</b><span>${esc(c.nombre)}</span></button>${acts('p',c,1)}${mpl(c)}${rp(c)}</div>${o?`<div class="l3g">${subsOf(c.id).map(subBox).join('')}${addForm('s',c.id,'actividad genérica')}</div>`:''}${vdBar(c,o)}</div>`};
+const card=(g,k)=>`<article class="pc ${k}"><div class="ph"><button type="button" class="phb" data-open="${esc(g.id)}"><span class="pn">${NUM[g.id]}</span><span class="pt">${esc(g.nombre)}</span></button>${mpl(g)}${rp(g)}</div><ul>${kidsOf(g.id).map(c=>`<li class="lv2">${procBlk(c)}</li>`).join('')}<li class="lv2">${addForm('p',g.id,'subproceso')}</li></ul></article>`;
 const view=document.getElementById('view'),kp=document.getElementById('kp');
 const kchip=(f,b,l,s,d)=>`<button type="button" ${f?`data-f="${f}" aria-pressed="${F===f}"`:'class="av" tabindex="-1"'}><span class="kn">${d?`<i class="d ${d}"></i>`:''}<b>${b}</b></span><span class="kt"><span class="lf">${l}</span><span class="ls">${s}</span></span></button>`;
 const kpiV=()=>{const all=[...P,...S],v=all.filter(x=>x.validado).length;kp.innerHTML=kchip('',all.length,'Total<br>mapas','Total')+kchip('',v,'Validados','Validados','ok')+kchip('',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación')};
@@ -478,12 +493,12 @@ let render=function(){
   kpiV();
   const mb=(v,t)=>`<span class="vbr"><span class="sb">${t?`<i class="ok" style="width:${v/t*100}%"></i><i class="pv" style="width:${(t-v)/t*100}%"></i>`:''}</span><b class="${!t||v<t?(t&&v/t>=.5?'a':'r'):'g'}">${t?Math.round(v/t*100):0}%</b></span>`;
   const rows=L1.map(g=>{const cs=kidsOf(g.id),cl=g.banda==='cv'?'cv1':'ap1',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],v=it.filter(x=>x.validado).length;
-   return`<tbody class="${cl}"><tr class="grp"><td class="n">${NUM[g.id]}</td><td colspan="2"><b>${esc(g.nombre)}</b><span class="mut"> · Responsable: ${esc(g.responsable||'Por definir')}</span></td><td class="mut">${it.length?`${v}/${it.length} validados`:'<span class="r">Sin subprocesos definidos</span>'}</td><td></td><td><div class="cf">${mb(v,it.length)}<span class="chs"></span></div></td></tr>`+
+   return`<tbody class="${cl}"><tr class="grp"><td class="n">${NUM[g.id]}</td><td colspan="2"><b>${esc(g.nombre)}</b><span class="mut"> · Responsable: ${esc(g.responsable||'Por definir')}</span></td><td class="mut">${it.length?`${v}/${it.length} validados`:'<span class="r">Sin subprocesos definidos</span>'}</td><td></td><td><div class="cf">${mb(v,it.length)}<span class="chs"></span></div></td><td>${mpt(g)}</td></tr>`+
    cs.map(c=>{const ss=subsOf(c.id),sv=ss.filter(x=>x.validado).length,o=OPEN.has('v'+c.id);
-    return`<tr class="pr${c.validado?'':' pe'}${o?' op':''}" data-vx="${esc(c.id)}" tabindex="0" aria-expanded="${o}"><td class="n2">${NUM[c.id]}</td><td><span class="pnm">${esc(c.nombre)}</span></td><td>${c.responsable?esc(c.responsable):'<span class="mut">Sin responsable</span>'}</td><td>${c.validado?'<span class="st v">Validado</span>':'<span class="st p">Pendiente</span>'}</td><td class="c2">${ss.length?`${sv}/${ss.length}`:'<span class="mut">—</span>'}</td><td><div class="cf">${ss.length?mb(sv,ss.length):'<span class="mut">Sin actividades genéricas definidas</span>'}<svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></div></td></tr>`+
-     (o?`<tr class="subs"><td></td><td colspan="5"><div class="sgl">${ss.length?ss.map(x=>`<span class="sgi${x.validado?'':' pe'}">${vdot(x)}<b>${NUM['s'+x.id]}</b>${esc(x.nombre)}</span>`).join(''):'<span class="mut">Sin actividades genéricas definidas</span>'}</div></td></tr>`:'')}).join('')+
-    (cs.length?'':'<tr><td></td><td colspan="5" class="mut">Sin subprocesos definidos</td></tr>')+'</tbody>'}).join('');
-  view.innerHTML=`<div class="vtw"><table class="vt"><colgroup><col style="width:56px"><col><col style="width:24%"><col style="width:120px"><col style="width:120px"><col style="width:22%"></colgroup><thead><tr><th>N°</th><th>Proceso / Subproceso</th><th>Responsable</th><th>Validación</th><th>Actividades validadas</th><th>Avance actividades genéricas</th></tr></thead>${rows}</table></div><p class="vnote">Haz clic en un subproceso para ver sus actividades genéricas.</p>`;
+    return`<tr class="pr${c.validado?'':' pe'}${o?' op':''}" data-vx="${esc(c.id)}" tabindex="0" aria-expanded="${o}"><td class="n2">${NUM[c.id]}</td><td><span class="pnm">${esc(c.nombre)}</span></td><td>${c.responsable?esc(c.responsable):'<span class="mut">Sin responsable</span>'}</td><td>${c.validado?'<span class="st v">Validado</span>':'<span class="st p">Pendiente</span>'}</td><td class="c2">${ss.length?`${sv}/${ss.length}`:'<span class="mut">—</span>'}</td><td><div class="cf">${ss.length?mb(sv,ss.length):'<span class="mut">Sin actividades genéricas definidas</span>'}<svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></div></td><td>${mpt(c)}</td></tr>`+
+     (o?`<tr class="subs"><td></td><td colspan="6"><div class="sgl">${ss.length?ss.map(x=>`<span class="sgi${x.validado?'':' pe'}">${vdot(x)}<b>${NUM['s'+x.id]}</b>${esc(x.nombre)}</span>`).join(''):'<span class="mut">Sin actividades genéricas definidas</span>'}</div></td></tr>`:'')}).join('')+
+    (cs.length?'':'<tr><td></td><td colspan="6" class="mut">Sin subprocesos definidos</td></tr>')+'</tbody>'}).join('');
+  view.innerHTML=`<div class="vtw"><table class="vt"><colgroup><col style="width:56px"><col><col style="width:24%"><col style="width:120px"><col style="width:120px"><col style="width:18%"><col style="width:200px"></colgroup><thead><tr><th>N°</th><th>Proceso / Subproceso</th><th>Responsable</th><th>Validación</th><th>Actividades validadas</th><th>Avance actividades genéricas</th><th>Mapa de procesos</th></tr></thead>${rows}</table></div><p class="vnote">Haz clic en un subproceso para ver sus actividades genéricas.</p>`;
  }else{
   document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
   kpiV();
@@ -497,9 +512,9 @@ let render=function(){
   const isO=c=>MX.has(c.id)||(MF.s&&c.id===MF.s)||(PV&&subsOf(c.id).some(x=>!x.validado));
   const sub=x=>`<div class="tb"><div class="tn3${x.validado?'':' pe'}" title="${esc(x.nombre)}">${vdot(x)}<b>${NUM['s'+x.id]}</b><span>${esc(x.nombre)}</span></div></div>`;
   const proc=(c,cl)=>{let ss=subsOf(c.id);const sv=ss.filter(x=>x.validado).length,n=ss.length,o=isO(c);if(PV)ss=ss.filter(x=>!x.validado);
-   return`<div class="tb"><div class="tn2 ${cl}${c.validado?'':' pe'}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(c.id)}" aria-expanded="${o}" title="${esc(c.nombre)}">${vdot(c)}<b>${NUM[c.id]}</b><span class="tnm">${esc(c.nombre)}</span><span class="tcn" title="${sv} de ${n} actividades genéricas validadas">${sv}/${n}</span>${n?chev:''}</button>${rp(c)}</div>${o&&ss.length?`<div class="tc t3">${ss.map(sub).join('')}</div>`:''}</div>`};
+   return`<div class="tb"><div class="tn2 ${cl}${c.validado?'':' pe'}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(c.id)}" aria-expanded="${o}" title="${esc(c.nombre)}">${vdot(c)}<b>${NUM[c.id]}</b><span class="tnm">${esc(c.nombre)}</span><span class="tcn" title="${sv} de ${n} actividades genéricas validadas">${sv}/${n}</span>${n?chev:''}</button>${mpl(c)}${rp(c)}</div>${o&&ss.length?`<div class="tc t3">${ss.map(sub).join('')}</div>`:''}</div>`};
   const mac=g=>{const cs=kidsOf(g.id),cv2=g.banda==='cv',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],v=it.filter(x=>x.validado).length,pc=it.length?Math.round(v/it.length*100):0,cl=cv2?'cvn':'apn',ks=procsOf(g);
-   return`<div class="tb"><div class="tn1 ${cl}"><span class="tk">${cv2?'Cadena de valor':'Proceso de apoyo'}</span><button type="button" class="tnb" data-mxg="${esc(g.id)}" title="${esc(g.nombre)} · ${cv2?'Cadena de valor':'Proceso de apoyo'}"><span class="tnn">${NUM[g.id]}</span><span class="tnm">${esc(g.nombre)}</span></button>${rp(g)}</div>${ks.length?`<div class="tc t2">${ks.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
+   return`<div class="tb"><div class="tn1 ${cl}"><span class="tk">${cv2?'Cadena de valor':'Proceso de apoyo'}</span><button type="button" class="tnb" data-mxg="${esc(g.id)}" title="${esc(g.nombre)} · ${cv2?'Cadena de valor':'Proceso de apoyo'}"><span class="tnn">${NUM[g.id]}</span><span class="tnm">${esc(g.nombre)}</span></button>${mpl(g)}${rp(g)}</div>${ks.length?`<div class="tc t2">${ks.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
   const vis=shownU.filter(g=>!PV||procsOf(g).length||(!MF.s&&!kidsOf(g.id).length&&false));
   const allL2=units.flatMap(g=>kidsOf(g.id)),allS=allL2.flatMap(c=>subsOf(c.id));
   const optP=units.map(g=>`<option value="${esc(g.id)}"${MF.p===g.id?' selected':''}>${NUM[g.id]} · ${esc(g.nombre)}</option>`).join('');
@@ -518,7 +533,7 @@ const dr=document.getElementById('dr'),drb=document.getElementById('drb');
 function fill(id){const n=P.find(p=>String(p.id)===String(id));if(!n)return close();
  const anc=[];let p=P.find(x=>x.id===n.padre_id);while(p){anc.unshift(p);p=P.find(x=>x.id===p.padre_id)}
  const ks=kidsOf(n.id),ss=subsOf(n.id);
- drb.innerHTML=`<div class="dh"><div class="crumb">${anc.map(a=>`<button data-open="${esc(a.id)}">${esc(a.nombre)}</button>`).join(' › ')||'Mapa divisional'}</div><h3>${NUM[n.id]?`<span style="color:var(--a)">${NUM[n.id]}</span> `:''}${esc(n.nombre)}</h3></div><div class="db">${n.nivel<2?'':`<span class="pill">${vdot(n)}${n.validado?'Validado':'Pendiente de validación'}</span> `}<h5>Responsable</h5><p>${esc(n.responsable||'Por definir')}</p>${ks.length?`<h5>${n.nivel===0?'Procesos':'Subprocesos'}</h5><ul class="kl">${ks.map(c=>`<li><button data-open="${esc(c.id)}">${vdot(c)}<b style="color:var(--t);min-width:34px">${NUM[c.id]}</b>${esc(c.nombre)}</button></li>`).join('')}</ul>`:''}${ss.length?`<h5>Actividades genéricas · ${ss.filter(x=>x.validado).length} de ${ss.length} validadas</h5><ul class="kl">${ss.map(s=>`<li><span class="kli">${vdot(s)}<b style="color:var(--t);min-width:38px">${NUM['s'+s.id]}</b>${esc(s.nombre)}</span></li>`).join('')}</ul>`:''}</div>`}
+ drb.innerHTML=`<div class="dh"><div class="crumb">${anc.map(a=>`<button data-open="${esc(a.id)}">${esc(a.nombre)}</button>`).join(' › ')||'Mapa divisional'}</div><h3>${NUM[n.id]?`<span style="color:var(--a)">${NUM[n.id]}</span> `:''}${esc(n.nombre)}</h3></div><div class="db">${n.nivel<2?'':`<span class="pill">${vdot(n)}${n.validado?'Validado':'Pendiente de validación'}</span> `}${n.nivel>=1?`<div><a class="mpbtn" href="${mpHref(n)}" target="_blank" rel="noopener">${DOCI}Editar mapa de procesos</a></div>`:''}<h5>Responsable</h5><p>${esc(n.responsable||'Por definir')}</p>${ks.length?`<h5>${n.nivel===0?'Procesos':'Subprocesos'}</h5><ul class="kl">${ks.map(c=>`<li><button data-open="${esc(c.id)}">${vdot(c)}<b style="color:var(--t);min-width:34px">${NUM[c.id]}</b>${esc(c.nombre)}</button></li>`).join('')}</ul>`:''}${ss.length?`<h5>Actividades genéricas · ${ss.filter(x=>x.validado).length} de ${ss.length} validadas</h5><ul class="kl">${ss.map(s=>`<li><span class="kli">${vdot(s)}<b style="color:var(--t);min-width:38px">${NUM['s'+s.id]}</b>${esc(s.nombre)}</span></li>`).join('')}</ul>`:''}</div>`}
 function open(id){SEL=id;fill(id);dr.classList.add('on')}
 function close(){dr.classList.remove('on');SEL=null}
 
@@ -563,7 +578,7 @@ document.addEventListener('click',e=>{
  const f=e.target.closest('[data-f]');if(f){F=f.dataset.f;render();return}
  const tb=e.target.closest('[data-tab]');if(tb){V=tb.dataset.tab;F='all';render();window.scrollTo(0,0);return}
  const vb=e.target.closest('[data-v2]');if(vb){const id=vb.dataset.v2;const k=find('p',id).id;EXP.has(k)?EXP.delete(k):EXP.add(k);render();return}
- const vx=e.target.closest('[data-vx]');if(vx&&!e.target.closest('.rp')){const k='v'+vx.dataset.vx;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render();return}
+ const vx=e.target.closest('[data-vx]');if(vx&&!e.target.closest('.rp')&&!e.target.closest('a')){const k='v'+vx.dataset.vx;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render();return}
  const mxb=e.target.closest('[data-mx]');if(mxb){const k=find('p',mxb.dataset.mx).id;MX.has(k)?MX.delete(k):MX.add(k);render();return}
  const mxg=e.target.closest('[data-mxg]');if(mxg){const cs=kidsOf(find('p',mxg.dataset.mxg).id),on=cs.some(c=>MX.has(c.id));cs.forEach(c=>on?MX.delete(c.id):MX.add(c.id));render();return}
  if(e.target.closest('[data-mfclear]')){MF.p='';MF.s='';MF.e='all';render();return}
