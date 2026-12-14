@@ -132,36 +132,46 @@
     unmergeIn(ws, 20, 22, 29, 44); for (let r = 20; r <= 22; r++) clearCells(ws, r, 29, 44);
   }
 
-  // ---------- Organigrama ----------
+  // ---------- Organigrama divisional (hojas apiladas, línea de sucesión destacada) ----------
   function orgLayout(people, o) {
-    o = o || {};
-    const ids = new Set(people.map(p => p.id));
-    const kids = {}; people.forEach(p => { const j = p.jefe && ids.has(p.jefe) && p.jefe !== p.id ? p.jefe : null; (kids[j || '__root'] = kids[j || '__root'] || []).push(p); });
-    const W = o.W || 240, H = o.H || 70, GX = o.GX || 25, GY = o.GY || 50; const pos = {}; let maxX = 0, maxD = 0;
-    const width = p => { const k = kids[p.id] || []; return k.length ? Math.max(W, k.reduce((s, c) => s + width(c), 0) + GX * (k.length - 1)) : W; };
-    const place = (p, x, d, seen) => { if (seen.has(p.id)) return; seen.add(p.id); const w = width(p); pos[p.id] = { x: x + (w - W) / 2, y: d * (H + GY), w: W, h: H, d }; maxD = Math.max(maxD, d); maxX = Math.max(maxX, x + w);
-      let cx = x; (kids[p.id] || []).forEach(c => { place(c, cx, d + 1, seen); cx += width(c) + GX; }); };
-    let x = 0; const seen = new Set(); (kids.__root || []).forEach(r => { place(r, x, 0, seen); x += width(r) + GX * 2; });
-    return { pos, kids, W, H, GY, w: maxX, h: (maxD + 1) * (H + GY) };
+    o = Object.assign({ W: 160, HP: 54, HL: 34, GX: 14, GY: 26, IND: 14, GS: 6 }, o || {});
+    const ids = new Set(people.map(p => p.id)), kids = {};
+    people.forEach(p => { const j = p.jefe && ids.has(p.jefe) && p.jefe !== p.id ? p.jefe : '__root'; (kids[j] = kids[j] || []).push(p); });
+    const hOf = p => p.nombre ? o.HP : o.HL, K = p => kids[p.id] || [];
+    const stacked = p => K(p).length && K(p).every(k => !K(k).length);
+    const memo = {};
+    const size = p => { if (memo[p.id]) return memo[p.id]; let r;
+      if (!K(p).length) r = { w: o.W, h: hOf(p) };
+      else if (stacked(p)) r = { w: o.W, h: hOf(p) + o.GY / 2 + K(p).reduce((t, k) => t + hOf(k) + o.GS, 0) };
+      else { const ss = K(p).map(size); r = { w: Math.max(o.W, ss.reduce((t, x) => t + x.w, 0) + o.GX * (ss.length - 1)), h: hOf(p) + o.GY + Math.max(...ss.map(x => x.h)) }; }
+      return memo[p.id] = r; };
+    const pos = {}, edges = [];
+    const place = (p, x, y) => { const w = size(p).w, px = x + (w - o.W) / 2, h = hOf(p); pos[p.id] = { x: px, y, w: o.W, h };
+      const ks = K(p); if (!ks.length) return;
+      if (stacked(p)) { let cy = y + h + o.GY / 2; const lx = px + o.IND / 2; let lastC = cy;
+        ks.forEach(k => { const hk = hOf(k); pos[k.id] = { x: px + o.IND, y: cy, w: o.W - o.IND, h: hk }; const c = cy + hk / 2; lastC = c;
+          edges.push({ x1: lx, y1: c, x2: px + o.IND, y2: c, hl: !!(p.hl && k.hl), a: p.id, b: k.id }); cy += hk + o.GS; });
+        ks.forEach(k => { const q = pos[k.id], c = q.y + q.h / 2; edges.push({ x1: lx, y1: y + h, x2: lx, y2: c, hl: !!(p.hl && k.hl), a: p.id, b: k.id }); });
+        return; }
+      const by = y + h + o.GY / 2, cyk = y + h + o.GY; let cx = x; const pc = px + o.W / 2;
+      ks.forEach(k => { const sw = size(k).w; place(k, cx, cyk); const q = pos[k.id], kc = q.x + q.w / 2, hl = !!(p.hl && k.hl);
+        edges.push({ x1: pc, y1: y + h, x2: pc, y2: by, hl, a: p.id, b: k.id });
+        edges.push({ x1: Math.min(pc, kc), y1: by, x2: Math.max(pc, kc), y2: by, hl, a: p.id, b: k.id });
+        edges.push({ x1: kc, y1: by, x2: kc, y2: q.y, hl, a: p.id, b: k.id }); cx += sw + o.GX; }); };
+    let x = 0; (kids.__root || []).forEach(r => { place(r, x, 0); x += size(r).w + o.GX * 2; });
+    const W = Math.max(0, ...Object.values(pos).map(q => q.x + q.w)), H = Math.max(0, ...Object.values(pos).map(q => q.y + q.h));
+    edges.sort((a, b) => (a.hl ? 1 : 0) - (b.hl ? 1 : 0));
+    return { pos, edges, w: W, h: H, o };
   }
   function orgShapes(people, ox, oy) {
-    const L = orgLayout(people), out = []; let id = 200; const P = Object.fromEntries(people.map(p => [p.id, p]));
-    const line = (x, y, cx, cy, inc) => out.push(`<xdr:absoluteAnchor><xdr:pos x="${Math.round(x * EMU)}" y="${Math.round(y * EMU)}"/><xdr:ext cx="${Math.round(cx * EMU)}" cy="${Math.round(cy * EMU)}"/><xdr:cxnSp macro=""><xdr:nvCxnSpPr><xdr:cNvPr id="${id++}" name="Conector ${id}"/><xdr:cNvCxnSpPr/></xdr:nvCxnSpPr><xdr:spPr><a:xfrm><a:off x="${Math.round(x * EMU)}" y="${Math.round(y * EMU)}"/><a:ext cx="${Math.round(cx * EMU)}" cy="${Math.round(cy * EMU)}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="28575"><a:solidFill><a:srgbClr val="${inc ? 'C38700' : 'A6A6A6'}"/></a:solidFill>${inc ? '' : '<a:prstDash val="dash"/>'}</a:ln></xdr:spPr></xdr:cxnSp><xdr:clientData/></xdr:absoluteAnchor>`);
-    for (const pid in L.kids) { if (pid === '__root') continue; const p = L.pos[pid]; if (!p) continue; const ks = L.kids[pid].filter(k => L.pos[k.id]); if (!ks.length) continue;
-      const px = ox + p.x + p.w / 2, py = oy + p.y + p.h, my = py + L.GY / 2; const allInc = ks.every(k => P[k.id].incluido !== false);
-      line(px, py, 0, L.GY / 2, true);
-      const xs = ks.map(k => ox + L.pos[k.id].x + L.pos[k.id].w / 2); const x1 = Math.min(px, ...xs), x2 = Math.max(px, ...xs);
-      if (x2 > x1) { const incX = ks.filter(k => P[k.id].incluido !== false).map(k => ox + L.pos[k.id].x + L.pos[k.id].w / 2);
-        if (allInc) line(x1, my, x2 - x1, 0, true); else { ks.forEach((k, i) => { const kx = xs[i], a = Math.min(px, kx), b = Math.max(px, kx); if (b > a) line(a, my, b - a, 0, P[k.id].incluido !== false); }); } }
-      ks.forEach((k, i) => line(xs[i], my, 0, L.GY / 2, P[k.id].incluido !== false));
-    }
-    people.forEach(p => { const q = L.pos[p.id]; if (!q) return; const inc = p.incluido !== false; const x = Math.round((ox + q.x) * EMU), y = Math.round((oy + q.y) * EMU), cx = Math.round(q.w * EMU), cy = Math.round(q.h * EMU);
-      const fc = inc ? 'FFFFFF' : '595959';
-      const run = (t, b, sz) => `<a:r><a:rPr lang="es-CL" sz="${sz}" b="${b ? 1 : 0}"><a:solidFill><a:srgbClr val="${fc}"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:rPr><a:t>${xml(t)}</a:t></a:r>`;
-      const paras = []; if (p.nombre) paras.push(`<a:p><a:pPr algn="ctr"/>${run(p.nombre, true, 1100)}</a:p>`);
-      paras.push(`<a:p><a:pPr algn="ctr"/>${run(p.cargo || '', !p.nombre, p.nombre ? 1000 : 1100)}</a:p>`);
-      if (!inc) paras.push(`<a:p><a:pPr algn="ctr"/>${run('No incluido en este mapa de procesos', false, 900)}</a:p>`);
-      out.push(`<xdr:absoluteAnchor><xdr:pos x="${x}" y="${y}"/><xdr:ext cx="${cx}" cy="${cy}"/><xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id++}" name="Cargo ${id}"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${inc ? 'F4AA00' : 'D0D0D0'}"/></a:solidFill><a:ln><a:noFill/></a:ln></xdr:spPr><xdr:txBody><a:bodyPr vertOverflow="clip" horzOverflow="clip" wrap="square" lIns="72000" tIns="36000" rIns="72000" bIns="36000" rtlCol="0" anchor="ctr"/><a:lstStyle/>${paras.join('')}</xdr:txBody></xdr:sp><xdr:clientData/></xdr:absoluteAnchor>`); });
+    const L = orgLayout(people), out = []; let id = 200; const E = v => Math.round(v * EMU);
+    const line = (x, y, cx, cy, hl) => out.push(`<xdr:absoluteAnchor><xdr:pos x="${E(x)}" y="${E(y)}"/><xdr:ext cx="${E(cx)}" cy="${E(cy)}"/><xdr:cxnSp macro=""><xdr:nvCxnSpPr><xdr:cNvPr id="${id++}" name="Conector ${id}"/><xdr:cNvCxnSpPr/></xdr:nvCxnSpPr><xdr:spPr><a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(cx)}" cy="${E(cy)}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${hl ? 28575 : 12700}"><a:solidFill><a:srgbClr val="${hl ? 'C38700' : 'BFBFBF'}"/></a:solidFill></a:ln></xdr:spPr></xdr:cxnSp><xdr:clientData/></xdr:absoluteAnchor>`);
+    const rect = (x, y, w, h, fill, lnc, txt, color, sz, bold) => out.push(`<xdr:absoluteAnchor><xdr:pos x="${E(x)}" y="${E(y)}"/><xdr:ext cx="${E(w)}" cy="${E(h)}"/><xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id++}" name="Cargo ${id}"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln w="9525"><a:solidFill><a:srgbClr val="${lnc}"/></a:solidFill></a:ln></xdr:spPr><xdr:txBody><a:bodyPr vertOverflow="clip" horzOverflow="clip" wrap="square" lIns="36000" tIns="18000" rIns="36000" bIns="18000" rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="es-CL" sz="${sz}" b="${bold ? 1 : 0}"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:rPr><a:t>${xml(txt)}</a:t></a:r></a:p></xdr:txBody></xdr:sp><xdr:clientData/></xdr:absoluteAnchor>`);
+    L.edges.forEach(e => line(ox + e.x1, oy + e.y1, e.x2 - e.x1, e.y2 - e.y1, e.hl));
+    people.forEach(p => { const q = L.pos[p.id]; if (!q) return; const hl = !!p.hl, x = ox + q.x, y = oy + q.y;
+      const band = hl ? 'F4AA00' : 'BFBFBF', brd = hl ? 'C38700' : 'BFBFBF';
+      if (p.nombre) { const bh = 22; rect(x, y, q.w, bh, band, brd, p.nombre, 'FFFFFF', 850, true); rect(x, y + bh, q.w, q.h - bh, 'FFFFFF', brd, p.cargo || '', hl ? '37424A' : '9A9A9A', 750, false); }
+      else { rect(x, y, 6, q.h, band, brd, '', 'FFFFFF', 600, false); rect(x + 6, y, q.w - 6, q.h, 'FFFFFF', brd, p.cargo || '', hl ? '37424A' : '9A9A9A', 750, hl); } });
     return out.join('');
   }
 
