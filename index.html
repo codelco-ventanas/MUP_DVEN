@@ -199,6 +199,68 @@ footer{padding-top:4px!important}.mg{margin-bottom:8px!important}
 .bx.dragging{cursor:grabbing;border-color:var(--o)!important;box-shadow:0 6px 16px rgba(55,66,74,.25);background:#fffaf5;position:relative;z-index:40}
 .l3g.sorting .bx.drg:not(.dragging){transition:transform .12s}
 body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
+
+/* ===== Vista MUP Divisional ===== */
+.mtb{display:flex;align-items:center;gap:14px;margin:8px 14px 4px;flex-wrap:wrap}
+.mleg{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;font-weight:600;color:var(--g);align-items:center}.mleg>span{display:flex;align-items:center;gap:6px}
+.mleg .sq{width:12px;height:12px;border-radius:3px;display:inline-block}.sq.cv{background:var(--t2)}.sq.ap{background:var(--a)}
+.mxa{margin-left:auto;border:1px solid var(--t2);background:#fff;color:var(--t);font:700 11.5px Inter;border-radius:7px;padding:5px 12px;cursor:pointer}.mxa:hover{background:#eaf6f7}
+.mt{--w0:206px;--w1:288px;--w2:376px;overflow-x:auto;margin:0 14px 12px;padding:2px 2px 10px}
+.mth{display:flex;font:700 10px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:6px 0 8px;border-bottom:1px solid var(--line);margin-bottom:10px;min-width:1100px}
+.mth span{flex:none}
+.tree{display:flex;align-items:center;min-width:max-content}
+.tc{position:relative;display:flex;flex-direction:column;padding-left:24px}
+.tc::before{content:'';position:absolute;left:0;top:50%;width:24px;border-top:1.5px solid #b9c5ca}
+.tb{position:relative;display:flex;align-items:center;padding-left:14px}
+.tb::before{content:'';position:absolute;left:0;top:50%;width:14px;border-top:1.5px solid #b9c5ca}
+.tb::after{content:'';position:absolute;left:0;top:calc(var(--gp)/-2);bottom:calc(var(--gp)/-2);border-left:1.5px solid #b9c5ca}
+.tb:first-child::after{top:50%}.tb:last-child::after{bottom:50%}.tb:only-child::after{display:none}
+.tc.t1{gap:14px;--gp:14px}.tc.t2{gap:4px;--gp:4px}.tc.t3{gap:2px;--gp:2px}
+.tnr{width:168px;flex:none;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#d9480a,#e8530e 55%,#f07a2a);color:#fff;border-radius:12px;padding:14px 12px;font:800 14px/1.2 Inter;box-shadow:0 2px 8px rgba(232,83,14,.25)}
+.tnr .d{width:12px;height:12px;border:2px solid #fff}.tnr .rp{margin-left:auto}
+.tn1{width:250px;flex:none;display:flex;align-items:center;border-radius:10px;color:#fff;padding:2px 6px 2px 2px}
+.tn1.cvn{background:linear-gradient(90deg,#0f7b85,#1b9aaa)}.tn1.apn{background:linear-gradient(90deg,#e39400,#f5a800)}
+.tnb{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;text-align:left;cursor:pointer;font-family:Inter;padding:7px 6px;min-width:0}
+.tnn{font:800 20px/1 Inter;min-width:20px}
+.tnt{display:flex;flex-direction:column;min-width:0}.tn1 .tnm{font:800 12.5px/1.2 Inter}.tsb{font:500 10px/1.3 Inter;opacity:.92}
+.tn1 .rp,.tnr .rp{background:rgba(255,255,255,.22);color:#fff}
+.tn2{width:338px;flex:none;display:flex;align-items:center;background:#fff;border:1px solid #d6dde0;border-radius:8px;padding-right:6px}
+.tn2:hover{border-color:#9fb1b8}.tn2.op{border-color:var(--t2);box-shadow:0 0 0 2px #e3f3f5}
+.tn2.pe{border-style:dashed;border-color:#9aa5ab;background:#fbfcfc}
+.tn2 .tnb{padding:5px 8px;gap:7px}
+.tn2 .tnb>b{font:800 11.5px Inter;min-width:26px}.tn2.cvn .tnb>b{color:var(--t)}.tn2.apn .tnb>b{color:var(--a2)}
+.tn2 .tnm{flex:1;font:600 11.5px/1.25 Inter;color:var(--g)}
+.tcn{font:700 10px Inter;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:#fff}
+.tn2 .chv{width:14px;height:14px;transition:transform .2s}.tn2.op .chv{transform:rotate(90deg)}
+.tn3{display:flex;align-items:flex-start;gap:7px;font:500 11px/1.3 Inter;color:var(--g);background:#f6f8f9;border:1px solid #e4e9eb;border-radius:6px;padding:3px 9px;max-width:380px}
+.tn3 .d{width:8px;height:8px;margin-top:3px}.tn3 b{color:var(--mut);font-weight:700;min-width:38px;flex:none}
+.tn3.pe{background:#fff;border-style:dashed;color:#7d878d}
+/* ===== Avance validación (tabla) ===== */
+.vtw{margin:8px 14px 6px;overflow-x:auto}
+.vt{width:100%;border-collapse:collapse;min-width:860px;table-layout:fixed}
+.vt th{font:700 10px Inter;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:2px solid #cfd7da;position:sticky;top:0;background:#fff;z-index:2}
+.vt td{font:500 12px/1.3 Inter;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.vt tr.grp td{background:#f3f6f7;border-top:2px solid #cfd7da;padding:8px 10px;font-size:12.5px}
+.vt tr.grp td.n{font:800 18px/1 Inter}.vt .cv1 tr.grp td.n{color:var(--t)}.vt .ap1 tr.grp td.n{color:var(--a2)}
+.vt td.n2{font-weight:800;padding-left:20px}.vt .cv1 td.n2{color:var(--t)}.vt .ap1 td.n2{color:var(--a2)}
+.vt tr.pr{cursor:pointer}.vt tr.pr:hover td{background:#f8fafb}.vt tr.pr.pe td{background:#fcfcfd}
+.cf{display:flex;align-items:center;gap:8px}
+.vt tr.pr .chv{width:16px;height:16px;margin-left:auto;flex:none}.vt tr.pr.op .chv{transform:rotate(180deg)}
+.vt .pnm{font-weight:600}
+.vt td.c2{font-weight:700}
+.vt .mut,.vt td.mut{color:var(--mut);font-weight:500}.vt .r{color:var(--no)}
+.st{font:700 10px Inter;border-radius:5px;padding:2px 7px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.st.v{background:#e3f3e8;color:var(--ok)}.st.p{background:#e9edef;color:#5a656b}
+.vbr{display:flex;align-items:center;gap:8px;flex:1}.vbr .sb{flex:1;height:9px}.vbr b{font:800 12px Inter;min-width:38px;text-align:right}
+.vbr b.g{color:var(--ok)}.vbr b.a{color:var(--a2)}.vbr b.r{color:var(--no)}
+.vt tr.subs td{background:#fafbfc;padding:6px 10px 10px}
+.sgl{display:flex;flex-wrap:wrap;gap:5px 6px}
+.sgi{display:flex;align-items:center;gap:6px;font:500 11px Inter;background:#fff;border:1px solid #e1e6e8;border-radius:6px;padding:3px 8px}
+.sgi b{color:var(--mut)}.sgi.pe{border-style:dashed;color:#7d878d}.sgi .d{width:8px;height:8px}
+.vnote{margin:0 14px 10px;font-size:11px;color:var(--mut)}
+.chs{width:16px;flex:none}
+@media(max-width:700px){.mth{display:none}.tree,.tb{flex-direction:column;align-items:stretch}.tree{min-width:0}.tc{padding-left:0;margin-left:12px;border-left:1.5px solid #b9c5ca}.tc::before,.tb::after{display:none}.tb{padding:0 0 0 12px}.tb::before{top:18px;width:12px}.tc.t1{gap:10px;margin-top:8px;padding-top:8px}.tc.t2{gap:4px;margin-top:4px}.tc.t3{margin-top:3px}.tnr,.tn1,.tn2{width:auto}.tn3{max-width:none}.mt{overflow-x:visible}}
+@media(max-width:1000px){.mt{--w0:186px;margin:0 8px 10px}.mtb{margin:8px 10px 4px}.mxa{margin-left:0}.vtw{margin:8px 8px 6px}}
 </style>
 </head>
 <body>
@@ -208,7 +270,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 <div class="frame">
  <div class="tbar">
   <h1 id="rt"></h1><span class="live local" id="live"></span>
-  <nav class="tabs" aria-label="Vistas"><button type="button" data-tab="mapa">Mapa de procesos</button><button type="button" data-tab="val">Avance validación</button><button type="button" data-tab="avance">Avance de entrega</button></nav>
+  <nav class="tabs" aria-label="Vistas"><button type="button" data-tab="mup">Vista MUP Divisional</button><button type="button" data-tab="mapa">Mapa de procesos</button><button type="button" data-tab="val">Avance validación</button></nav>
  </div>
  <div id="view"></div>
 </div>
@@ -303,7 +365,7 @@ const tst=document.getElementById('toast');let tt;
 function toast(m){tst.textContent=m;tst.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tst.classList.remove('on'),3500)}
 
 /* ===== Vista ===== */
-let V='mapa',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set();
+let V='mup',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set(),MX=new Set();
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>';
 const rp=n=>{const w=n.responsable;const tip=w?`Responsable: <b>${esc(w)}</b>`:'Responsable por definir';return`<button type="button" class="rp${w?'':' nd'}" aria-label="${w?'Responsable: '+esc(w):'Responsable por definir'}">${ICON}<span class="tip" role="tooltip">${tip}</span></button>`};
 const I={val:'<svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
@@ -330,6 +392,7 @@ const procBlk=c=>{const num=NUM[c.id],o=EXP.has(c.id);
 const card=(g,k)=>`<article class="pc ${k}"><div class="ph"><button type="button" class="phb" data-open="${esc(g.id)}"><span class="pn">${NUM[g.id]}</span><span class="pt">${esc(g.nombre)}</span></button>${rp(g)}</div><ul>${kidsOf(g.id).map(c=>`<li class="lv2">${procBlk(c)}</li>`).join('')}<li class="lv2">${addForm('p',g.id,'proceso')}</li></ul></article>`;
 const view=document.getElementById('view'),kp=document.getElementById('kp');
 const kchip=(f,b,l,s,d)=>`<button type="button" ${f?`data-f="${f}" aria-pressed="${F===f}"`:'class="av" tabindex="-1"'}><span class="kn">${d?`<i class="d ${d}"></i>`:''}<b>${b}</b></span><span class="kt"><span class="lf">${l}</span><span class="ls">${s}</span></span></button>`;
+const kpiV=()=>{const all=[...P,...S],v=all.filter(x=>x.validado).length;kp.innerHTML=kchip('',all.length,'Total<br>mapas','Total')+kchip('',v,'Validados','Validados','ok')+kchip('',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación')};
 let render=function(){
  numerar();const r=root();if(!r){view.innerHTML='';return}
  document.querySelectorAll('.tabs [data-tab]').forEach(a=>{const on=a.dataset.tab===V;a.classList.toggle('on',on);a.setAttribute('aria-pressed',on)});
@@ -342,23 +405,28 @@ let render=function(){
   view.innerHTML=`<div class="mg"><div class="bn cv" style="grid-column:span ${Math.max(1,cv.length)}">CADENA DE VALOR</div>${a1.length?`<div class="bn ap" style="grid-column:span ${a1.length}">PROCESOS DE APOYO</div>`:''}${cv.map(g=>card(g,'cvc')).join('')}${a1.map(g=>card(g,'apc')).join('')}${a2.length?`<div class="bn ap full">PROCESOS DE APOYO</div>${a2.map(g=>card(g,'apc')).join('')}`:''}</div>`;
  }else if(V==='val'){
   document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
-  const all=[...P,...S],v=all.filter(x=>x.validado).length;
-  kp.innerHTML=kchip('',all.length,'Total<br>mapas','Total')+kchip('',v,'Validados','Validados','ok')+kchip('',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación');
-  const vb=(a)=>{const k={v:a.filter(x=>x.validado).length,T:a.length};k.p=k.T-k.v;return k};
-  const bar=k=>`<div class="sb" role="img" aria-label="${k.v} validados y ${k.p} pendientes de ${k.T}">${k.T?`<i class="ok" style="width:${k.v/k.T*100}%"></i><i class="pv" style="width:${k.p/k.T*100}%"></i>`:''}</div>`;
-  const items=g=>{const ks=kidsOf(g.id);return[...ks,...ks.flatMap(c=>subsOf(c.id))]};
-  const row=(g,cl)=>{const k=vb(items(g)),o=OPEN.has(g.id);
-   return`<div class="avi ${cl}${o?' op':''}"><div class="avr"><button class="avh" data-x="${esc(g.id)}" aria-expanded="${o}"><span></span><span class="pn">${NUM[g.id]}</span><span class="nm">${esc(g.nombre)}</span>${bar(k)}<span class="cn">${k.T?'':'<span class="sd">Sin procesos definidos</span>'}<span>Mapas <b>${k.T}</b></span><span>Validados <b class="g">${k.v}</b></span><span>Pendientes de validación <b class="pg">${k.p}</b></span></span><span class="pct${k.T?'':' nd2'}">${k.T?Math.round(k.v/k.T*100)+'%':'0%'}</span><svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>${rp(g)}</div><div class="avd">${kidsOf(g.id).map(c=>{const ss=subsOf(c.id),q=vb([c,...ss]);return`<div class="l2b"><div class="l2h">${vdot(c)}<button type="button" class="ln" data-open="${esc(c.id)}"><b>${NUM[c.id]}</b><span>${esc(c.nombre)}</span></button>${rp(c)}</div><div class="mini">${bar(q)}<span>${q.v} de ${q.T}</span></div>${ss.length?`<div class="l3g">${ss.map(s=>`<div class="bx">${vdot(s)}<b>${NUM['s'+s.id]}</b><span class="nm2">${esc(s.nombre)}</span></div>`).join('')}</div>`:'<p class="pd">Sin subprocesos definidos</p>'}</div>`}).join('')||'<p class="pd">Sin procesos</p>'}</div></div>`};
-  view.innerHTML=`<div class="bn cv">CADENA DE VALOR</div><div class="avw">${cv.map(g=>row(g,'cv1')).join('')}</div><div class="bn ap">PROCESOS DE APOYO</div><div class="avw">${ap.map(g=>row(g,'ap1')).join('')}</div>`;
+  kpiV();
+  const mb=(v,t)=>`<span class="vbr"><span class="sb">${t?`<i class="ok" style="width:${v/t*100}%"></i><i class="pv" style="width:${(t-v)/t*100}%"></i>`:''}</span><b class="${!t||v<t?(t&&v/t>=.5?'a':'r'):'g'}">${t?Math.round(v/t*100):0}%</b></span>`;
+  const rows=L1.map(g=>{const cs=kidsOf(g.id),cl=g.banda==='cv'?'cv1':'ap1',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],v=it.filter(x=>x.validado).length;
+   return`<tbody class="${cl}"><tr class="grp"><td class="n">${NUM[g.id]}</td><td colspan="2"><b>${esc(g.nombre)}</b><span class="mut"> · Responsable: ${esc(g.responsable||'Por definir')}</span></td><td class="mut">${it.length?`${v}/${it.length} validados`:'<span class="r">Sin procesos definidos</span>'}</td><td></td><td><div class="cf">${mb(v,it.length)}<span class="chs"></span></div></td></tr>`+
+   cs.map(c=>{const ss=subsOf(c.id),sv=ss.filter(x=>x.validado).length,o=OPEN.has('v'+c.id);
+    return`<tr class="pr${c.validado?'':' pe'}${o?' op':''}" data-vx="${esc(c.id)}" tabindex="0" aria-expanded="${o}"><td class="n2">${NUM[c.id]}</td><td><span class="pnm">${esc(c.nombre)}</span></td><td>${c.responsable?esc(c.responsable):'<span class="mut">Sin responsable</span>'}</td><td>${c.validado?'<span class="st v">Validado</span>':'<span class="st p">Pendiente</span>'}</td><td class="c2">${ss.length?`${sv}/${ss.length}`:'<span class="mut">—</span>'}</td><td><div class="cf">${ss.length?mb(sv,ss.length):'<span class="mut">Sin subprocesos definidos</span>'}<svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></div></td></tr>`+
+     (o?`<tr class="subs"><td></td><td colspan="5"><div class="sgl">${ss.length?ss.map(x=>`<span class="sgi${x.validado?'':' pe'}">${vdot(x)}<b>${NUM['s'+x.id]}</b>${esc(x.nombre)}</span>`).join(''):'<span class="mut">Sin subprocesos definidos</span>'}</div></td></tr>`:'')}).join('')+
+    (cs.length?'':'<tr><td></td><td colspan="5" class="mut">Sin procesos definidos</td></tr>')+'</tbody>'}).join('');
+  view.innerHTML=`<div class="vtw"><table class="vt"><colgroup><col style="width:56px"><col><col style="width:24%"><col style="width:120px"><col style="width:120px"><col style="width:22%"></colgroup><thead><tr><th>N°</th><th>Proceso</th><th>Responsable</th><th>Validación</th><th>Subprocesos validados</th><th>Avance subprocesos</th></tr></thead>${rows}</table></div><p class="vnote">Haz clic en un proceso para ver sus subprocesos.</p>`;
  }else{
-  document.getElementById('rt').innerHTML=`${edot(r)}<button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
-  const M=P,c={ok:0,obs:0,no:0};M.forEach(x=>c[x.entrega==='ok'?'ok':x.entrega==='obs'?'obs':'no']++);
-  kp.innerHTML=kchip('',M.length,'Mapas<br>totales','Mapas')+kchip('',c.ok,'Entregados','Entregados','ok')+kchip('',c.obs,'Entregados con<br>observaciones','Con obs.','obs')+kchip('',c.no,'Pendientes','Pendientes','no')+kchip('',Math.round((c.ok+c.obs)/M.length*100)+'%','Avance','Avance');
-  const cnt=a=>{const k={ok:0,obs:0,no:0};a.forEach(x=>k[x.entrega==='ok'?'ok':x.entrega==='obs'?'obs':'no']++);k.T=a.length;return k};
-  const bar=k=>`<div class="sb" role="img" aria-label="${k.ok} entregados, ${k.obs} con observaciones, ${k.no} pendientes de ${k.T}"><i class="ok" style="width:${k.ok/k.T*100}%"></i><i class="obs" style="width:${k.obs/k.T*100}%"></i><i class="no" style="width:${k.no/k.T*100}%"></i></div>`;
-  const row=(g,cl)=>{const a=[g,...kidsOf(g.id)],k=cnt(a),o=OPEN.has(g.id);
-   return`<div class="avi ${cl}${o?' op':''}"><div class="avr"><button class="avh" data-x="${esc(g.id)}" aria-expanded="${o}">${edot(g)}<span class="pn">${NUM[g.id]}</span><span class="nm">${esc(g.nombre)}</span>${bar(k)}<span class="cn"><span>Mapas <b>${k.T}</b></span><span>Entregados <b class="g">${k.ok}</b></span><span>Con obs. <b class="a">${k.obs}</b></span><span>Pendientes <b class="r">${k.no}</b></span></span><span class="pct">${Math.round((k.ok+k.obs)/k.T*100)}%</span><svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>${rp(g)}</div><div class="avd">${kidsOf(g.id).map(c=>`<div class="l2b"><div class="l2h">${edot(c)}<button type="button" class="ln" data-open="${esc(c.id)}"><b>${NUM[c.id]}</b><span>${esc(c.nombre)}</span></button><span class="es">${esc(est(c))}</span>${rp(c)}</div></div>`).join('')||'<p class="pd">Sin procesos</p>'}</div></div>`};
-  view.innerHTML=`<div class="bn cv">CADENA DE VALOR</div><div class="avw">${cv.map(g=>row(g,'cv1')).join('')}</div><div class="bn ap">PROCESOS DE APOYO</div><div class="avw">${ap.map(g=>row(g,'ap1')).join('')}</div>`;
+  document.getElementById('rt').innerHTML=`<i class="d ok" title="Validado"></i><button type="button" class="rt" data-open="${esc(r.id)}">${esc(r.nombre)}</button>${rp(r)}`;
+  kpiV();
+  const chev=`<svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
+  const sub=x=>`<div class="tb"><div class="tn3${x.validado?'':' pe'}">${vdot(x)}<b>${NUM['s'+x.id]}</b><span>${esc(x.nombre)}</span></div></div>`;
+  const proc=(c,cl)=>{const ss=subsOf(c.id),sv=ss.filter(x=>x.validado).length,o=MX.has(c.id);
+   return`<div class="tb"><div class="tn2 ${cl}${c.validado?'':' pe'}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(c.id)}" aria-expanded="${o}">${vdot(c)}<b>${NUM[c.id]}</b><span class="tnm">${esc(c.nombre)}</span><span class="tcn">${ss.length?`${sv}/${ss.length}`:'0'}</span>${ss.length?chev:''}</button>${rp(c)}</div>${o&&ss.length?`<div class="tc t3">${ss.map(sub).join('')}</div>`:''}</div>`};
+  const mac=g=>{const cs=kidsOf(g.id),cv2=g.banda==='cv',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],v=it.filter(x=>x.validado).length,pc=it.length?Math.round(v/it.length*100):0,cl=cv2?'cvn':'apn';
+   return`<div class="tb"><div class="tn1 ${cl}"><button type="button" class="tnb" data-mxg="${esc(g.id)}" title="Mostrar u ocultar los subprocesos de ${esc(g.nombre)}"><span class="tnn">${NUM[g.id]}</span><span class="tnt"><span class="tnm">${esc(g.nombre)}</span><span class="tsb">${cv2?'Cadena de valor':'Apoyo'} · ${pc}% validado</span></span></button>${rp(g)}</div>${cs.length?`<div class="tc t2">${cs.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
+  const anyO=kidsOf(r.id).some(g=>kidsOf(g.id).some(c=>MX.has(c.id)));
+  view.innerHTML=`<div class="mtb"><div class="mleg"><span><i class="d ok"></i>Validado</span><span><i class="d pv"></i>Pendiente de validación</span><span><i class="sq cv"></i>Cadena de valor</span><span><i class="sq ap"></i>Procesos de apoyo</span><span class="mut">x/y = subprocesos validados / total</span></div><button type="button" class="mxa" data-mxall="${anyO?0:1}">${anyO?'Ocultar subprocesos':'Mostrar todos los subprocesos'}</button></div>
+  <div class="mt"><div class="mth"><span style="width:var(--w0)">División</span><span style="width:var(--w1)">Macroproceso</span><span style="width:var(--w2)">Proceso</span><span>Subproceso</span></div>
+  <div class="tree"><div class="tnr"><i class="d ok"></i><span>${esc(r.nombre)}</span>${rp(r)}</div><div class="tc t1">${[...cv,...ap].map(mac).join('')}</div></div></div>`;
  }
  if(SEL&&dr.classList.contains('on'))fill(SEL);
 };
@@ -366,7 +434,7 @@ const dr=document.getElementById('dr'),drb=document.getElementById('drb');
 function fill(id){const n=P.find(p=>String(p.id)===String(id));if(!n)return close();
  const anc=[];let p=P.find(x=>x.id===n.padre_id);while(p){anc.unshift(p);p=P.find(x=>x.id===p.padre_id)}
  const ks=kidsOf(n.id),ss=subsOf(n.id);
- drb.innerHTML=`<div class="dh"><div class="crumb">${anc.map(a=>`<button data-open="${esc(a.id)}">${esc(a.nombre)}</button>`).join(' › ')||'Mapa divisional'}</div><h3>${NUM[n.id]?`<span style="color:var(--a)">${NUM[n.id]}</span> `:''}${esc(n.nombre)}</h3></div><div class="db">${n.nivel<2?'':`<span class="pill">${vdot(n)}${n.validado?'Validado':'Pendiente de validación'}</span> `}<span class="pill">${edot(n)}${esc(est(n))}</span><h5>Responsable</h5><p>${esc(n.responsable||'Por definir')}</p>${ks.length?`<h5>Procesos</h5><ul class="kl">${ks.map(c=>`<li><button data-open="${esc(c.id)}">${vdot(c)}<b style="color:var(--t);min-width:34px">${NUM[c.id]}</b>${esc(c.nombre)}</button></li>`).join('')}</ul>`:''}${ss.length?`<h5>Subprocesos · ${ss.filter(x=>x.validado).length} de ${ss.length} validados</h5><ul class="kl">${ss.map(s=>`<li><span class="kli">${vdot(s)}<b style="color:var(--t);min-width:38px">${NUM['s'+s.id]}</b>${esc(s.nombre)}</span></li>`).join('')}</ul>`:''}</div>`}
+ drb.innerHTML=`<div class="dh"><div class="crumb">${anc.map(a=>`<button data-open="${esc(a.id)}">${esc(a.nombre)}</button>`).join(' › ')||'Mapa divisional'}</div><h3>${NUM[n.id]?`<span style="color:var(--a)">${NUM[n.id]}</span> `:''}${esc(n.nombre)}</h3></div><div class="db">${n.nivel<2?'':`<span class="pill">${vdot(n)}${n.validado?'Validado':'Pendiente de validación'}</span> `}<h5>Responsable</h5><p>${esc(n.responsable||'Por definir')}</p>${ks.length?`<h5>Procesos</h5><ul class="kl">${ks.map(c=>`<li><button data-open="${esc(c.id)}">${vdot(c)}<b style="color:var(--t);min-width:34px">${NUM[c.id]}</b>${esc(c.nombre)}</button></li>`).join('')}</ul>`:''}${ss.length?`<h5>Subprocesos · ${ss.filter(x=>x.validado).length} de ${ss.length} validados</h5><ul class="kl">${ss.map(s=>`<li><span class="kli">${vdot(s)}<b style="color:var(--t);min-width:38px">${NUM['s'+s.id]}</b>${esc(s.nombre)}</span></li>`).join('')}</ul>`:''}</div>`}
 function open(id){SEL=id;fill(id);dr.classList.add('on')}
 function close(){dr.classList.remove('on');SEL=null}
 
@@ -401,6 +469,10 @@ document.addEventListener('click',e=>{
  const f=e.target.closest('[data-f]');if(f){F=f.dataset.f;render();return}
  const tb=e.target.closest('[data-tab]');if(tb){V=tb.dataset.tab;F='all';render();window.scrollTo(0,0);return}
  const vb=e.target.closest('[data-v2]');if(vb){const id=vb.dataset.v2;const k=find('p',id).id;EXP.has(k)?EXP.delete(k):EXP.add(k);render();return}
+ const vx=e.target.closest('[data-vx]');if(vx&&!e.target.closest('.rp')){const k='v'+vx.dataset.vx;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render();return}
+ const mxb=e.target.closest('[data-mx]');if(mxb){const k=find('p',mxb.dataset.mx).id;MX.has(k)?MX.delete(k):MX.add(k);render();return}
+ const mxg=e.target.closest('[data-mxg]');if(mxg){const cs=kidsOf(find('p',mxg.dataset.mxg).id),on=cs.some(c=>MX.has(c.id));cs.forEach(c=>on?MX.delete(c.id):MX.add(c.id));render();return}
+ const mxa=e.target.closest('[data-mxall]');if(mxa){MX.clear();if(mxa.dataset.mxall==='1')P.filter(p=>p.nivel===2).forEach(p=>MX.add(p.id));render();return}
  const xb=e.target.closest('[data-x]');if(xb){const k=find('p',xb.dataset.x).id;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()}
 });
 document.addEventListener('keydown',e=>{
