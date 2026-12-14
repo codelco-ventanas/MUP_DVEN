@@ -172,7 +172,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1250px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js"></script>
+<script src="./mpx.js?v=1797277902"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -251,12 +251,11 @@ function divOrg(){const people=[],KM={};const mk=(nombre,cargo,jefe)=>{const o={
    if(!ow&&!sp.responsable)ow=head;
    if(!ow){ow=mk(sp.responsable,'Responsable '+sp.nombre,head.id);branch.push(ow)}
    KM['p'+sp.id]=ow.id;
-   subsOf(sp.id).forEach(a=>{const e=mk('','Encargado/a de '+a.nombre,ow.id);KM['s'+a.id]=e.id})})});
+   subsOf(sp.id).forEach(a=>{KM['s'+a.id]=ow.id})})});
  const by=Object.fromEntries(people.map(o=>[o.id,o]));const k=META.kind;
  const tgt=KM[k==='ag'?'s'+META.AGn.id:k==='p2'?'p'+META.SPn.id:'p'+META.L1.id];
  let c=by[tgt];while(c){c.hl=true;c=by[c.jefe]}
  if(k==='p1'){const desc=id=>people.filter(o=>o.jefe===id).forEach(o=>{o.hl=true;desc(o.id)});desc(tgt)}
- if(k==='p2')subsOf(META.SPn.id).forEach(a=>{const e=by[KM['s'+a.id]];if(e)e.hl=true});
  return{people,target:tgt}}
 function baseOrg(){const out=[],root={id:uid(),...GG,jefe:null,incluido:true};out.push(root);
  const add=(arr,jefe)=>arr.forEach(([nombre,cargo,kids])=>{const o={id:uid(),nombre,cargo,jefe,incluido:true};out.push(o);if(kids)add(kids,o.id)});
@@ -344,7 +343,7 @@ function vAct(){let html='';const spi=id=>META.sps.findIndex(x=>x.id===id)+1;
  const orf=orphans();
  if(orf.length){const opts=META.scope.flatMap(sp=>sp.ags.map(a=>`<option value="${a.id}">${esc(a.label)}</option>`)).join('');
   html+=`<tr class="gh"><td colspan="12" style="background:#fff4e5;color:#a35f00">Tareas sin actividad genérica del MUP (asígnalas con el selector)</td></tr>`+orf.map(a=>`<tr><td colspan="2"><select data-reasig="${a._i}"><option value="">Asignar a…</option>${opts}</select></td><td>${rt(a.esp)}</td><td>${rt(a.tarea)}</td><td>${rt(a.rnr)}</td><td>${rt(a.cargo)}</td><td>${rt(a.lugar)}</td><td colspan="4"></td><td><button class="ib del" data-rm="actividades" data-i="${a._i}" type="button">✕</button></td></tr>`).join('')}
- return `<div class="sec"><div class="sh">E. EQUIPO EJECUTOR DEL PROCESO <small>— De subproceso a rol operativo · una fila por TAREA</small></div><div class="sb"><p class="note">Los subprocesos y las actividades genéricas vienen del Mapa Único de Procesos. Agrega bajo cada actividad genérica sus actividades específicas y tareas. Dotación = M + F + NB.${INH.acts.length?' Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.':''}</p>
+ return `<div class="sec"><div class="sh">E. EQUIPO EJECUTOR DEL PROCESO <small>— De subproceso a rol operativo · una fila por TAREA</small></div><div class="sb">${INH.acts.length?'<p class="note">Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.</p>':''}
  <div class="tw"><table class="t"><colgroup><col style="width:72px"><col style="width:13%"><col style="width:16%"><col style="width:22%"><col style="width:74px"><col style="width:15%"><col style="width:13%"><col style="width:52px"><col style="width:52px"><col style="width:52px"><col style="width:44px"><col style="width:34px"></colgroup>
  <thead><tr><th>N° A</th><th>Actividad genérica</th><th>Actividad específica</th><th>Tarea</th><th>R / NR</th><th>Cargo ejecutor</th><th>Lugar específico</th><th>M</th><th>F</th><th>NB</th><th>Dot.</th><th></th></tr></thead><tbody>${html}</tbody></table></div></div></div>
  <div class="sec"><div class="sh">F. TRAZABILIDAD <small>— Realizado, revisado y aprobado</small></div><div class="sb">${D.traz.map((t,i)=>`<div class="grid g4" style="grid-template-columns:140px 1fr 1fr 170px;margin-bottom:8px;align-items:end"><b style="padding-bottom:8px">${t.rol}</b>${fld('Nombre',inp(`traz.${i}.nombre`))}${fld('Cargo',inp(`traz.${i}.cargo`))}${fld('Fecha',inp(`traz.${i}.fecha`,'','date'))}</div>`).join('')}</div></div>`}
@@ -359,7 +358,7 @@ function vCasa(){return `<div class="sec"><div class="sh">ENTRADAS ESTANDARIZADA
 /* ===== Organigrama editable sobre el dibujo ===== */
 let OZ=null;
 function vOrg(){return `<div class="sec"><div class="sh">ORGANIGRAMA DE LA DIVISIÓN <small>— en amarillo, la línea de sucesión de ${esc(META.label)}</small></div><div class="sb">
- <div class="olg"><span>Es el mismo organigrama para todos los mapas; solo cambia la línea destacada. Bajo cada jefatura se listan los encargados de sus actividades genéricas (solo cargo).</span><span style="margin-left:auto;display:flex;gap:6px"><button class="mini" data-oz="-" type="button">−</button><button class="mini" data-oz="fit" type="button">Ver completo</button><button class="mini" data-oz="1" type="button">100 %</button><button class="mini" data-oz="+" type="button">+</button></span></div>
+ <div class="olg"><span>Es el mismo organigrama para todos los mapas; solo cambia la línea destacada.</span><span style="margin-left:auto;display:flex;gap:6px"><button class="mini" data-oz="-" type="button">−</button><button class="mini" data-oz="fit" type="button">Ver completo</button><button class="mini" data-oz="1" type="button">100 %</button><button class="mini" data-oz="+" type="button">+</button></span></div>
  <div class="ow" id="ow"></div></div></div>`}
 function drawOrg(){const el=$('#ow');if(!el)return;const {people,target}=divOrg(),L=MPX.orgLayout(people);
  const sc=OZ==null?.85:OZ==='fit'?Math.max(.2,Math.min(1,(el.clientWidth-44)/L.w)):OZ;el.dataset.sc=sc;
