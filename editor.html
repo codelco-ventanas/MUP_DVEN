@@ -150,6 +150,9 @@ table.t{border-collapse:collapse;width:100%;min-width:1250px}
 .kh,.kr{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,2.2fr) auto;gap:6px}
 .kh{font:700 10px Inter;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#13324f;border-radius:8px;padding:7px 6px;margin-bottom:6px}
 .kr .cd{background:#f2702f}
+.t tr.ro td .rtx{min-height:20px}
+.t tr.edr td{background:#fffdf5}
+.ib.ok{color:#fff;background:var(--ok);border-color:var(--ok)}.ib.ok:hover{background:#17803c;color:#fff}
 @media(max-width:1100px){.elem{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.org{grid-template-columns:1fr}.prev{position:static}}
 @media(max-width:700px){.g3,.g4,.g2{grid-template-columns:1fr}.top .k{display:none}.tabs{top:0;position:static}.bar{position:static}main{padding:10px}}
 </style>
@@ -175,7 +178,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1250px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797278211"></script>
+<script src="./mpx.js?v=1797278486"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -286,7 +289,7 @@ function migKpi(arr){return(arr||[]).map(k=>{if(k.nombre!=null)return{nombre:k.n
 function normalize(d){const z=defaults();d=d?JSON.parse(JSON.stringify(d)):z;for(const k in z)if(d[k]==null)d[k]=z[k];d.header={...z.header,...d.header};
  d.macro={todos:false,sel:MACROS.map((_,i)=>i===5)};d.kpis=migKpi(d.kpis);if(!d.kpis.length)d.kpis=[{nombre:'',indicador:''}];
  d.org=orgFix(d.org);
- d.actividades=migrateActs(d.actividades,META.kind,META.n);
+ d.actividades=migrateActs(d.actividades,META.kind,META.n).map(a=>({id:a.id||uid(),...a}));
  while(d.traz.length<3)d.traz.push({rol:ROLES[d.traz.length],nombre:'',cargo:'',fecha:''});d.traz.forEach((t,i)=>t.rol=ROLES[i]);
  return d}
 
@@ -334,10 +337,13 @@ function orphans(){const ok=new Set(META.scope.flatMap(sp=>sp.ags.map(a=>a.id)))
 function vAct(){let html='';const spi=id=>META.sps.findIndex(x=>x.id===id)+1;
  const row=(a,code)=>{const dot=['m','f','nb'].reduce((t,x)=>t+(+a[x]||0),0);
   if(a._inh)return`<tr class="inh"><td>${fromTag(a.from)}</td><td class="agc">${esc(a._ag)}</td><td>${rt(a.esp)}</td><td>${rt(a.tarea)}</td><td>${rt(a.rnr)}</td><td>${rt(a.cargo)}</td><td>${rt(a.lugar)}</td><td>${rt(a.m)}</td><td>${rt(a.f)}</td><td>${rt(a.nb)}</td><td class="dot">${dot||''}</td><td></td></tr>`;
-  const i=a._i;return`<tr><td class="code">${code}</td><td class="agc">${esc(a._ag)}</td><td>${ta(`actividades.${i}.esp`,'Actividad específica')}</td><td>${ta(`actividades.${i}.tarea`,'Tarea (verbo en infinitivo)')}</td>
+  const i=a._i,ed=EDA.has(a.id);
+  if(!ed)return`<tr class="ro"><td class="code">${code}</td><td class="agc">${esc(a._ag)}</td><td>${rt(a.esp)}</td><td>${rt(a.tarea)}</td><td>${rt(a.rnr)}</td><td>${rt(a.cargo)}</td><td>${rt(a.lugar)}</td><td>${rt(a.m)}</td><td>${rt(a.f)}</td><td>${rt(a.nb)}</td><td class="dot" data-di="${i}">${dot||''}</td>
+  <td><div class="ra"><button class="ib" data-edact="${a.id}" title="Editar" type="button">✎</button><button class="ib" data-dup="${i}" title="Duplicar fila" type="button">⧉</button><button class="ib del" data-rm="actividades" data-i="${i}" title="Eliminar" type="button">✕</button></div></td></tr>`;
+  return`<tr class="edr"><td class="code">${code}</td><td class="agc">${esc(a._ag)}</td><td>${ta(`actividades.${i}.esp`,'Actividad específica')}</td><td>${ta(`actividades.${i}.tarea`,'Tarea (verbo en infinitivo)')}</td>
   <td><select data-k="actividades.${i}.rnr"><option value=""></option><option${a.rnr==='R'?' selected':''}>R</option><option${a.rnr==='NR'?' selected':''}>NR</option></select></td><td>${ta(`actividades.${i}.cargo`,'Cargo ejecutor')}</td><td>${ta(`actividades.${i}.lugar`,'Lugar específico')}</td>
   <td class="num"><input type="number" min="0" data-k="actividades.${i}.m" value="${esc(a.m)}"></td><td class="num"><input type="number" min="0" data-k="actividades.${i}.f" value="${esc(a.f)}"></td><td class="num"><input type="number" min="0" data-k="actividades.${i}.nb" value="${esc(a.nb)}"></td><td class="dot" data-di="${i}">${dot||''}</td>
-  <td><div class="ra"><button class="ib" data-dup="${i}" title="Duplicar fila" type="button">⧉</button><button class="ib del" data-rm="actividades" data-i="${i}" title="Eliminar" type="button">✕</button></div></td></tr>`};
+  <td><div class="ra"><button class="ib ok" data-okact="${a.id}" title="Listo" type="button">✓</button><button class="ib" data-dup="${i}" title="Duplicar fila" type="button">⧉</button><button class="ib del" data-rm="actividades" data-i="${i}" title="Eliminar" type="button">✕</button></div></td></tr>`};
  META.scope.forEach(sp=>{const k=spi(sp.id);
   html+=`<tr class="gh"><td colspan="12">SUBPROCESO SP${k} · ${esc(sp.label)}</td></tr>`;
   if(!sp.ags.length)html+=`<tr><td colspan="12" class="hint">Este subproceso no tiene actividades genéricas en el MUP. Agrégalas en la pestaña Validación de procesos.</td></tr>`;
@@ -361,7 +367,7 @@ function vCasa(){return `<div class="sec"><div class="sh">ENTRADAS ESTANDARIZADA
  <p class="hint">Esta hoja es de referencia corporativa: no se edita y se incluye tal cual en el Excel, junto con los procesos habilitadores del Mapa de Procesos Oficial.</p>`}
 
 /* ===== Organigrama editable sobre el dibujo ===== */
-let OZ=null;
+let OZ=null;const EDA=new Set();
 function vOrg(){return `<div class="sec"><div class="sh">ORGANIGRAMA DE LA DIVISIÓN <small>— en amarillo, la línea de sucesión de ${esc(META.label)}</small></div><div class="sb">
  <div class="olg"><span>Es el mismo organigrama para todos los mapas; solo cambia la línea destacada.</span><span style="margin-left:auto;display:flex;gap:6px"><button class="mini" data-oz="-" type="button">−</button><button class="mini" data-oz="fit" type="button">Ver completo</button><button class="mini" data-oz="1" type="button">100 %</button><button class="mini" data-oz="+" type="button">+</button></span></div>
  <div class="ow" id="ow"></div></div></div>`}
@@ -403,8 +409,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.add){D[b.dataset.add].push({...blank[b.dataset.add]});setDirty(true);render();return}
  if(b.dataset.rm){const a=D[b.dataset.rm],i=+b.dataset.i;a.splice(i,1);setDirty(true);render();return}
  if(b.dataset.mv){const a=D[b.dataset.mv],i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setDirty(true);render();return}
- if(b.dataset.addact!==undefined){const k=b.dataset.addact,g=D.actividades.filter(x=>x.agid===k),l=g[g.length-1]||{};let at=D.actividades.length;if(g.length)at=D.actividades.lastIndexOf(g[g.length-1])+1;D.actividades.splice(at,0,{agid:k,esp:l.esp||'',tarea:'',rnr:l.rnr||'R',cargo:l.cargo||'',lugar:l.lugar||'',m:'',f:'',nb:''});setDirty(true);render();return}
- if(b.dataset.dup!==undefined){const i=+b.dataset.dup;D.actividades.splice(i+1,0,{...D.actividades[i],tarea:''});setDirty(true);render();return}
+ if(b.dataset.addact!==undefined){const k=b.dataset.addact,g=D.actividades.filter(x=>x.agid===k),l=g[g.length-1]||{};let at=D.actividades.length;if(g.length)at=D.actividades.lastIndexOf(g[g.length-1])+1;const nw={id:uid(),agid:k,esp:l.esp||'',tarea:'',rnr:l.rnr||'R',cargo:l.cargo||'',lugar:l.lugar||'',m:'',f:'',nb:''};D.actividades.splice(at,0,nw);EDA.add(nw.id);setDirty(true);render();return}
+ if(b.dataset.dup!==undefined){const i=+b.dataset.dup,nw={...D.actividades[i],id:uid(),tarea:''};D.actividades.splice(i+1,0,nw);EDA.add(nw.id);setDirty(true);render();return}
+ if(b.dataset.edact){EDA.add(b.dataset.edact);render();return}
+ if(b.dataset.okact){EDA.delete(b.dataset.okact);render();return}
  if(b.dataset.addkpi!==undefined){D.kpis.push({nombre:'',indicador:''});setDirty(true);render();return}
  const O=D.org,ix=id=>O.findIndex(o=>o.id===id);
  if(b.dataset.oz){const cur=+($('#ow')||{dataset:{}}).dataset.sc||1;OZ=b.dataset.oz==='fit'?'fit':b.dataset.oz==='1'?1:Math.max(.2,Math.min(1.5,cur+(b.dataset.oz==='+'?.1:-.1)));drawOrg();return}
