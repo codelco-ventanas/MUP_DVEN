@@ -150,7 +150,6 @@ table.t{border-collapse:collapse;width:100%;min-width:1250px}
 <div class="bar">
  <div><h1 id="ttl">Editar mapa de procesos</h1><div class="crumb" id="crumb">Cargando…</div></div>
  <span class="sp"></span>
- <label class="who" title="Queda registrado quién guardó los cambios">Tu nombre <input id="who" type="text" maxlength="60" placeholder="Opcional"></label>
  <span class="st" id="st">—</span>
  <a class="btn" href="./" id="back">← Volver al MUP</a>
  <button class="btn" id="dl" type="button">Descargar Excel</button>
@@ -182,8 +181,6 @@ let D=null,META=null,INH=null,TAB='mapa',DIRTY=false,LOADED_AT=null,SAVING=false
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200)};
 const uid=()=>'p'+Math.random().toString(36).slice(2,9);
 function setDirty(v){DIRTY=v;const s=$('#st');s.textContent=v?'Cambios sin guardar':(LOADED_AT?'Guardado '+new Date(LOADED_AT).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'}):'Sin guardar aún');s.classList.toggle('dirty',v)}
-try{$('#who').value=localStorage.getItem('mp_who')||''}catch(e){}
-$('#who').addEventListener('input',e=>{try{localStorage.setItem('mp_who',e.target.value)}catch(_){}});
 
 /* ===== Estructura MUP ===== */
 let P=[],S=[],DOCS=[],NUM={},LBL={};
@@ -400,7 +397,7 @@ async function save(){if(!D||SAVING)return;SAVING=true;$('#save').disabled=true;
   const {data:cur}=await sb.from('mapas_doc').select('actualizado,actualizado_por').eq(col,val);
   if(cur&&cur.length&&LOADED_AT&&new Date(cur[0].actualizado)>new Date(LOADED_AT)){if(!confirm('Otra persona guardó este mapa después de que lo abriste'+(cur[0].actualizado_por?' ('+cur[0].actualizado_por+')':'')+'. ¿Sobrescribir con tus cambios?'))return}
   if(cur&&cur.length&&!LOADED_AT&&!confirm('Este mapa fue creado por otra persona mientras lo editabas. ¿Sobrescribir?'))return;
-  const now=new Date().toISOString(),who=($('#who').value||'').trim()||null;
+  const now=new Date().toISOString(),who=null;
   const {error}=await sb.from('mapas_doc').upsert({...DOCKEY,data:D,actualizado:now,actualizado_por:who},{onConflict:col});
   if(error)throw error;
   sb.from('historial').insert({accion:'mapa:guardar',proceso:META.label,antes:null,despues:who}).then(()=>{});
