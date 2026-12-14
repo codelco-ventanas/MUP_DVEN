@@ -118,13 +118,22 @@
     for (let i = 0; i < 3; i++) { const r = tr + 4 + i, t = T[i] || {}; ws.getCell('D' + r).value = t.nombre || '[Nombre]'; ws.getCell('G' + r).value = t.cargo || null; ws.getCell('H' + r).value = t.fecha || '[dd-mm-aaaa]'; }
   }
 
-  function fillKpi(ws, d) {
-    const K = d.kpis || [], st = snap(ws, 21, 2, 16), CAP = 11; const last = Math.max(21, 10 + K.length);
-    unmergeIn(ws, 11, last, 2, 16);
+  function fillKpi(ws, d) { // 3 columnas: N° · Nombre · Indicador
+    const K = (d.kpis || []).filter(k => k.nombre || k.indicador), last = Math.max(21, 10 + K.length);
+    const hd = clone(ws.getCell('B10').style), num = clone(ws.getCell('B11').style), txt = clone(ws.getCell('F11').style);
+    unmergeIn(ws, 10, last, 2, 16);
+    for (let c = 2; c <= 16; c++) { ws.getCell(10, c).value = null; ws.getCell(10, c).style = clone(hd); }
+    ws.getCell('B9').value = 'E.  INDICADORES DEL PROCESO  —  ¿Cómo se mide el desempeño del proceso?';
+    ws.getCell('B10').value = 'N°'; ws.getCell('C10').value = 'Nombre del indicador'; ws.getCell('G10').value = 'Indicador (fórmula de cálculo y meta)';
+    ws.mergeCells(10, 3, 10, 6); ws.mergeCells(10, 7, 10, 16);
     for (let r = 11; r <= last; r++) {
-      const k = K[r - 11]; applyRow(ws, r, st); ws.mergeCells(r, 2, r, 5); ws.mergeCells(r, 6, r, 16);
-      ws.getCell(r, 2).value = k ? (k.tipo || null) : null; ws.getCell(r, 6).value = k ? (k.indicador || null) : null;
-      if (k) fitH(ws, r, [[k.indicador, 6, 16], [k.tipo, 2, 5]], 30); else ws.getRow(r).height = 22;
+      const k = K[r - 11];
+      for (let c = 2; c <= 16; c++) ws.getCell(r, c).value = null;
+      ws.getCell(r, 2).style = clone(num); for (let c = 3; c <= 16; c++) ws.getCell(r, c).style = clone(txt);
+      ws.getCell(r, 3).font = { ...(txt.font || {}), bold: true };
+      ws.mergeCells(r, 3, r, 6); ws.mergeCells(r, 7, r, 16);
+      ws.getCell(r, 2).value = k ? (r - 10) : null; ws.getCell(r, 3).value = k ? (k.nombre || null) : null; ws.getCell(r, 7).value = k ? (k.indicador || null) : null;
+      if (k) fitH(ws, r, [[k.indicador, 7, 16], [k.nombre, 3, 6]], 30); else ws.getRow(r).height = 22;
     }
   }
 

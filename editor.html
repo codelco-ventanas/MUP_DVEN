@@ -147,6 +147,9 @@ table.t{border-collapse:collapse;width:100%;min-width:1250px}
 .ob2.cg{border-left:6px solid #bdbdbd}
 .ob2.hl{border-color:#c38700}.ob2.hl .nb{background:#f4aa00}.ob2.hl .cb{color:#37424a;font-weight:600}.ob2.hl.cg{border-left-color:#f4aa00}
 .ob2.tg{box-shadow:0 0 0 3px rgba(244,170,0,.45)}
+.kh,.kr{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,2.2fr) auto;gap:6px}
+.kh{font:700 10px Inter;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#13324f;border-radius:8px;padding:7px 6px;margin-bottom:6px}
+.kr .cd{background:#f2702f}
 @media(max-width:1100px){.elem{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.org{grid-template-columns:1fr}.prev{position:static}}
 @media(max-width:700px){.g3,.g4,.g2{grid-template-columns:1fr}.top .k{display:none}.tabs{top:0;position:static}.bar{position:static}main{padding:10px}}
 </style>
@@ -172,7 +175,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1250px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797277902"></script>
+<script src="./mpx.js?v=1797278211"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -227,7 +230,7 @@ function locked(){const parts=[NUM[META.L1.id],META.SPn&&NUM[META.SPn.id],META.A
 function defaults(){const k=META.kind;
  return{v:3,header:{area:'',version:'V1 (borrador)',gerencia:META.L1.nombre,superintendencia:META.SPn?META.SPn.nombre:'',fecha:new Date().toISOString().slice(0,10),objetivo:''},
  macro:{todos:false,sel:MACROS.map((_,i)=>i===5)},entradas:[{origen:'',entrada:''}],salidas:[{salida:'',destino:''}],actividades:[],
- kpis:[{tipo:'Indicador de Resultado 1',indicador:''},{tipo:'Indicador de desempeño 1',indicador:''}],
+ kpis:[{nombre:'',indicador:''}],
  org:baseOrg(),traz:ROLES.map(rol=>({rol,nombre:'',cargo:'',fecha:''}))}}
 /* ===== Organigrama base (organigrama DVEN) ===== */
 const GG={nombre:'Paulina Andreoli Celis',cargo:'Gerenta General'};
@@ -279,8 +282,9 @@ function migrateActs(rows,kind,node){const agName=id=>{const a=S.find(x=>x.id===
    a.agid=ag||null}
   if(a.ag!=null){if(a.ag&&norm(a.ag)!==norm(agName(a.agid)))a.esp=a.esp?a.ag+' · '+a.esp:a.ag}
   delete a.ag;delete a.sp;delete a.spid;return a})}
+function migKpi(arr){return(arr||[]).map(k=>{if(k.nombre!=null)return{nombre:k.nombre,indicador:k.indicador||''};const t=String(k.indicador||''),m=/^(.*?)\s=\s([\s\S]*)$/.exec(t);return m?{nombre:m[1].trim(),indicador:m[2].trim()}:{nombre:'',indicador:t}})}
 function normalize(d){const z=defaults();d=d?JSON.parse(JSON.stringify(d)):z;for(const k in z)if(d[k]==null)d[k]=z[k];d.header={...z.header,...d.header};
- d.macro={todos:false,sel:MACROS.map((_,i)=>i===5)};
+ d.macro={todos:false,sel:MACROS.map((_,i)=>i===5)};d.kpis=migKpi(d.kpis);if(!d.kpis.length)d.kpis=[{nombre:'',indicador:''}];
  d.org=orgFix(d.org);
  d.actividades=migrateActs(d.actividades,META.kind,META.n);
  while(d.traz.length<3)d.traz.push({rol:ROLES[d.traz.length],nombre:'',cargo:'',fecha:''});d.traz.forEach((t,i)=>t.rol=ROLES[i]);
@@ -291,13 +295,13 @@ function inherit(){const out={acts:[],entradas:[],salidas:[],kpis:[]};const k=ME
  const addDoc=(doc,from,kind,node)=>{if(!doc)return;const d=doc.data||{};
   (d.entradas||[]).filter(e=>e.origen||e.entrada).forEach(e=>out.entradas.push({...e,from}));
   (d.salidas||[]).filter(e=>e.salida||e.destino).forEach(e=>out.salidas.push({...e,from}));
-  (d.kpis||[]).filter(e=>e.indicador).forEach(e=>out.kpis.push({...e,from}));
+  migKpi(d.kpis).filter(e=>e.indicador||e.nombre).forEach(e=>out.kpis.push({...e,from}));
   migrateActs(d.actividades,kind,node).filter(a=>a.tarea||a.esp).forEach(a=>out.acts.push({...a,from}))};
  const agDocs=sp=>subsOf(sp.id).forEach(a=>addDoc(docOf('s',a.id),{kind:'s',id:a.id,label:LBL['s'+a.id]},'ag',a));
  if(k==='p2')agDocs(META.SPn);
  if(k==='p1')kidsOf(META.L1.id).forEach(sp=>{addDoc(docOf('p',sp.id),{kind:'p',id:sp.id,label:LBL[sp.id]},'p2',sp);agDocs(sp)});
  const dd=(arr,key)=>{const seen=new Set();return arr.filter(x=>{const kk=key(x);if(seen.has(kk))return false;seen.add(kk);return true})};
- out.entradas=dd(out.entradas,x=>norm(x.origen)+'|'+norm(x.entrada));out.salidas=dd(out.salidas,x=>norm(x.salida)+'|'+norm(x.destino));out.kpis=dd(out.kpis,x=>norm(x.indicador));
+ out.entradas=dd(out.entradas,x=>norm(x.origen)+'|'+norm(x.entrada));out.salidas=dd(out.salidas,x=>norm(x.salida)+'|'+norm(x.destino));out.kpis=dd(out.kpis,x=>norm(x.nombre)+'|'+norm(x.indicador));
  return out}
 const own=(arr,key)=>arr.filter(x=>Object.values(x).some(v=>v!==''&&v!=null&&typeof v!=='object'));
 
@@ -347,10 +351,11 @@ function vAct(){let html='';const spi=id=>META.sps.findIndex(x=>x.id===id)+1;
  <div class="tw"><table class="t"><colgroup><col style="width:72px"><col style="width:13%"><col style="width:16%"><col style="width:22%"><col style="width:74px"><col style="width:15%"><col style="width:13%"><col style="width:52px"><col style="width:52px"><col style="width:52px"><col style="width:44px"><col style="width:34px"></colgroup>
  <thead><tr><th>N° A</th><th>Actividad genérica</th><th>Actividad específica</th><th>Tarea</th><th>R / NR</th><th>Cargo ejecutor</th><th>Lugar específico</th><th>M</th><th>F</th><th>NB</th><th>Dot.</th><th></th></tr></thead><tbody>${html}</tbody></table></div></div></div>
  <div class="sec"><div class="sh">F. TRAZABILIDAD <small>— Realizado, revisado y aprobado</small></div><div class="sb">${D.traz.map((t,i)=>`<div class="grid g4" style="grid-template-columns:140px 1fr 1fr 170px;margin-bottom:8px;align-items:end"><b style="padding-bottom:8px">${t.rol}</b>${fld('Nombre',inp(`traz.${i}.nombre`))}${fld('Cargo',inp(`traz.${i}.cargo`))}${fld('Fecha',inp(`traz.${i}.fecha`,'','date'))}</div>`).join('')}</div></div>`}
-function vKpi(){return `<div class="sec"><div class="sh">E. INDICADORES DE PROCESO Y RESULTADOS <small>— ¿Cómo se mide el desempeño del proceso?</small></div><div class="sb"><p class="note">Defina al menos 1 KPI de resultado del proceso y KPIs de desempeño asociados a los subprocesos y salidas. Indique nombre, fórmula de cálculo y meta.</p>
- ${D.kpis.map((k,i)=>`<div class="row" style="grid-template-columns:minmax(0,.9fr) minmax(0,2.4fr) auto">${ta(`kpis.${i}.tipo`,'N° / tipo (ej.: Indicador de Resultado 1 (S2))')}${ta(`kpis.${i}.indicador`,'Indicador (nombre y fórmula de cálculo) · Meta',2)}${rowBtns('kpis',i)}</div>`).join('')}
- <div class="grid g2"><button class="add" data-addkpi="Indicador de Resultado" type="button">+ Indicador de resultado</button><button class="add" data-addkpi="Indicador de desempeño" type="button">+ Indicador de desempeño</button></div>
- ${INH.kpis.map(k=>`<div class="row inh" style="grid-template-columns:minmax(0,.9fr) minmax(0,2.4fr) auto">${rt(k.tipo)}${rt(k.indicador)}${fromTag(k.from)}</div>`).join('')}</div></div>`}
+function vKpi(){return `<div class="sec"><div class="sh">E. INDICADORES DEL PROCESO <small>— ¿Cómo se mide el desempeño del proceso?</small></div><div class="sb">
+ <div class="kh"><span>N°</span><span>Nombre del indicador</span><span>Indicador (fórmula de cálculo y meta)</span><span></span></div>
+ ${D.kpis.map((k,i)=>`<div class="row kr"><span class="cd">${i+1}</span>${ta(`kpis.${i}.nombre`,'Nombre del indicador')}${ta(`kpis.${i}.indicador`,'Fórmula de cálculo · Meta',2)}${rowBtns('kpis',i)}</div>`).join('')}
+ <button class="add" data-addkpi type="button">+ Agregar indicador</button>
+ ${INH.kpis.map((k,i)=>`<div class="row kr inh"><span class="cd">${D.kpis.length+i+1}</span>${rt(k.nombre)}${rt(k.indicador)}${fromTag(k.from)}</div>`).join('')}</div></div>`}
 function vCasa(){return `<div class="sec"><div class="sh">ENTRADAS ESTANDARIZADAS <small>(obligatorias · definidas por Casa Matriz)</small></div><div class="sb"><table class="ct"><thead><tr><th>Origen (proveedor)</th><th>Entrada</th></tr></thead><tbody>${CASA.std.map(([o,e])=>`<tr><td>${esc(o)}</td><td>${esc(e)}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="sec"><div class="sh">ENTRADAS TRANSVERSALES A TODOS LOS PROCESOS</div><div class="sb"><table class="ct"><thead><tr><th>Origen</th><th>Entrada</th></tr></thead><tbody>${CASA.te.map(([o,c,e])=>`<tr><td>${esc(o)}</td><td>${esc(e)}</td></tr>`).join('')}</tbody></table></div></div>
  <p class="hint">Esta hoja es de referencia corporativa: no se edita y se incluye tal cual en el Excel, junto con los procesos habilitadores del Mapa de Procesos Oficial.</p>`}
@@ -400,7 +405,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.mv){const a=D[b.dataset.mv],i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setDirty(true);render();return}
  if(b.dataset.addact!==undefined){const k=b.dataset.addact,g=D.actividades.filter(x=>x.agid===k),l=g[g.length-1]||{};let at=D.actividades.length;if(g.length)at=D.actividades.lastIndexOf(g[g.length-1])+1;D.actividades.splice(at,0,{agid:k,esp:l.esp||'',tarea:'',rnr:l.rnr||'R',cargo:l.cargo||'',lugar:l.lugar||'',m:'',f:'',nb:''});setDirty(true);render();return}
  if(b.dataset.dup!==undefined){const i=+b.dataset.dup;D.actividades.splice(i+1,0,{...D.actividades[i],tarea:''});setDirty(true);render();return}
- if(b.dataset.addkpi){const n=D.kpis.filter(k=>(k.tipo||'').startsWith(b.dataset.addkpi)).length+1;D.kpis.push({tipo:b.dataset.addkpi+' '+n,indicador:''});setDirty(true);render();return}
+ if(b.dataset.addkpi!==undefined){D.kpis.push({nombre:'',indicador:''});setDirty(true);render();return}
  const O=D.org,ix=id=>O.findIndex(o=>o.id===id);
  if(b.dataset.oz){const cur=+($('#ow')||{dataset:{}}).dataset.sc||1;OZ=b.dataset.oz==='fit'?'fit':b.dataset.oz==='1'?1:Math.max(.2,Math.min(1.5,cur+(b.dataset.oz==='+'?.1:-.1)));drawOrg();return}
  if(b.dataset.orgfirst!==undefined){O.push({id:uid(),nombre:'',cargo:'',jefe:null,incluido:true});setDirty(true);drawOrg();return}
