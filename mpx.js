@@ -134,7 +134,7 @@
 
   // ---------- Organigrama divisional (hojas apiladas, línea de sucesión destacada) ----------
   function orgLayout(people, o) {
-    o = Object.assign({ W: 160, HP: 54, HL: 34, GX: 14, GY: 26, IND: 14, GS: 6 }, o || {});
+    o = Object.assign({ W: 160, HP: 56, HL: 42, GX: 14, GY: 26, IND: 14, GS: 6 }, o || {});
     const ids = new Set(people.map(p => p.id)), kids = {};
     people.forEach(p => { const j = p.jefe && ids.has(p.jefe) && p.jefe !== p.id ? p.jefe : '__root'; (kids[j] = kids[j] || []).push(p); });
     const hOf = p => p.nombre ? o.HP : o.HL, K = p => kids[p.id] || [];
