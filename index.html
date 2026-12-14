@@ -317,8 +317,10 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 .sgl{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:4px}
 .sgi{min-width:min(520px,100%)}
 .bn.ap,.bn.cv{background:#1b9aaa}
-.vd{background:#1b9aaa;color:#fff;border-top-color:#1b9aaa}
-.vd:hover{background:#0f7b85;color:#fff}
+.vd{background:#dcf1f4;color:#0f7b85;border-top-color:#c3e6eb}
+.vd:hover{background:#c6e9ee;color:#0b6870}
+.tip.la{left:-4px;right:auto}.tip.la::before{left:10px;right:auto}
+.tip.up{top:auto;bottom:calc(100% + 8px)}.tip.up::before{bottom:auto;top:100%;border-bottom-color:transparent;border-top-color:var(--g)}
 </style>
 </head>
 <body>
@@ -373,7 +375,7 @@ const RAW={t:'Refinería División Ventanas',s:'p',k:[
  {t:'Nuevos Negocios',s:0,b:'h',mup:['9.1']}
 ]};
 
-const RESP={'Refinería División Ventanas':'Claudio Flores Álvarez','Operaciones':'David Ruíz Pérez','Refino a Fuego':'Diego Riquelme Toledo','Productos Metalúrgicos':'Diego Riquelme Toledo','Refinería Electrolítica':'Mario Baeza Vergara','Tratamiento de Precipitado Rico en Cobre':'Mario Baeza Vergara',
+const RESP={'Refinería División Ventanas':'Paulina Andreoli Celis','Operaciones':'David Ruíz Pérez','Refino a Fuego':'Diego Riquelme Toledo','Productos Metalúrgicos':'Diego Riquelme Toledo','Refinería Electrolítica':'Mario Baeza Vergara','Tratamiento de Precipitado Rico en Cobre':'Mario Baeza Vergara',
 'Administración':'Fabiola Araya Rodríguez','Abastecimiento':'María Fernanda Pérez Retamal','Servicios y Logística':'Alberto Godoy Bautista','Inv., Control de Gestión y Negocios':'Caterina Barbieri Bastias','Riesgo y Control':'Ivonne Valdebenito Figueroa','Calidad y Balance Metalúrgico':'Susana Altamirano Norambuena',
 'Personas y Seguridad':'Felipe Sánchez Fuenzalida','Gestión de Personas':'Alejandra Palma Miranda','Seguridad y Salud Ocupacional':'Luis Quevedo Antecao',
 'Sustentabilidad y Asuntos Externos':'Marcela Pantoja Camus','Gestión Comunitaria':'Michelle Ureta Aguilera','Ambiente y Territorio':'María Teresa Calderón','Comunicaciones':'Diego Valderrama Villarroel',
@@ -538,6 +540,12 @@ document.addEventListener('change',e=>{const sl=e.target.closest('[data-mf]');if
  if(k==='p'){MF.p=v;if(MF.s){const c=P.find(x=>x.id===MF.s);if(!v||!c||c.padre_id!==v)MF.s=''}}
  else if(k==='s'){MF.s=v;if(v){const c=P.find(x=>x.id===v);if(c)MF.p=c.padre_id}}
  else MF.e=v;render()});
+function tipFit(e){const r=e.target.closest&&e.target.closest('.rp');if(!r)return;const t=r.querySelector('.tip');if(!t)return;t.classList.remove('la','up');
+ const box=(r.closest('.frame')||document.body).getBoundingClientRect(),a=t.getBoundingClientRect();
+ if(a.left<box.left+4)t.classList.add('la');
+ if(a.bottom>Math.min(box.bottom,innerHeight)-4)t.classList.add('up');
+ const b=t.getBoundingClientRect();if(b.right>box.right-4){t.classList.remove('la')}}
+document.addEventListener('mouseover',tipFit);document.addEventListener('focusin',tipFit);
 document.addEventListener('click',e=>{
  const ac=e.target.closest('[data-act]');if(ac){act(ac.dataset.act,ac);return}
  const o=e.target.closest('[data-open]');if(o){const id=o.dataset.open;if(SEL===id&&!dr.contains(o))close();else open(id);return}
