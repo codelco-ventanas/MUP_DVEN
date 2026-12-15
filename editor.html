@@ -189,6 +189,16 @@ table.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 .xch2{color:#1b9aaa;font-size:11px;flex:none;width:10px}
 .xmb{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap;align-items:center}.xmb .ib{width:18px;height:20px;font-size:10px;padding:0}
 .xmini{border:1px solid #1b9aaa;background:#fff;color:#0f7b85;font:700 10px Inter;border-radius:5px;padding:2px 6px;cursor:pointer;white-space:nowrap}.xmini:hover{background:#1b9aaa;color:#fff}
+.x tr.xg1 td.xna{vertical-align:middle;padding-top:4px}
+.x td.xgen1{vertical-align:middle;padding:6px 8px}
+.xg1b{display:flex;align-items:center;gap:12px;min-width:0}.xg1b .xsub{display:inline;margin-right:4px}
+.xtg1{flex:0 1 auto;white-space:nowrap;min-width:0;width:auto;align-items:center}.xtg1>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.xg1s{margin-left:auto;font:500 11px Inter;color:#5f7380;white-space:nowrap}.xg1b .xmb{margin-top:0;flex:none}
+.x td.xend{background:#fff;padding:5px 8px}
+.xadd2{border:1px dashed #1b9aaa;background:#f5fbfc;color:#0f7b85;font:700 10.5px Inter;border-radius:5px;padding:3px 10px;cursor:pointer}.xadd2:hover{background:#1b9aaa;color:#fff;border-style:solid}
+.xemp{color:#5f7380;font-size:11px;margin-right:10px}
+.xin{display:flex;gap:6px;align-items:center}.xin #nwname{flex:1;max-width:520px;font-size:11.5px;padding:4px 8px}.xin #nwname.bad{border-color:#d33}
+.xmini.xok{background:#1b9aaa;color:#fff}.xmini.xno{border-color:#cfd7da;color:#5f7380}
 .x td.xsm{color:#5f7380;font-size:11px;background:#fbfcfc}
 .x tr.xgr td{padding-top:6px;padding-bottom:6px}
 .x textarea[data-rn]{font-size:11px;padding:3px 4px;font-weight:500}
@@ -224,7 +234,7 @@ table.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797343859"></script>
+<script src="./mpx.js?v=1797344515"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -407,26 +417,33 @@ function vAct(){const T=actTree();KX={};let body='';
  const trc=a=>a._inh?'inh':EDA.has(a.id)?'edr':'ro';
  const nameBox=(X,txt,ph)=>EDN.has(X.key)?`<textarea data-rn="${X.key}" rows="2" placeholder="${ph}">${esc(txt)}</textarea>`:'';
  const ctl=(X,kind,canAdd,own)=>`<div class="xmb">${canAdd}${own?(EDN.has(X.key)?`<button class="ib ok" data-okrn="${X.key}" title="Listo" type="button">✓</button>`:`<button class="ib" data-rnm="${X.key}" title="Cambiar nombre" type="button">✎</button>`)+`<button class="ib del" data-rmx="${X.key}" title="Eliminar actividad ${kind} y su contenido" type="button">✕</button>`:''}</div>`;
+ const inl=(t,id,ph,label,cs,extra)=>ADD&&ADD.inline&&ADD.type===t&&(t==='ag'?ADD.agid:ADD.gk)===id?`<td colspan="${cs}" class="xend"><div class="xin"><input type="hidden" id="nwsel" value="${id}"><input type="text" id="nwname" autocomplete="off" placeholder="${ph}"><button class="xmini xok" type="button" data-nwok>Agregar</button><button class="xmini xno" type="button" data-nwx>Cancelar</button></div></td>`:`<td colspan="${cs}" class="xend">${extra||''}<button class="xadd2" type="button" data-addi="${t}" data-id="${id}">${label}</button></td>`;
  T.forEach(g=>{const open=OPG.has(g.key),nt=g.rows.filter(a=>a._inh||!blankRow(a)).length,tot=g.rows.reduce((t,a)=>t+ds(a),0);
-  body+=`<tr class="xg${open?' op':''}"><td colspan="12"><div class="xgb"><button type="button" class="xgt" data-colg="${g.key}" aria-expanded="${open}"><span class="xch">${open?'▾':'▸'}</span><span class="xsp">SP${g.k}</span><span class="xgn">${esc(g.label)}</span><span class="xgc">${g.gens.length} act. genérica(s) · ${nt} tarea(s)${tot?` · dotación ${tot}`:''}</span></button>${g.add?`<button type="button" class="xga" data-addp="ag" data-agid="${g.add}">+ Actividad genérica</button>`:''}</div></td></tr>`;
+  body+=`<tr class="xg${open?' op':''}"><td colspan="12"><div class="xgb"><button type="button" class="xgt" data-colg="${g.key}" aria-expanded="${open}"><span class="xch">${open?'▾':'▸'}</span><span class="xsp">SP${g.k}</span><span class="xgn">${esc(g.label)}</span><span class="xgc">${g.gens.length} act. genérica(s) · ${nt} tarea(s)${tot?` · dotación ${tot}`:''}</span></button></div></td></tr>`;
   if(!open)return;
-  if(!g.gens.length){body+=`<tr class="xgr"><td colspan="12" class="xsm">Sin actividades genéricas.${g.add?` <button class="lnk" type="button" data-addp="ag" data-agid="${g.add}">+ Agregar actividad genérica</button>`:''}</td></tr>`;return}
+  const endG=()=>{if(g.add)body+=`<tr class="xer">${inl('ag',g.add,'Nombre de la nueva actividad genérica','+ Agregar actividad genérica',12,g.gens.length?'':'<span class="xemp">Sin actividades genéricas.</span>')}</tr>`};
+  if(!g.gens.length){if(g.add)endG();else body+=`<tr class="xgr"><td colspan="12" class="xsm">Sin actividades genéricas.</td></tr>`;return}
   g.gens.forEach((G,x)=>{KX[G.key]=G;const code='SP.'+g.k+'.'+(x+1),own=G.esps.some(E=>E.rows.some(a=>!a._inh)),gop=OPG.has(G.key);
    const isPh=E=>E.esp===''&&visRows(E).length===0,real=G.esps.filter(E=>!isPh(E)),all=G.esps.flatMap(E=>E.rows),gt=all.filter(a=>a._inh||!blankRow(a)).length,gd=all.reduce((t,a)=>t+ds(a),0);
-   const agCell=rs=>`<td class="xgen"${rs>1?` rowspan="${rs}"`:''}>${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg" data-colg="${G.key}" aria-expanded="${gop}"><span class="xch2">${gop?'▾':'▸'}</span><span>${n(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}${ctl(G,'genérica',own&&g.add?`<button class="xmini" type="button" data-addp="esp" data-gk="${G.key}">+ Act. específica</button>`:'',own)}</td>`;
+   const agCell=rs=>`<td class="xgen"${rs>1?` rowspan="${rs}"`:''}>${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg" data-colg="${G.key}" aria-expanded="${gop}"><span class="xch2">${gop?'▾':'▸'}</span><span>${n(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}${ctl(G,'genérica','',own)}</td>`;
    const codeCell=rs=>`<td class="xna"${rs>1?` rowspan="${rs}"`:''}>${code}</td>`;
-   if(!gop){body+=`<tr class="xgr">${codeCell(1)}${agCell(1)}<td colspan="10" class="xsm">${real.length} actividad(es) específica(s) · ${gt} tarea(s)${gd?` · dotación ${gd}`:''}</td></tr>`;return}
-   const span=E=>isPh(E)||!OPG.has(E.key)?1:Math.max(visRows(E).length,1),R=G.esps.reduce((t,E)=>t+span(E),0)||1;
+   const ed1=own&&g.add;
+   if(!gop){body+=`<tr class="xgr xg1">${codeCell(1)}<td colspan="11" class="xgen xgen1"><div class="xg1b">${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg xtg1" data-colg="${G.key}" aria-expanded="false" title="${esc(G.ag)}"><span class="xch2">▸</span><span>${n(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}<span class="xg1s">${real.length} act. específica(s) · ${gt} tarea(s)${gd?` · dotación ${gd}`:''}</span>${ctl(G,'genérica','',own)}</div></td></tr>`;return}
+   const span=E=>isPh(E)?0:!OPG.has(E.key)?1:visRows(E).length+(eAdd(E)?1:0)||1,eAdd=E=>ed1&&E.rows.some(a=>!a._inh),R=G.esps.reduce((t,E)=>t+span(E),0)+(ed1?1:0)||1;
    let first=true;const lead=()=>{if(!first)return'';first=false;return codeCell(R)+agCell(R)};
    G.esps.forEach(E=>{KX[E.key]=E;const V=visRows(E);
-    if(isPh(E)){body+=`<tr class="xgr">${lead()}<td colspan="10" class="xsm">Sin actividades específicas.${own&&g.add?` <button class="lnk" type="button" data-addp="esp" data-gk="${G.key}">+ Agregar actividad específica</button>`:''}</td></tr>`;return}
+    if(isPh(E))return;
     const eop=OPG.has(E.key),eown=E.rows.some(a=>!a._inh),et=V.filter(a=>a._inh||!blankRow(a)).length,ed=E.rows.reduce((t,a)=>t+ds(a),0);
-    const espCell=rs=>`<td class="xesp"${rs>1?` rowspan="${rs}"`:''}>${nameBox(E,E.esp,'Nombre de la actividad específica')||`<button type="button" class="xtg" data-colg="${E.key}" aria-expanded="${eop}"><span class="xch2">${eop?'▾':'▸'}</span><span>${E.esp?n(E.esp):'<i>(sin actividad específica)</i>'}</span></button>`}${ctl(E,'específica',eown&&g.add?`<button class="xmini" type="button" data-addt="${E.key}">+ Tarea</button>`:'',eown)}</td>`;
+    const espCell=rs=>`<td class="xesp"${rs>1?` rowspan="${rs}"`:''}>${nameBox(E,E.esp,'Nombre de la actividad específica')||`<button type="button" class="xtg" data-colg="${E.key}" aria-expanded="${eop}"><span class="xch2">${eop?'▾':'▸'}</span><span>${E.esp?n(E.esp):'<i>(sin actividad específica)</i>'}</span></button>`}${ctl(E,'específica','',eown)}</td>`;
     if(!eop){body+=`<tr class="xgr">${lead()}${espCell(1)}<td colspan="9" class="xsm">${et} tarea(s)${ed?` · dotación ${ed}`:''}</td></tr>`;return}
-    if(!V.length){body+=`<tr class="xgr">${lead()}${espCell(1)}<td colspan="9" class="xsm">Sin tareas.${eown&&g.add?` <button class="lnk" type="button" data-addt="${E.key}">+ Agregar tarea</button>`:''}</td></tr>`;return}
-    V.forEach((a,j)=>{body+=`<tr class="${trc(a)}">${lead()}${j===0?espCell(V.length):''}${task(a)}</tr>`})})})});
+    const ea=eAdd(E),endT=`<td colspan="9" class="xend">${V.length?'':'<span class="xemp">Sin tareas.</span>'}<button class="xadd2" type="button" data-addt="${E.key}">+ Agregar tarea</button></td>`;
+    if(!V.length){body+=`<tr class="${ea?'xer':'xgr'}">${lead()}${espCell(1)}${ea?endT:'<td colspan="9" class="xsm">Sin tareas.</td>'}</tr>`;return}
+    V.forEach((a,j)=>{body+=`<tr class="${trc(a)}">${lead()}${j===0?espCell(V.length+(ea?1:0)):''}${task(a)}</tr>`});
+    if(ea)body+=`<tr class="xer">${endT}</tr>`});
+   if(ed1)body+=`<tr class="xer">${lead()}${inl('esp',G.key,'Nombre de la nueva actividad específica','+ Agregar actividad específica',10,real.length?'':'<span class="xemp">Sin actividades específicas.</span>')}</tr>`});
+  endG()});
  let panel='';
- if(ADD){if(ADD.type==='ag'){const opts=T.filter(g=>g.add).map(g=>`<option value="${g.add}"${g.add===ADD.agid?' selected':''}>SP${g.k} · ${esc(g.label)}</option>`).join('');
+ if(ADD&&!ADD.inline){if(ADD.type==='ag'){const opts=T.filter(g=>g.add).map(g=>`<option value="${g.add}"${g.add===ADD.agid?' selected':''}>SP${g.k} · ${esc(g.label)}</option>`).join('');
    panel=`<div class="xadd"><b>Nueva actividad genérica</b><label>Subproceso<select id="nwsel">${opts}</select></label><label class="gr">Nombre de la actividad genérica<input type="text" id="nwname" autocomplete="off" placeholder="Ej.: Planificación anual de seguridad"></label><button class="btn pri" type="button" data-nwok>Agregar</button><button class="btn" type="button" data-nwx>Cancelar</button></div>`}
   else{const opts=T.filter(g=>g.add&&g.gens.length).map(g=>`<optgroup label="SP${g.k} · ${esc(g.label)}">${g.gens.map((G,x)=>`<option value="${G.key}"${G.key===ADD.gk?' selected':''}>SP.${g.k}.${x+1} · ${esc(G.ag)}</option>`).join('')}</optgroup>`).join('');
    panel=`<div class="xadd"><b>Nueva actividad específica</b><label>Dentro de la actividad genérica<select id="nwsel">${opts}</select></label><label class="gr">Nombre de la actividad específica<input type="text" id="nwname" autocomplete="off" placeholder="Ej.: Programa Anual de Seguridad divisional"></label><button class="btn pri" type="button" data-nwok>Agregar</button><button class="btn" type="button" data-nwx>Cancelar</button></div>`}}
@@ -503,6 +520,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   a.splice(i,1);setDirty(true);render();return}
  if(b.dataset.mv){const a=D[b.dataset.mv],i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setDirty(true);render();return}
  if(b.dataset.addp){ADD={type:b.dataset.addp,agid:b.dataset.agid||(ADD&&ADD.agid),gk:b.dataset.gk||(ADD&&ADD.gk)};render();const x=$('#nwname');if(x){x.closest('.xadd').scrollIntoView({block:'center'});x.focus({preventScroll:true})}return}
+ if(b.dataset.addi){const t=b.dataset.addi,id=b.dataset.id;ADD=t==='ag'?{type:'ag',agid:id,inline:1}:{type:'esp',gk:id,inline:1};render();const x=$('#nwname');if(x)x.focus();return}
  if(b.dataset.nwx!==undefined){ADD=null;render();return}
  if(b.dataset.nwok!==undefined){const nm=$('#nwname'),v=nm.value.trim(),sv=$('#nwsel').value;if(!v||!sv){nm.classList.add('bad');nm.focus();return}
   const A=D.actividades,last=f=>{let r=-1;A.forEach((a,j)=>{if(f(a))r=j});return r},ins=(at,o)=>{A.splice(at<0?A.length:at+1,0,o);return o};
