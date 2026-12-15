@@ -154,27 +154,32 @@ table.t{border-collapse:collapse;width:100%;min-width:1250px}
 .t tr.edr td{background:#fffdf5}
 .ib.ok{color:#fff;background:var(--ok);border-color:var(--ok)}.ib.ok:hover{background:#17803c;color:#fff}
 .xsh{background:#f4aa00!important;color:#13324f!important;font:800 13px Inter!important}
-.xw{overflow:auto;max-height:78vh;border:1px solid #9fb3c2}
-table.x{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:1782px;font-size:11.5px}
-.x th{background:#13324f;color:#fff;font:700 10px/1.25 Inter;text-transform:uppercase;text-align:center;padding:8px 6px;border:0;border-right:1px solid #fff;border-bottom:1px solid #fff;position:sticky;top:0;z-index:3}
-.x thead tr:nth-child(2) th{top:31px}
-.x th.xor{background:#f2702f;text-transform:none;font-size:10.5px}.x th.xam{background:#f4aa00;color:#13324f}
-.x td{border:0;border-right:1px solid #c9d6dd;border-bottom:1px solid #c9d6dd;padding:6px 7px;vertical-align:middle;line-height:1.35;color:#37424a;background:#fff}
+.xsb{padding:10px}
+table.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:11px;border:1px solid #9fb3c2;border-radius:6px}
+.x th{background:#13324f;color:#fff;font:700 9px/1.2 Inter;text-transform:uppercase;letter-spacing:.02em;text-align:center;padding:6px 3px;border-right:1px solid #fff;border-bottom:1px solid #fff;position:sticky;top:0;z-index:3}
+.x th.xor{background:#f2702f;text-transform:none;font-size:10px}.x th.xam{background:#f4aa00;color:#13324f}
+.x td{border-right:1px solid #d5dde0;border-bottom:1px solid #d5dde0;padding:4px 5px;vertical-align:middle;line-height:1.3;color:#37424a;background:#fff;overflow-wrap:anywhere}
 .x td.c{text-align:center}
-.x td.xsp,.x td.xsn{vertical-align:top}.x tr.xcol td.xsp,.x tr.xcol td.xsn{vertical-align:middle}.xst{position:sticky;top:66px;padding:6px 0}
-.x td.xsp{background:#13324f;padding:0;text-align:center}
-.x .xtg{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;color:#f4aa00;font:800 18px Inter;padding:8px 0}
-.x .xtg span{font-size:11px;color:#fff;opacity:.8}
-.x td.xsn{background:#d5eef6;font:700 11.5px/1.3 Inter;color:#13324f;text-align:center}
-.x td.xna{background:#e8f5f9;color:#5a7a8a;text-align:center;font-weight:600}
-.x td.xna .from{display:flex;margin:4px auto 0;width:max-content;font-size:9px}
-.x td.xag{font-style:italic}.x .xsub{display:block;font-style:normal;font-weight:700;color:var(--t);font-size:10.5px}
+.x td.xna{background:#e8f5f9;color:#5a7a8a;text-align:center;font-weight:700;font-size:10.5px}
+.x td.xna .from{display:flex;margin:3px auto 0;width:max-content;font-size:8.5px;padding:1px 5px}
+.x td.xag{font-style:italic}.x .xsub{display:block;font-style:normal;font-weight:700;color:var(--t);font-size:10px}
 .x td.xdo{background:#e8f5f9;text-align:center;font-weight:700}
-.x tr.inh td:not(.xsp):not(.xsn){background:#f6f8f9;color:#56636a}
-.x tr.edr td:not(.xsp):not(.xsn){background:#fffdf5}
-.x tr.edr textarea,.x tr.edr input,.x tr.edr select{font-size:11.5px;padding:4px 5px}
+.x tr.inh td{background:#f6f8f9;color:#56636a}
+.x tr.edr td{background:#fffdf5}
+.x tr.edr textarea,.x tr.edr input,.x tr.edr select{font-size:11px;padding:3px 4px;min-height:26px}
+.x tr.edr input[type=number]{padding:3px 2px;text-align:center}
 .x td.xsum{color:var(--mut);font-style:italic;background:#fbfcfc}
-.x tr.xadd td{background:#fbfcfc;padding:4px 8px}
+.x tr.xg td{padding:0;border-bottom:3px solid #fff;background:#13324f}
+.xgb{display:flex;align-items:center;gap:8px;padding:0 8px 0 0}
+.xgt{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;gap:10px;padding:8px 10px;color:#fff;min-width:0}
+.xgt:hover{background:#1b3f61}.xgt:focus-visible{outline:2px solid #f4aa00}
+.xch{width:14px;color:#f4aa00;font-size:13px}
+.xsp{font:800 14px Inter;color:#f4aa00;min-width:38px}
+.xgn{font:700 12.5px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xgc{margin-left:auto;font:600 11px Inter;color:#b9cddb;white-space:nowrap}
+.xga{border:1px solid #f4aa00;background:transparent;color:#f4aa00;font:700 11px Inter;border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}.xga:hover{background:#f4aa00;color:#13324f}
+.xb{display:flex;gap:2px;justify-content:center}.xb .ib{width:18px;height:20px;font-size:10px;padding:0}
+.x tr.ro td,.x tr.inh td{padding-top:3px;padding-bottom:3px}
 .lnk{all:unset;cursor:pointer;color:var(--t2);font:700 11.5px Inter;font-style:normal}.lnk:hover{text-decoration:underline}
 @media(max-width:1100px){.elem{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.org{grid-template-columns:1fr}.prev{position:static}}
 @media(max-width:700px){.g3,.g4,.g2{grid-template-columns:1fr}.top .k{display:none}.tabs{top:0;position:static}.bar{position:static}main{padding:10px}}
@@ -201,7 +206,7 @@ table.x{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:1
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797338430"></script>
+<script src="./mpx.js?v=1797338896"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -363,28 +368,27 @@ function actGroups(){
  const subs=subsOf(META.SPn.id);return META.scope[0].ags.map(ag=>({key:'g'+ag.id,k:subs.findIndex(x=>x.id===ag.id)+1,label:ag.label,add:ag.id,rows:rowsOf(ag.id)}))}
 function vAct(){const G=actGroups();let body='';
  const n=v=>v===''||v==null?'':esc(v);
- G.forEach(g=>{const col=COLG.has(g.key),seen=[],codes=g.rows.map(a=>{const t=norm(a.ag);let x=seen.indexOf(t);if(x<0){seen.push(t);x=seen.length-1}return'SP.'+g.k+'.'+(x+1)});
-  const nrows=col||!g.rows.length?1:g.rows.length+(g.add?1:0);
-  const spc=`<td class="xsp" rowspan="${nrows}"><div class="xst"><button type="button" class="xtg" data-colg="${g.key}" title="${col?'Desplegar':'Agrupar'} subproceso">SP${g.k}<span>${col?'▸ desplegar':'▾ agrupar'}</span></button></div></td><td class="xsn" rowspan="${nrows}"><div class="xst">${esc(g.label)}</div></td>`;
-  if(col||!g.rows.length){body+=`<tr class="xcol">${spc}<td colspan="12" class="xsum">${g.rows.length?`${g.rows.length} tarea(s) · <button type="button" class="lnk" data-colg="${g.key}">desplegar</button>`:'Sin actividades registradas'}${g.add?` · <button type="button" class="lnk" data-addact="${g.add}">+ Agregar actividad</button>`:''}</td></tr>`;return}
-  g.rows.forEach((a,x)=>{const dot=['m','f','nb'].reduce((t,y)=>t+(+a[y]||0),0),first=x===0?spc:'';const ag=(g.add?'':(a._sub?`<small class="xsub">${esc(a._sub)}</small>`:''));
-   if(a._inh){body+=`<tr class="inh">${first}<td class="xna">${codes[x]}${fromTag(a.from)}</td><td class="xag">${ag}${n(a.ag)}</td><td>${n(a.esp)}</td><td>${n(a.tarea)}</td><td class="c">${n(a.rnr)}</td><td>${n(a.cargo)}</td><td>${n(a.lugar)}</td><td class="xdo">${dot||''}</td><td class="c">${n(a.m)}</td><td class="c">${n(a.f)}</td><td class="c">${n(a.nb)}</td><td></td></tr>`;return}
+ const btns=(a,i,ed)=>`<div class="xb">${ed?`<button class="ib ok" data-okact="${a.id}" title="Listo" type="button">✓</button>`:`<button class="ib" data-edact="${a.id}" title="Editar" type="button">✎</button>`}<button class="ib" data-dup="${i}" title="Duplicar" type="button">⧉</button><button class="ib del" data-rm="actividades" data-i="${i}" title="Eliminar" type="button">✕</button></div>`;
+ G.forEach(g=>{const open=OPG.has(g.key),seen=[],codes=g.rows.map(a=>{const t=norm(a.ag);let x=seen.indexOf(t);if(x<0){seen.push(t);x=seen.length-1}return'SP.'+g.k+'.'+(x+1)});
+  const tot=g.rows.reduce((t,a)=>t+['m','f','nb'].reduce((u,y)=>u+(+a[y]||0),0),0);
+  body+=`<tr class="xg${open?' op':''}"><td colspan="12"><div class="xgb"><button type="button" class="xgt" data-colg="${g.key}" aria-expanded="${open}"><span class="xch">${open?'▾':'▸'}</span><span class="xsp">SP${g.k}</span><span class="xgn">${esc(g.label)}</span><span class="xgc">${g.rows.length} tarea(s)${tot?` · dotación ${tot}`:''}</span></button>${g.add?`<button type="button" class="xga" data-addact="${g.add}">+ Agregar actividad</button>`:''}</div></td></tr>`;
+  if(!open)return;
+  if(!g.rows.length)body+=`<tr><td colspan="12" class="xsum">Sin actividades registradas.</td></tr>`;
+  g.rows.forEach((a,x)=>{const dot=['m','f','nb'].reduce((t,y)=>t+(+a[y]||0),0);const sub=a._sub&&!g.add?`<small class="xsub">${esc(a._sub)}</small>`:'';
+   if(a._inh){body+=`<tr class="inh"><td class="xna">${codes[x]}${fromTag(a.from)}</td><td class="xag">${sub}${n(a.ag)}</td><td>${n(a.esp)}</td><td>${n(a.tarea)}</td><td class="c">${n(a.rnr)}</td><td>${n(a.cargo)}</td><td>${n(a.lugar)}</td><td class="xdo">${dot||''}</td><td class="c">${n(a.m)}</td><td class="c">${n(a.f)}</td><td class="c">${n(a.nb)}</td><td></td></tr>`;return}
    const i=a._i;
-   if(!EDA.has(a.id)){body+=`<tr class="ro">${first}<td class="xna">${codes[x]}</td><td class="xag">${ag}${n(a.ag)}</td><td>${n(a.esp)}</td><td>${n(a.tarea)}</td><td class="c">${n(a.rnr)}</td><td>${n(a.cargo)}</td><td>${n(a.lugar)}</td><td class="xdo" data-di="${i}">${dot||''}</td><td class="c">${n(a.m)}</td><td class="c">${n(a.f)}</td><td class="c">${n(a.nb)}</td>
-    <td><div class="ra"><button class="ib" data-edact="${a.id}" title="Editar" type="button">✎</button><button class="ib" data-dup="${i}" title="Duplicar fila" type="button">⧉</button><button class="ib del" data-rm="actividades" data-i="${i}" title="Eliminar" type="button">✕</button></div></td></tr>`;return}
-   body+=`<tr class="edr">${first}<td class="xna">${codes[x]}</td><td>${ta(`actividades.${i}.ag`,'Actividad genérica')}</td><td>${ta(`actividades.${i}.esp`,'Actividad específica')}</td><td>${ta(`actividades.${i}.tarea`,'Tarea: verbo en infinitivo + qué se hace')}</td>
+   if(!EDA.has(a.id)){body+=`<tr class="ro"><td class="xna">${codes[x]}</td><td class="xag">${sub}${n(a.ag)}</td><td>${n(a.esp)}</td><td>${n(a.tarea)}</td><td class="c">${n(a.rnr)}</td><td>${n(a.cargo)}</td><td>${n(a.lugar)}</td><td class="xdo" data-di="${i}">${dot||''}</td><td class="c">${n(a.m)}</td><td class="c">${n(a.f)}</td><td class="c">${n(a.nb)}</td><td>${btns(a,i,false)}</td></tr>`;return}
+   body+=`<tr class="edr"><td class="xna">${codes[x]}</td><td>${ta(`actividades.${i}.ag`,'Actividad genérica')}</td><td>${ta(`actividades.${i}.esp`,'Actividad específica')}</td><td>${ta(`actividades.${i}.tarea`,'Tarea: verbo en infinitivo + qué se hace')}</td>
     <td><select data-k="actividades.${i}.rnr"><option value=""></option><option${a.rnr==='R'?' selected':''}>R</option><option${a.rnr==='NR'?' selected':''}>NR</option></select></td><td>${ta(`actividades.${i}.cargo`,'Cargo ejecutor')}</td><td>${ta(`actividades.${i}.lugar`,'Lugar específico')}</td><td class="xdo" data-di="${i}">${dot||''}</td>
-    <td><input type="number" min="0" data-k="actividades.${i}.m" value="${esc(a.m)}"></td><td><input type="number" min="0" data-k="actividades.${i}.f" value="${esc(a.f)}"></td><td><input type="number" min="0" data-k="actividades.${i}.nb" value="${esc(a.nb)}"></td>
-    <td><div class="ra"><button class="ib ok" data-okact="${a.id}" title="Listo" type="button">✓</button><button class="ib" data-dup="${i}" title="Duplicar fila" type="button">⧉</button><button class="ib del" data-rm="actividades" data-i="${i}" title="Eliminar" type="button">✕</button></div></td></tr>`});
-  if(g.add)body+=`<tr class="xadd"><td colspan="12"><button type="button" class="lnk" data-addact="${g.add}">+ Agregar actividad a SP${g.k}</button></td></tr>`});
+    <td><input type="number" min="0" data-k="actividades.${i}.m" value="${esc(a.m)}"></td><td><input type="number" min="0" data-k="actividades.${i}.f" value="${esc(a.f)}"></td><td><input type="number" min="0" data-k="actividades.${i}.nb" value="${esc(a.nb)}"></td><td>${btns(a,i,true)}</td></tr>`})});
  const orf=orphans();let ohtml='';
  if(orf.length){const opts=META.scope.flatMap(sp=>sp.ags.map(a=>`<option value="${a.id}">${esc(a.label)}</option>`)).join('');
   ohtml=`<div class="err" style="margin-top:10px">Hay ${orf.length} tarea(s) sin subproceso del MUP. Asígnalas: ${orf.map(a=>`<div style="margin-top:6px"><select data-reasig="${a._i}"><option value="">Asignar a…</option>${opts}</select> ${esc(a.ag)} · ${esc(a.tarea)}</div>`).join('')}</div>`}
- const allc=G.length&&G.every(g=>COLG.has(g.key));
- return `<div class="sec xsec"><div class="sh xsh">E.&nbsp; EQUIPO EJECUTOR DEL PROCESO<span style="margin-left:auto;display:flex;gap:6px"><button class="mini" data-colall="${allc?0:1}" type="button">${allc?'Desplegar todos':'Agrupar todos'}</button></span></div><div class="sb">${INH.acts.length?'<p class="note">Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.</p>':''}
- <div class="tw xw"><table class="x"><colgroup><col style="width:96px"><col style="width:170px"><col style="width:96px"><col style="width:170px"><col style="width:230px"><col style="width:300px"><col style="width:70px"><col style="width:170px"><col style="width:170px"><col style="width:84px"><col style="width:62px"><col style="width:62px"><col style="width:62px"><col style="width:40px"></colgroup>
- <thead><tr><th rowspan="2">N° SP</th><th rowspan="2">${META.kind==='p1'?'PROCESO':'SUBPROCESO'}</th><th rowspan="2">N° A</th><th rowspan="2">ACTIVIDAD GENÉRICA</th><th colspan="2">ACTIVIDAD ESPECÍFICA Y TAREAS</th><th rowspan="2">R / NR</th><th rowspan="2">CARGO EJECUTOR DE LA ACTIVIDAD</th><th rowspan="2">LUGAR ESPECÍFICO DE LA ACTIVIDAD</th><th colspan="4" class="xor">N° personas trabajadoras e identidad SG</th><th rowspan="2" class="xac"></th></tr>
- <tr><th>ACTIVIDAD ESPECÍFICA</th><th>TAREA</th><th class="xam">DOTACIÓN</th><th class="xam">M</th><th class="xam">F</th><th class="xam">NB</th></tr></thead><tbody>${body}</tbody></table></div>${ohtml}</div></div>
+ const allo=G.length&&G.every(g=>OPG.has(g.key));
+ return `<div class="sec xsec"><div class="sh xsh">E.&nbsp; EQUIPO EJECUTOR DEL PROCESO<span style="margin-left:auto;display:flex;gap:6px"><button class="mini" data-colall="${allo?0:1}" type="button">${allo?'Agrupar todos':'Desplegar todos'}</button></span></div><div class="sb xsb">${INH.acts.length?'<p class="note">Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.</p>':''}
+ <table class="x"><colgroup><col style="width:5.5%"><col style="width:12%"><col style="width:15%"><col style="width:22.5%"><col style="width:4%"><col style="width:11.5%"><col style="width:10.5%"><col style="width:4.8%"><col style="width:3.1%"><col style="width:3.1%"><col style="width:3.2%"><col style="width:4.6%"></colgroup>
+ <thead><tr><th rowspan="2">N° A</th><th rowspan="2">Actividad genérica</th><th colspan="2">Actividad específica y tareas</th><th rowspan="2">R / NR</th><th rowspan="2">Cargo ejecutor de la actividad</th><th rowspan="2">Lugar específico de la actividad</th><th colspan="4" class="xor">N° personas trabajadoras e identidad SG</th><th rowspan="2" class="xac"></th></tr>
+ <tr><th>Actividad específica</th><th>Tarea</th><th class="xam">Dotación</th><th class="xam">M</th><th class="xam">F</th><th class="xam">NB</th></tr></thead><tbody>${body}</tbody></table>${ohtml}</div></div>
  <div class="sec"><div class="sh">F. TRAZABILIDAD <small>— Realizado, revisado y aprobado</small></div><div class="sb">${D.traz.map((t,i)=>`<div class="grid g4" style="grid-template-columns:140px 1fr 1fr 170px;margin-bottom:8px;align-items:end"><b style="padding-bottom:8px">${t.rol}</b>${fld('Nombre',inp(`traz.${i}.nombre`))}${fld('Cargo',inp(`traz.${i}.cargo`))}${fld('Fecha',inp(`traz.${i}.fecha`,'','date'))}</div>`).join('')}</div></div>`}
 function vKpi(){return `<div class="sec"><div class="sh">E. INDICADORES DEL PROCESO <small>— ¿Cómo se mide el desempeño del proceso?</small></div><div class="sb">
  <div class="kh"><span>N°</span><span>Nombre del indicador</span><span>Indicador (fórmula de cálculo y meta)</span><span></span></div>
@@ -396,7 +400,7 @@ function vCasa(){return `<div class="sec"><div class="sh">ENTRADAS ESTANDARIZADA
  <p class="hint">Esta hoja es de referencia corporativa: no se edita y se incluye tal cual en el Excel, junto con los procesos habilitadores del Mapa de Procesos Oficial.</p>`}
 
 /* ===== Organigrama editable sobre el dibujo ===== */
-let OZ=null;const EDA=new Set(),COLG=new Set();
+let OZ=null;const EDA=new Set(),OPG=new Set();
 function vOrg(){return `<div class="sec"><div class="sh">ORGANIGRAMA DE LA DIVISIÓN <small>— en amarillo, la línea de sucesión de ${esc(META.label)}</small></div><div class="sb">
  <div class="olg"><span>Es el mismo organigrama para todos los mapas; solo cambia la línea destacada.</span><span style="margin-left:auto;display:flex;gap:6px"><button class="mini" data-oz="-" type="button">−</button><button class="mini" data-oz="fit" type="button">Ver completo</button><button class="mini" data-oz="1" type="button">100 %</button><button class="mini" data-oz="+" type="button">+</button></span></div>
  <div class="ow" id="ow"></div></div></div>`}
@@ -424,10 +428,11 @@ document.addEventListener('pointermove',e=>{if(DR)moveG(e)});
 document.addEventListener('pointerup',()=>{if(!DR)return;const d=DR;DR=null;d.g.remove();d.box.classList.remove('drag');document.querySelectorAll('.oe.dc,.oe.dl,.oe.dr').forEach(b=>b.classList.remove('dc','dl','dr'));if(d.t)orgMove(d.id,d.t,d.z)});
 
 const VIEWS={mapa:vMapa,act:vAct,kpi:vKpi,casa:vCasa,org:vOrg};
-function render(){const y=scrollY;$('#main').innerHTML=VIEWS[TAB]();const r1=document.querySelector('.x thead tr');if(r1){const h=r1.getBoundingClientRect().height;document.querySelectorAll('.x thead tr:nth-child(2) th').forEach(t=>t.style.top=h+'px');document.querySelectorAll('.xst').forEach(t=>t.style.top=(document.querySelector('.x thead').getBoundingClientRect().height+4)+'px')}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));if(TAB==='org')drawOrg();window.scrollTo(0,y)}
+function render(){const y=scrollY;$('#main').innerHTML=VIEWS[TAB]();const r1=document.querySelector('.x thead tr');if(r1){const base=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0)+(getComputedStyle($('.bar')).position==='sticky'?0:-9999);const top=Math.max(0,base);r1.querySelectorAll('th').forEach(t=>t.style.top=top+'px');const h=r1.getBoundingClientRect().height;document.querySelectorAll('.x thead tr:nth-child(2) th').forEach(t=>t.style.top=(top+h)+'px')}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));if(TAB==='org')drawOrg();window.scrollTo(0,y)}
 
 /* ===== Eventos ===== */
-document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;let v=e.target.value;if(e.target.type==='number')v=v===''?'':+v;setP(D,k,v);setDirty(true)});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;let v=e.target.value;if(e.target.type==='number')v=v===''?'':Math.max(0,+v);setP(D,k,v);setDirty(true);
+ if(/^actividades\.\d+\.(m|f|nb)$/.test(k)){const i=+k.split('.')[1],a=D.actividades[i],t=['m','f','nb'].reduce((x,y)=>x+(+a[y]||0),0);const td=document.querySelector(`[data-di="${i}"]`);if(td)td.textContent=t||''}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.k&&TAB==='act'&&/\.ag$/.test(t.dataset.k)){render();return}
  if(t.dataset.reasig!==undefined){if(t.value){D.actividades[+t.dataset.reasig].agid=t.value;setDirty(true);render()}return}
@@ -439,10 +444,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.add){D[b.dataset.add].push({...blank[b.dataset.add]});setDirty(true);render();return}
  if(b.dataset.rm){const a=D[b.dataset.rm],i=+b.dataset.i;a.splice(i,1);setDirty(true);render();return}
  if(b.dataset.mv){const a=D[b.dataset.mv],i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setDirty(true);render();return}
- if(b.dataset.addact!==undefined){const k=b.dataset.addact,g=D.actividades.filter(x=>x.agid===k),l=g[g.length-1]||{};let at=D.actividades.length;if(g.length)at=D.actividades.lastIndexOf(g[g.length-1])+1;const nw={id:uid(),agid:k,ag:l.ag||'',esp:l.esp||'',tarea:'',rnr:l.rnr||'R',cargo:l.cargo||'',lugar:l.lugar||'',m:'',f:'',nb:''};D.actividades.splice(at,0,nw);EDA.add(nw.id);COLG.delete('g'+k);setDirty(true);render();return}
+ if(b.dataset.addact!==undefined){const k=b.dataset.addact,g=D.actividades.filter(x=>x.agid===k),l=g[g.length-1]||{};let at=D.actividades.length;if(g.length)at=D.actividades.lastIndexOf(g[g.length-1])+1;const nw={id:uid(),agid:k,ag:l.ag||'',esp:l.esp||'',tarea:'',rnr:l.rnr||'R',cargo:l.cargo||'',lugar:l.lugar||'',m:'',f:'',nb:''};D.actividades.splice(at,0,nw);EDA.add(nw.id);OPG.add('g'+k);setDirty(true);render();return}
  if(b.dataset.dup!==undefined){const i=+b.dataset.dup,nw={...D.actividades[i],id:uid(),tarea:''};D.actividades.splice(i+1,0,nw);EDA.add(nw.id);setDirty(true);render();return}
- if(b.dataset.colg){COLG.has(b.dataset.colg)?COLG.delete(b.dataset.colg):COLG.add(b.dataset.colg);render();return}
- if(b.dataset.colall!==undefined){const G=actGroups();if(b.dataset.colall==='1')G.forEach(g=>COLG.add(g.key));else COLG.clear();render();return}
+ if(b.dataset.colg){OPG.has(b.dataset.colg)?OPG.delete(b.dataset.colg):OPG.add(b.dataset.colg);render();return}
+ if(b.dataset.colall!==undefined){const G=actGroups();if(b.dataset.colall==='1')G.forEach(g=>OPG.add(g.key));else OPG.clear();render();return}
  if(b.dataset.edact){EDA.add(b.dataset.edact);render();return}
  if(b.dataset.okact){EDA.delete(b.dataset.okact);render();return}
  if(b.dataset.addkpi!==undefined){D.kpis.push({nombre:'',indicador:''});setDirty(true);render();return}
