@@ -131,8 +131,11 @@ table.t{border-collapse:collapse;width:100%;min-width:1250px}
 .olg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin:0 0 10px}
 .mac.lockd label{cursor:default}.mac.lockd label:not(.on){opacity:.55}
 .re,.rs{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) auto}
-.re textarea,.rs textarea{height:64px;min-height:64px;field-sizing:fixed;resize:none;overflow:auto}
-.re .rtx,.rs .rtx{height:64px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.re,.rs{align-items:stretch}.re .ra,.rs .ra{align-self:start}
+.re textarea,.rs textarea{height:auto;min-height:64px;field-sizing:content;resize:none;overflow:hidden}
+.re .rtx,.rs .rtx{height:auto;min-height:64px;overflow:visible;border:1px solid var(--line);border-radius:6px;background:#fff}
+.ib.drg{cursor:grab;display:inline-flex;align-items:center;justify-content:center;user-select:none;font-size:13px;letter-spacing:-1px}.ib.drg:active{cursor:grabbing}
+.row.dsrc{opacity:.4}.row.dov-t{box-shadow:0 -3px 0 #f4aa00}.row.dov-b{box-shadow:0 3px 0 #f4aa00}
 .re.edr,.rs.edr{background:#fffdf5;border-color:#f4aa00}
 .re.inh,.rs.inh{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) auto}
 .t{border:1px solid #cfd7da}
@@ -234,7 +237,7 @@ table.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797344515"></script>
+<script src="./mpx.js?v=1797350544"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -376,7 +379,7 @@ const rowBtns=(arr,i)=>`<div class="ra"><button class="ib" data-mv="${arr}" data
 const fromTag=f=>`<a class="from" href="${href(f.kind,f.id)}" target="_blank" rel="noopener" title="Viene del mapa de ${esc(f.label)} · clic para abrirlo">↑ ${esc(f.label)}</a>`;
 const rt=t=>`<div class="rtx">${esc(t)}</div>`;
 const EDR=new WeakSet();
-const ioBtns=(arr,i,ed)=>`<div class="ra">${ed?`<button class="ib ok" data-okio="${arr}" data-i="${i}" title="Listo" type="button">✓</button>`:`<button class="ib" data-edio="${arr}" data-i="${i}" title="Editar" type="button">✎</button>`}<button class="ib" data-mv="${arr}" data-i="${i}" data-d="-1" title="Subir" type="button">▲</button><button class="ib" data-mv="${arr}" data-i="${i}" data-d="1" title="Bajar" type="button">▼</button><button class="ib del" data-rm="${arr}" data-i="${i}" title="Eliminar" type="button">✕</button></div>`;
+const ioBtns=(arr,i,ed)=>`<div class="ra">${ed?`<button class="ib ok" data-okio="${arr}" data-i="${i}" title="Listo" type="button">✓</button>`:`<button class="ib" data-edio="${arr}" data-i="${i}" title="Editar" type="button">✎</button>`}<span class="ib drg" draggable="true" data-mvd="${arr}" data-i="${i}" title="Arrastrar para reordenar" role="button" aria-label="Arrastrar para reordenar">⠿</span><button class="ib del" data-rm="${arr}" data-i="${i}" title="Eliminar" type="button">✕</button></div>`;
 
 /* ===== Vistas ===== */
 function vMapa(){const L=locked(),I=INH;
@@ -386,10 +389,10 @@ function vMapa(){const L=locked(),I=INH;
  <div class="sec"><div class="sh">C. OBJETIVO Y VALOR DEL PROCESO <small>— ¿Cuál es su razón de ser? · Producto o servicio que entrega</small></div><div class="sb">${ta('header.objetivo','Verbo en infinitivo + qué entrega + valor para el cliente (1 a 2 líneas)',2)}</div></div>
  <div class="sec"><div class="sh">D. ELEMENTOS DEL PROCESO</div><div class="sb"><div class="elem">
   <div class="col"><h4>Entradas <em>${D.entradas.length+I.entradas.length}</em></h4>${I.entradas.map((e,i)=>`<div class="row re inh"><span class="cd">E${i+1}</span>${rt(e.origen)}${rt(e.entrada)}${fromTag(e.from)}</div>`).join('')}
-   ${D.entradas.map((e,i)=>{const ed=EDR.has(e);return `<div class="row re${ed?' edr':''}"><span class="cd">E${I.entradas.length+i+1}</span>${ed?ta(`entradas.${i}.origen`,'Proceso de origen (proveedor)')+ta(`entradas.${i}.entrada`,'Entrada: ¿qué activa el proceso?'):rt(e.origen)+rt(e.entrada)}${ioBtns('entradas',i,ed)}</div>`}).join('')}<button class="add" data-add="entradas" type="button">+ Agregar entrada E${D.entradas.length+I.entradas.length+1}</button></div>
+   ${D.entradas.map((e,i)=>{const ed=EDR.has(e);return `<div class="row re${ed?' edr':''}" data-arr="entradas" data-i="${i}"><span class="cd">E${I.entradas.length+i+1}</span>${ed?ta(`entradas.${i}.origen`,'Proceso de origen (proveedor)')+ta(`entradas.${i}.entrada`,'Entrada: ¿qué activa el proceso?'):rt(e.origen)+rt(e.entrada)}${ioBtns('entradas',i,ed)}</div>`}).join('')}<button class="add" data-add="entradas" type="button">+ Agregar entrada E${D.entradas.length+I.entradas.length+1}</button></div>
   <div class="col"><h4>${META.kind==='p1'?'Procesos':'Subprocesos'} <em>${META.boxes.length}</em></h4>${META.boxes.map((c,i)=>`<div class="row rsp" style="grid-template-columns:44px minmax(0,1fr)${META.AGn&&META.AGn.id!==c.id?';opacity:.55':''}"><span class="cd">SP${i+1}</span><div class="rtx">${esc(c.label)}</div></div>`).join('')||'<p class="hint">Sin elementos definidos en el MUP.</p>'}<p class="hint">Vienen del Mapa Único de Procesos y se actualizan automáticamente.${META.AGn?' Se destaca el subproceso de este mapa.':''}</p></div>
   <div class="col"><h4>Salidas <em>${D.salidas.length+I.salidas.length}</em></h4>${I.salidas.map((e,i)=>`<div class="row rs inh"><span class="cd">S${i+1}</span>${rt(e.salida)}${rt(e.destino)}${fromTag(e.from)}</div>`).join('')}
-   ${D.salidas.map((s,i)=>{const ed=EDR.has(s);return `<div class="row rs${ed?' edr':''}"><span class="cd">S${I.salidas.length+i+1}</span>${ed?ta(`salidas.${i}.salida`,'Salida: ¿qué entrega?')+ta(`salidas.${i}.destino`,'Proceso de destino (cliente)'):rt(s.salida)+rt(s.destino)}${ioBtns('salidas',i,ed)}</div>`}).join('')}<button class="add" data-add="salidas" type="button">+ Agregar salida S${D.salidas.length+I.salidas.length+1}</button></div>
+   ${D.salidas.map((s,i)=>{const ed=EDR.has(s);return `<div class="row rs${ed?' edr':''}" data-arr="salidas" data-i="${i}"><span class="cd">S${I.salidas.length+i+1}</span>${ed?ta(`salidas.${i}.salida`,'Salida: ¿qué entrega?')+ta(`salidas.${i}.destino`,'Proceso de destino (cliente)'):rt(s.salida)+rt(s.destino)}${ioBtns('salidas',i,ed)}</div>`}).join('')}<button class="add" data-add="salidas" type="button">+ Agregar salida S${D.salidas.length+I.salidas.length+1}</button></div>
  </div>${(I.entradas.length||I.salidas.length)?'<p class="hint" style="margin-top:8px">Las filas punteadas vienen de los mapas de niveles inferiores y se actualizan solas; para cambiarlas, abre el mapa de origen.</p>':''}</div></div>`}
 function rowsOf(agid){return[...D.actividades.map((a,i)=>({...a,_i:i})).filter(a=>a.agid===agid),...INH.acts.filter(a=>a.agid===agid).map(a=>({...a,_inh:1}))]}
 function orphans(){const ok=new Set(META.scope.flatMap(sp=>sp.ags.map(a=>a.id)));return D.actividades.map((a,i)=>({...a,_i:i})).filter(a=>!ok.has(a.agid))}
@@ -498,6 +501,11 @@ const VIEWS={mapa:vMapa,act:vAct,kpi:vKpi,casa:vCasa,org:vOrg};
 function render(){const y=scrollY;$('#main').innerHTML=VIEWS[TAB]();const r1=document.querySelector('.x thead tr');if(r1){const base=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0)+(getComputedStyle($('.bar')).position==='sticky'?0:-9999);const top=Math.max(0,base);r1.querySelectorAll('th').forEach(t=>t.style.top=top+'px');const h=r1.getBoundingClientRect().height;document.querySelectorAll('.x thead tr:nth-child(2) th').forEach(t=>t.style.top=(top+h)+'px')}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));if(TAB==='org')drawOrg();window.scrollTo(0,y)}
 
 /* ===== Eventos ===== */
+let DRG=null;const clrDrg=()=>document.querySelectorAll('.row.dov-t,.row.dov-b,.row.dsrc').forEach(r=>r.classList.remove('dov-t','dov-b','dsrc'));
+document.addEventListener('dragstart',e=>{const h=e.target.closest&&e.target.closest('[data-mvd]');if(!h)return;DRG={arr:h.dataset.mvd,i:+h.dataset.i};const row=h.closest('.row');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');if(row){e.dataTransfer.setDragImage(row,20,20);setTimeout(()=>row.classList.add('dsrc'),0)}});
+document.addEventListener('dragover',e=>{if(!DRG)return;const r=e.target.closest&&e.target.closest('.row[data-arr]');if(!r||r.dataset.arr!==DRG.arr)return;e.preventDefault();e.dataTransfer.dropEffect='move';const bb=r.getBoundingClientRect(),top=e.clientY<bb.top+bb.height/2;document.querySelectorAll('.row.dov-t,.row.dov-b').forEach(x=>x.classList.remove('dov-t','dov-b'));r.classList.add(top?'dov-t':'dov-b')});
+document.addEventListener('drop',e=>{if(!DRG)return;const r=e.target.closest&&e.target.closest('.row[data-arr]');if(!r||r.dataset.arr!==DRG.arr)return;e.preventDefault();const A=D[DRG.arr],from=DRG.i;let to=+r.dataset.i+(r.classList.contains('dov-b')?1:0);if(to>from)to--;DRG=null;clrDrg();if(to===from)return;const[x]=A.splice(from,1);A.splice(to,0,x);setDirty(true);render()});
+document.addEventListener('dragend',()=>{DRG=null;clrDrg()});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;let v=e.target.value;if(e.target.dataset.num){const c=v.replace(/\D/g,'');if(c!==v){e.target.value=c}v=c}if(e.target.type==='number')v=v===''?'':Math.max(0,+v);setP(D,k,v);setDirty(true);
  if(/^actividades\.\d+\.(m|f|nb)$/.test(k)){const i=+k.split('.')[1],a=D.actividades[i],t=['m','f','nb'].reduce((x,y)=>x+(+a[y]||0),0);const td=document.querySelector(`[data-di="${i}"]`);if(td)td.textContent=t||''}});
 document.addEventListener('keydown',e=>{if(e.target.id==='nwname'){e.target.classList.remove('bad');if(e.key==='Enter'){e.preventDefault();const b=document.querySelector('[data-nwok]');if(b)b.click()}else if(e.key==='Escape'){ADD=null;render()}}});
