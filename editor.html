@@ -214,6 +214,7 @@ table.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 .lnk{all:unset;cursor:pointer;color:var(--t2);font:700 11.5px Inter;font-style:normal}.lnk:hover{text-decoration:underline}
 @media(max-width:1100px){.elem{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.org{grid-template-columns:1fr}.prev{position:static}}
 @media(max-width:700px){.g3,.g4,.g2{grid-template-columns:1fr}.top .k{display:none}.tabs{top:0;position:static}.bar{position:static}main{padding:10px}}
+.x td a.from{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;padding:2px 5px}
 </style>
 </head>
 <body>
@@ -237,7 +238,7 @@ table.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797350544"></script>
+<script src="./mpx.js?v=1797433135"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -362,6 +363,7 @@ function inherit(){const out={acts:[],entradas:[],salidas:[],kpis:[]};const k=ME
   migrateActs(d.actividades,kind,node).filter(a=>a.tarea||a.esp).forEach(a=>out.acts.push({...a,from}))};
  const agDocs=sp=>subsOf(sp.id).forEach(a=>addDoc(docOf('s',a.id),{kind:'s',id:a.id,label:LBL['s'+a.id]},'ag',a));
  if(k==='p2')agDocs(META.SPn);
+ if(k==='ag'){const pd=docOf('p',META.SPn.id);if(pd){const from={kind:'p',id:META.SPn.id,label:LBL[META.SPn.id],down:1};migrateActs((pd.data||{}).actividades,'p2',META.SPn).filter(a=>a.agid===META.n.id&&(a.tarea||a.esp)).forEach(a=>out.acts.push({...a,from}))}}
  if(k==='p1')kidsOf(META.L1.id).forEach(sp=>{addDoc(docOf('p',sp.id),{kind:'p',id:sp.id,label:LBL[sp.id]},'p2',sp);agDocs(sp)});
  const dd=(arr,key)=>{const seen=new Set();return arr.filter(x=>{const kk=key(x);if(seen.has(kk))return false;seen.add(kk);return true})};
  out.entradas=dd(out.entradas,x=>norm(x.origen)+'|'+norm(x.entrada));out.salidas=dd(out.salidas,x=>norm(x.salida)+'|'+norm(x.destino));out.kpis=dd(out.kpis,x=>norm(x.nombre)+'|'+norm(x.indicador));
@@ -376,7 +378,7 @@ const inp=(p,ph,type)=>`<input type="${type||'text'}" data-k="${p}" value="${esc
 const fld=(lab,html)=>`<label class="f"><span>${lab}</span>${html}</label>`;
 const lk=(lab,v,t)=>`<label class="f lock" title="${t||'Se trae automáticamente desde el Mapa Único de Procesos'}"><span>${lab}</span><input type="text" value="${esc(v)}" readonly tabindex="-1"></label>`;
 const rowBtns=(arr,i)=>`<div class="ra"><button class="ib" data-mv="${arr}" data-i="${i}" data-d="-1" title="Subir" type="button">▲</button><button class="ib" data-mv="${arr}" data-i="${i}" data-d="1" title="Bajar" type="button">▼</button><button class="ib del" data-rm="${arr}" data-i="${i}" title="Eliminar" type="button">✕</button></div>`;
-const fromTag=f=>`<a class="from" href="${href(f.kind,f.id)}" target="_blank" rel="noopener" title="Viene del mapa de ${esc(f.label)} · clic para abrirlo">↑ ${esc(f.label)}</a>`;
+const fromTag=f=>`<a class="from" href="${href(f.kind,f.id)}" target="_blank" rel="noopener" title="Viene del mapa de ${esc(f.label)} · clic para abrirlo">${f.down?'↓':'↑'} ${esc(f.label)}</a>`;
 const rt=t=>`<div class="rtx">${esc(t)}</div>`;
 const EDR=new WeakSet();
 const ioBtns=(arr,i,ed)=>`<div class="ra">${ed?`<button class="ib ok" data-okio="${arr}" data-i="${i}" title="Listo" type="button">✓</button>`:`<button class="ib" data-edio="${arr}" data-i="${i}" title="Editar" type="button">✎</button>`}<span class="ib drg" draggable="true" data-mvd="${arr}" data-i="${i}" title="Arrastrar para reordenar" role="button" aria-label="Arrastrar para reordenar">⠿</span><button class="ib del" data-rm="${arr}" data-i="${i}" title="Eliminar" type="button">✕</button></div>`;
@@ -455,7 +457,7 @@ function vAct(){const T=actTree();KX={};let body='';
  if(orf.length){const opts=META.scope.flatMap(sp=>sp.ags.map(a=>`<option value="${a.id}">${esc(a.label)}</option>`)).join('');
   ohtml=`<div class="err" style="margin-top:10px">Hay ${orf.length} tarea(s) sin subproceso del MUP. Asígnalas: ${orf.map(a=>`<div style="margin-top:6px"><select data-reasig="${a._i}"><option value="">Asignar a…</option>${opts}</select> ${esc(a.ag)} · ${esc(a.tarea)}</div>`).join('')}</div>`}
  const allo=G.length&&G.every(g=>OPG.has(g.key));
- return `<div class="sec xsec"><div class="sh xsh">E.&nbsp; EQUIPO EJECUTOR DEL PROCESO<span style="margin-left:auto;display:flex;gap:6px">${canAdd?`<button class="mini xpri" data-addp="ag" type="button">+ Actividad genérica</button><button class="mini xpri" data-addp="esp" type="button"${anyGen?'':' disabled title="Primero agrega una actividad genérica"'}>+ Actividad específica</button>`:''}<button class="mini" data-colall="${allo?0:1}" type="button">${allo?'Agrupar todos':'Desplegar todos'}</button></span></div><div class="sb xsb">${panel}${INH.acts.length?'<p class="note">Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.</p>':''}
+ return `<div class="sec xsec"><div class="sh xsh">E.&nbsp; EQUIPO EJECUTOR DEL PROCESO<span style="margin-left:auto;display:flex;gap:6px">${canAdd?`<button class="mini xpri" data-addp="ag" type="button">+ Actividad genérica</button><button class="mini xpri" data-addp="esp" type="button"${anyGen?'':' disabled title="Primero agrega una actividad genérica"'}>+ Actividad específica</button>`:''}<button class="mini" data-colall="${allo?0:1}" type="button">${allo?'Agrupar todos':'Desplegar todos'}</button></span></div><div class="sb xsb">${panel}${INH.acts.length?`<p class="note">${META.kind==='ag'?'Las filas grises vienen del mapa del proceso '+esc(LBL[META.SPn.id]||'')+' y se actualizan automáticamente; para modificarlas, edítalas en ese mapa.':'Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.'}</p>`:''}
  <table class="x"><colgroup><col style="width:7.5%"><col style="width:12%"><col style="width:14.5%"><col style="width:21%"><col style="width:4%"><col style="width:11.5%"><col style="width:10.5%"><col style="width:4.8%"><col style="width:3.1%"><col style="width:3.1%"><col style="width:3.2%"><col style="width:4.6%"></colgroup>
  <thead><tr><th rowspan="2">N° actividad genérica</th><th rowspan="2">Actividad genérica</th><th colspan="2">Actividad específica y tareas</th><th rowspan="2">R / NR</th><th rowspan="2">Cargo ejecutor de la actividad</th><th rowspan="2">Lugar específico de la actividad</th><th colspan="4" class="xor">N° personas trabajadoras e identidad SG</th><th rowspan="2" class="xac"></th></tr>
  <tr><th>Actividad específica</th><th>Tarea</th><th class="xam">Dotación</th><th class="xam">M</th><th class="xam">F</th><th class="xam">NB</th></tr></thead><tbody>${body}</tbody></table>${ohtml}</div></div>
