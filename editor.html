@@ -219,6 +219,11 @@ table.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 .re.inh>.from,.rs.inh>.from{grid-column:2/4;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row.rhd{position:sticky;z-index:5;background:#e3f3f5;border:1px solid #b9dfe5;padding:5px 6px;margin-bottom:6px;align-items:end;box-shadow:0 2px 4px rgba(19,50,79,.06)}
 .row.rhd b{font:700 10.5px Inter;color:#0f7b85;text-transform:uppercase;letter-spacing:.03em;padding:0 4px}
+.mac.mach{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;overflow:visible}
+.mac.mach label{white-space:normal;justify-content:flex-start;align-items:flex-start;font:600 11px/1.25 Inter;padding:6px 8px;flex:none}
+.mac.mach label b{color:inherit}
+.mac.mach label:not(.on){color:#37424a}
+@media(max-width:1100px){.mac.mach{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -242,13 +247,17 @@ table.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797452183"></script>
+<script src="./mpx.js?v=1797452864"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const HABS=['Planificación Estratégica','Inversión y Negocios','Gestión de Riesgos','Administración Financiera y Contable','Abastecimiento','Mantenimiento','Gestión de Personas','Seguridad y Salud Ocupacional','Innovación','Sistemas de Información y Tecnología','Sustentabilidad','Gestión de Comunicaciones Corporativas','Secretaría General','Gestión Legal','Ética y Cumplimiento','Control Interno','Auditoría','Servicios a la Operación'];
+const HABP={'confiabilidad y planificacion':13,'ejecucion':13,'suministros':25,'ingenieria y proyectos':9,'abastecimiento':12,'servicios':25,'logistica':12,'estrategia, inversiones y control de gestion':11,'gestion de riesgos':10,'excelencia operacional':10,'etica y cumplimiento':22,'control interno':23,'gestion de ciberseguridad':17,'administracion de personas':14,'desarrollo de personas':14,'relaciones laborales':14,'seguridad':15,'salud ocupacional y analisis':15,'proteccion industrial, emergencias y fiscalizacion de terceros':15,'gestion comunitaria':18,'ambiente y territorio':18,'comunicaciones':19,'gestion de litigaciones':21,'gestion de aspectos legales':21,'planificacion estrategica':8,'nuevos negocios':9,'nuevas iniciativas':16};
+const HABS3={'fiscalizacion de terceros':12};
+const HABL1={'mantenimiento y proyectos':13,'administracion':12,'gestion de personas':14,'seguridad y salud ocupacional':15,'sustentabilidad y asuntos externos':18,'consejeria juridica':21,'nuevos negocios':9};
 const MACROS=['Gestión de recursos y reservas','Gestión de proyectos','Desarrollo y Preparación Minera','Extracción','Procesamiento','Fundición, Refinería y Tostación','Comercialización de Cobre y Subproductos'];
 const CASA={std:[['VRMDI / GRMD','E1 · PND / P0'],['VGP, VL','E2 · Gestión de personas y relacionamiento laboral'],['GCM / GMD','E3 · Directrices de mantenimiento y control'],['VACS','E4 · Compromisos, normas ambientales y control'],['GSSO','E5 · Directrices, normas de seguridad y salud y su control'],['GCRACI / GEC','E6 · Riesgos estratégicos, control y requerimiento normativo'],['GCEO / GCM / VGP / GSSO','E7 · Gestión de riesgos Codelco y sus herramientas'],['VAB / GAD','E8 · Empresas colaboradoras, servicios y productos'],['GCI / VP / GPRO','E9 · Lineamientos de inversiones']],
  te:[['Directorio, Presidencia Ejecutiva','E,,','Propósito y Lineamientos Estratégicos'],['Casa Matriz','E,,','Lineamientos, directrices, normas y control corporativo']]};
@@ -293,11 +302,17 @@ async function load(){
  D=normalize(doc?doc.data:null);LOADED_AT=doc?doc.actualizado:null;
  INH=inherit();setDirty(false);render();
 }
+function habDefault(){const k=META.kind,pm=p=>HABP[deacc(p.nombre)]||(P.find(x=>x.id===p.padre_id)?HABL1[deacc(P.find(x=>x.id===p.padre_id).nombre)]:0)||0;
+ if(META.L1.banda==='cv')return[];
+ if(k==='p1'){const set=new Set(kidsOf(META.L1.id).map(pm).filter(Boolean));if(!set.size&&HABL1[deacc(META.L1.nombre)])set.add(HABL1[deacc(META.L1.nombre)]);return[...set].sort((a,b)=>a-b)}
+ if(k==='ag'){const o=HABS3[deacc(META.AGn.nombre)];if(o)return[o]}
+ const v=pm(META.SPn);return v?[v]:[]}
+const habSel=()=>Array.isArray(D.macro&&D.macro.hab)?D.macro.hab:habDefault();
 function locked(){const parts=[NUM[META.L1.id],META.SPn&&NUM[META.SPn.id],META.AGn&&NUM['s'+META.AGn.id]].filter(Boolean);
  const pr=META.kind==='p1'?META.L1:META.SPn;
- return{nombre:META.kind==='p1'?LBL[pr.id]:LBL[pr.id],dueno:pr.responsable||'',codigo:'DVEN-MP-'+parts.join('-'),centro:'División Ventanas'}}
+ return{nombre:META.kind==='p1'?LBL[pr.id]:LBL[pr.id],dueno:pr.responsable||'',codigo:'DVEN-MP-'+parts.join('-'),centro:'División Ventanas',version:'0'}}
 function defaults(){const k=META.kind;
- return{v:3,header:{area:'',version:'V1 (borrador)',gerencia:META.L1.nombre,superintendencia:META.SPn?META.SPn.nombre:'',fecha:new Date().toISOString().slice(0,10),objetivo:''},
+ return{v:3,header:{area:'',version:'0',gerencia:META.L1.nombre,superintendencia:META.SPn?META.SPn.nombre:'',fecha:new Date().toISOString().slice(0,10),objetivo:''},
  macro:{todos:false,sel:MACROS.map((_,i)=>i===5)},entradas:[],salidas:[],actividades:[],
  kpis:[{nombre:'',indicador:''}],
  org:baseOrg(),traz:ROLES.map(rol=>({rol,nombre:'',cargo:'',fecha:''}))}}
@@ -322,6 +337,7 @@ function divOrg(){const people=[],KM={};const mk=(nombre,cargo,jefe)=>{const o={
    if(!ow)ow=branch.find(o=>deacc(o.cargo).includes(deacc(sp.nombre)));
    if(!ow&&!sp.responsable)ow=head;
    if(!ow){ow=mk(sp.responsable,'Responsable '+sp.nombre,head.id);branch.push(ow)}
+   {const ch=people.filter(o=>o.jefe===ow.id&&deacc(o.cargo).includes(deacc(sp.nombre)));if(ch.length===1)ow=ch[0]}
    KM['p'+sp.id]=ow.id;
    subsOf(sp.id).forEach(a=>{KM['s'+a.id]=ow.id})})});
  const by=Object.fromEntries(people.map(o=>[o.id,o]));const k=META.kind;
@@ -352,7 +368,7 @@ function migrateActs(rows,kind,node){const agName=id=>{const a=S.find(x=>x.id===
   if(a.ag==null)a.ag='';delete a.sp;delete a.spid;return a})}
 function migKpi(arr){return(arr||[]).map(k=>{if(k.nombre!=null)return{nombre:k.nombre,indicador:k.indicador||''};const t=String(k.indicador||''),m=/^(.*?)\s=\s([\s\S]*)$/.exec(t);return m?{nombre:m[1].trim(),indicador:m[2].trim()}:{nombre:'',indicador:t}})}
 function normalize(d){const z=defaults();d=d?JSON.parse(JSON.stringify(d)):z;for(const k in z)if(d[k]==null)d[k]=z[k];d.header={...z.header,...d.header};
- d.macro={todos:false,sel:MACROS.map((_,i)=>i===5)};d.entradas=(d.entradas||[]).filter(e=>e.origen||e.entrada);d.salidas=(d.salidas||[]).filter(e=>e.salida||e.destino);d.kpis=migKpi(d.kpis);if(!d.kpis.length)d.kpis=[{nombre:'',indicador:''}];
+ d.macro={todos:false,sel:MACROS.map((_,i)=>i===5),hab:Array.isArray((d.macro||{}).hab)?d.macro.hab:null};d.header=d.header||{};d.header.version='0';d.entradas=(d.entradas||[]).filter(e=>e.origen||e.entrada);d.salidas=(d.salidas||[]).filter(e=>e.salida||e.destino);d.kpis=migKpi(d.kpis);if(!d.kpis.length)d.kpis=[{nombre:'',indicador:''}];
  d.org=orgFix(d.org);
  d.actividades=migrateActs(d.actividades,META.kind,META.n).map(a=>({id:a.id||uid(),...a}));
  while(d.traz.length<3)d.traz.push({rol:ROLES[d.traz.length],nombre:'',cargo:'',fecha:''});d.traz.forEach((t,i)=>t.rol=ROLES[i]);
@@ -389,8 +405,9 @@ const ioBtns=(arr,i,ed)=>`<div class="ra">${ed?`<button class="ib ok" data-okio=
 
 /* ===== Vistas ===== */
 function vMapa(){const L=locked(),I=INH;
- return `<div class="sec"><div class="sh">ENCABEZADO</div><div class="sb grid g3">${fld('Área / Sigla',inp('header.area','Ej.: Seguridad / DSSO DVEN'))}${lk('Código de documento',L.codigo,'Código preestablecido: MP-DVEN-N° proceso-N° subproceso')}${fld('Versión',inp('header.version'))}</div></div>
- <div class="sec"><div class="sh">A. MACROPROCESO <small>— Para todos los mapas de la División corresponde a Fundición, Refinería y Tostación</small></div><div class="sb"><div class="mac lockd">${MACROS.map((m,i)=>`<label class="${i===5?'on':''}"><input type="checkbox" disabled ${i===5?'checked':''}>${esc(m)}</label>`).join('')}</div></div></div>
+ return `<div class="sec"><div class="sh">ENCABEZADO</div><div class="sb grid g3">${fld('Área / Sigla',inp('header.area','Ej.: Seguridad / DSSO DVEN'))}${lk('Código de documento',L.codigo,'Código preestablecido: MP-DVEN-N° proceso-N° subproceso')}${lk('Versión','0','Todos los mapas están en versión 0')}</div></div>
+ <div class="sec"><div class="sh">A.1&nbsp; MACROPROCESO CADENA DE VALOR <small>— Para todos los mapas de la División corresponde a Fundición, Refinería y Tostación</small></div><div class="sb"><div class="mac lockd">${MACROS.map((m,i)=>`<label class="${i===5?'on':''}"><input type="checkbox" disabled ${i===5?'checked':''}>${esc(m)}</label>`).join('')}</div></div></div>
+ <div class="sec"><div class="sh">A.2&nbsp; MACROPROCESO HABILITADOR <small>— Macroproceso habilitador del MUP corporativo al que pertenece este proceso${META.L1.banda==='cv'?' (no aplica a la cadena de valor)':''}</small></div><div class="sb">${(()=>{const hs=habSel();return `<div class="mac mach">${HABS.map((h,i)=>{const n=i+8,on=hs.includes(n);return `<label class="${on?'on':''}"><input type="checkbox" data-hab="${n}" ${on?'checked':''}><span><b>${n}.</b> ${esc(h)}</span></label>`}).join('')}</div>`})()}</div></div>
  <div class="sec"><div class="sh">B. ANTECEDENTES GENERALES</div><div class="sb grid g4">${lk('Centro de trabajo',L.centro,'Igual para todos los mapas')}${fld('Gerencia',inp('header.gerencia'))}${fld('Superintendencia / Área',inp('header.superintendencia'))}${fld('Fecha de levantamiento / actualización',inp('header.fecha','','date'))}</div><div class="sb grid g2" style="padding-top:0">${lk('Nombre del proceso',L.nombre)}${lk('Dueño del proceso',L.dueno||'Por definir en el MUP','Responsable del proceso en el Mapa Único de Procesos')}</div></div>
  <div class="sec"><div class="sh">C. OBJETIVO Y VALOR DEL PROCESO <small>— ¿Cuál es su razón de ser? · Producto o servicio que entrega</small></div><div class="sb">${ta('header.objetivo','Verbo en infinitivo + qué entrega + valor para el cliente (1 a 2 líneas)',2)}</div></div>
  <div class="sec"><div class="sh">D. ELEMENTOS DEL PROCESO</div><div class="sb"><div class="elem">
@@ -522,6 +539,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.k&&TAB==='act'&&/\.ag$/.test(t.dataset.k)){render();return}
  if(t.dataset.reasig!==undefined){if(t.value){D.actividades[+t.dataset.reasig].agid=t.value;setDirty(true);render()}return}
  if(t.dataset.k&&TAB==='act'&&/\.(m|f|nb)$/.test(t.dataset.k)){const i=+t.dataset.k.split('.')[1],a=D.actividades[i],s=['m','f','nb'].reduce((x,k)=>x+(+a[k]||0),0);const td=document.querySelector(`[data-di="${i}"]`);if(td)td.textContent=s||'';return}
+ if(t.dataset.hab!==undefined){const c=new Set(habSel()),n=+t.dataset.hab;if(t.checked)c.add(n);else c.delete(n);D.macro.hab=[...c].sort((a,b)=>a-b);setDirty(true);render();return}
  if(t.dataset.mac!==undefined){if(t.dataset.mac==='todos'){D.macro.todos=t.checked;if(t.checked)D.macro.sel=MACROS.map(()=>true)}else{D.macro.sel[+t.dataset.mac]=t.checked;if(!t.checked)D.macro.todos=false}setDirty(true);render();return}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){TAB=b.dataset.tab;render();window.scrollTo(0,0);return}
@@ -594,7 +612,7 @@ function exportData(){const L=locked(),acts=[];
    if(!rows.length)acts.push({sp:k,ag:'',esp:'',tarea:'',rnr:'',cargo:'',lugar:'',m:'',f:'',nb:''});
    rows.forEach(({from,_i,_inh,agid,id,...r})=>acts.push({...r,sp:k,ag:r.ag||''}))})}
  const clean=a=>a.map(({from,...r})=>r);
- return{...D,header:{...D.header,nombre:L.nombre,dueno:L.dueno,codigo:L.codigo,centro:L.centro},subprocesos:META.boxes.map(c=>({nombre:c.label})),
+ return{...D,header:{...D.header,nombre:L.nombre,dueno:L.dueno,codigo:L.codigo,centro:L.centro,version:'0'},macro:{...D.macro,habTxt:(()=>{const hs=habSel();return HABS.map((h,i)=>(hs.includes(i+8)?'☑ ':'☐ ')+(i+8)+'. '+h).join('    ')})()},subprocesos:META.boxes.map(c=>({nombre:c.label})),
   org:divOrg().people,entradas:[...clean(INH.entradas),...own(D.entradas)],salidas:[...clean(INH.salidas),...own(D.salidas)],kpis:[...own(D.kpis),...clean(INH.kpis)],actividades:acts}}
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar '+src));document.head.appendChild(s)})}
 $('#dl').addEventListener('click',async()=>{if(!D)return;const b=$('#dl');b.disabled=true;b.textContent='Generando…';

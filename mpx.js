@@ -59,6 +59,21 @@
     ws.getCell('B18').value = h.objetivo || null;
     const mk = (d.macro && d.macro.sel) || []; ['G', 'M', 'S', 'Y', 'AE', 'AK', 'AR'].forEach((c, i) => ws.getCell(c + '11').value = !!mk[i]);
     ws.getCell('AR10').value = !!(d.macro && d.macro.todos);
+    { const t9 = ws.getCell('B9'); if (typeof t9.value === 'string') t9.value = t9.value.replace(/^A\.\s+MACROPROCESO/, 'A.1  MACROPROCESO CADENA DE VALOR'); }
+    if (d.macro && d.macro.habTxt) {
+      ws.getRow(12).height = 46;
+      try { ws.mergeCells('B12:K12'); } catch (e) {}
+      try { ws.mergeCells('L12:AR12'); } catch (e) {}
+      const lb = ws.getCell('B12'), vb = ws.getCell('L12'), b10 = ws.getCell('B10');
+      lb.value = 'A.2  Macroproceso habilitador  ▸';
+      lb.style = JSON.parse(JSON.stringify(b10.style || {}));
+      lb.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true, indent: 1 };
+      vb.value = d.macro.habTxt;
+      vb.font = { name: 'Calibri', size: 9, color: { argb: 'FF13324F' } };
+      vb.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true, indent: 1 };
+      const bd = { style: 'thin', color: { argb: 'FFBFC9CE' } };
+      vb.border = { top: bd, bottom: bd, left: bd, right: bd }; lb.border = { top: bd, bottom: bd, left: bd, right: bd };
+    }
     const E = d.entradas || [], S = d.salidas || [], SP = d.subprocesos || [];
     const stE = snap(ws, 24, 2, 11), stS = snap(ws, 24, 29, 44);
     const box = []; for (let i = 0; i < 2; i++) box.push(snap(ws, 24 + i, 13, 19));
