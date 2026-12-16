@@ -238,7 +238,7 @@ table.x{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797433135"></script>
+<script src="./mpx.js?v=1797443047"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -579,7 +579,7 @@ async function save(){if(!D||SAVING)return;SAVING=true;$('#save').disabled=true;
   const now=new Date().toISOString(),who=null;
   const {error}=await sb.from('mapas_doc').upsert({...DOCKEY,data:D,actualizado:now,actualizado_por:who},{onConflict:col});
   if(error)throw error;
-  sb.from('historial').insert({accion:'mapa:guardar',proceso:META.label,antes:null,despues:who}).then(()=>{});
+  sb.from('historial').insert({accion:'mapa:guardar',proceso:META.label,subproceso_id:DOCKEY.subproceso_id||null,antes:null,despues:who}).then(()=>{});
   LOADED_AT=now;setDirty(false);toast('Mapa de procesos guardado');
  }catch(e){toast('No se pudo guardar: '+(e.message||e))}finally{SAVING=false;$('#save').disabled=false}}
 function exportData(){const L=locked(),acts=[];
