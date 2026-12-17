@@ -454,21 +454,26 @@ footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-betwee
 @media(max-width:900px){.rail{top:auto;bottom:10px;left:10px;right:10px;transform:none;flex-direction:row;width:auto;border-radius:22px;padding:6px;justify-content:space-around}.rail .lb,.rail hr{display:none}.top,.page{padding-left:max(2vw,12px)}.page{padding-bottom:90px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* Últimas modificaciones: ventana completa */
-#lgd{top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;box-shadow:none!important;background:var(--bg)!important;font-family:Montserrat,Arial,sans-serif!important;z-index:60!important}
-#lgs{z-index:59!important}
-#lgd .lgh{padding:22px max(24px,calc((100% - 1040px)/2)) 18px!important;background:var(--ink)!important;border-bottom:4px solid var(--or)!important}
-#lgd .lgh h2{font:700 24px Montserrat!important;letter-spacing:-.01em}#lgd .lgh p{font:500 12px Montserrat!important}
-#lgd .lgx{margin-left:auto!important;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:26px}
-#lgd .lgf{padding:14px max(24px,calc((100% - 1040px)/2))!important;background:#fff;border-bottom:1px solid var(--bd)}
+/* Últimas modificaciones: vista dentro de la página */
+#lgs{display:none!important}
+#lgd{position:static!important;inset:auto!important;width:auto!important;box-shadow:none!important;background:transparent!important;display:flex;flex-direction:column;z-index:auto!important;font-family:Montserrat,Arial,sans-serif}
+#lgd[hidden]{display:none!important}
+body.lgon .frame>.hrow,body.lgon #view{display:none!important}
+#lgd .lgback{flex:none;box-sizing:border-box;width:44px;height:44px;min-width:44px;padding:0;margin:0;border-radius:50%;border:1px solid var(--bd);background:#fff;box-shadow:var(--sh);display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:border-color .2s,color .2s}
+#lgd .lgback:hover{border-color:var(--or);color:var(--or)}
+#lgd .lgback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#lgd .lgf{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px!important;margin:0 0 6px;background:#fff;border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh)}
+#lgd .lgfl{font:600 12px Montserrat;color:var(--mu2);margin-right:auto}
 #lgd .lgf button{font:600 12px Montserrat;padding:7px 16px;min-height:34px}
 #lgd .lgf button.on{background:var(--ink);border-color:var(--ink)}
-#lgd .lgb{padding:8px max(24px,calc((100% - 1040px)/2)) 40px!important}
-#lgd .lgday{background:var(--bg);font-size:11px;padding:16px 0 8px}
+#lgd .lgb{flex:none;overflow:visible;padding:0 0 20px!important}
+#lgd .lgday{position:static;background:transparent;border:0;font-size:11px;padding:16px 0 4px}
 #lgd .lgi{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px 16px;margin:8px 0;box-shadow:var(--sh);grid-template-columns:34px 1fr;gap:14px}
 #lgd .lgic{width:34px;height:34px;border-radius:10px}
 #lgd .lgti{font:700 13.5px Montserrat}#lgd .lgd1{font-size:12.5px}#lgd .lgct{font-size:11.5px}
 #lgd .lgmore{border-radius:999px;font:700 12px Montserrat;padding:8px 20px}
+body.lgon .rail .rb.on{background:none;color:#AEB8BE}body.lgon .rail .rb.on svg{color:inherit}
+body.lgon .rail .rb[data-logopen]{background:#fff;color:var(--ink)}body.lgon .rail .rb[data-logopen] svg{color:var(--or)}
 .mtb .fq{flex:1.4 1 220px!important}.mtb .fq input{width:100%;min-height:36px;border:1px solid var(--bd);border-radius:999px;padding:6px 14px 6px 36px;font:500 13px Montserrat;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235F6B73' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat 13px 50%}
 .mtb .fq input:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 4px rgba(229,83,2,.12)}
 .mxf{background:var(--te)!important;color:#fff!important;border-color:var(--te)!important}.mxf:hover{background:#007f8e!important}
@@ -488,11 +493,12 @@ header.top{padding-top:18px!important;padding-bottom:12px!important}
 <div class="frame">
  <div class="hrow"><h1 id="rt"></h1></div>
  <div id="view"></div>
+ <section id="lgd" aria-labelledby="lgt" hidden><div class="hrow"><button type="button" class="lgback" data-logx aria-label="Volver" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button><h1 id="lgt"><small>Mapa Único de Procesos · División Ventanas</small>Últimas modificaciones</h1></div><div class="lgf" role="group" aria-label="Filtrar"><span class="lgfl">Cambios en el Mapa Único de Procesos y en los mapas de procesos</span><button type="button" data-logf="all" class="on">Todos</button><button type="button" data-logf="map">Mapas</button><button type="button" data-logf="est">Estructura</button><button type="button" data-logf="val">Validación</button></div><div id="lgb" class="lgb"></div></section>
 </div>
 <footer><span>Gerencia Corporativa de Riesgos, Aseguramiento y Control Interno · División Ventanas</span><span>© 2026 Codelco Chile. Todos los derechos reservados</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div id="lgs" hidden></div><aside id="lgd" role="dialog" aria-modal="false" aria-labelledby="lgt" hidden><div class="lgh"><div><h2 id="lgt">Últimas modificaciones</h2><p>Cambios en el Mapa Único de Procesos y en los mapas de procesos</p></div><button type="button" class="lgx" data-logx aria-label="Cerrar">×</button></div><div class="lgf" role="group" aria-label="Filtrar"><button type="button" data-logf="all" class="on">Todos</button><button type="button" data-logf="map">Mapas</button><button type="button" data-logf="est">Estructura</button><button type="button" data-logf="val">Validación</button></div><div id="lgb" class="lgb"></div></aside>
+<div id="lgs" hidden></div>
 <aside id="dr" aria-live="polite"><button class="x" aria-label="Cerrar">×</button><div id="drb"></div></aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -825,9 +831,10 @@ function renderLog(){if(!sb){lgb.innerHTML='<p class="lgemp">El historial está 
  lgb.innerHTML=h}
 async function fetchLog(){if(!sb){renderLog();return}LOGBUSY=true;renderLog();try{const{data,error}=await sb.from('historial').select('id,accion,proceso,subproceso_id,antes,despues,creado').order('creado',{ascending:false}).limit(LOGN);if(!error)LOGD=data||[]}catch(_){}LOGBUSY=false;renderLog()}
 let LGRET=null;
-function openLog(btn){LGRET=btn||null;lgd.hidden=false;lgs.hidden=false;fetchLog();lgd.querySelector('.lgx').focus()}
-function closeLog(){lgd.hidden=true;lgs.hidden=true;if(LGRET&&document.contains(LGRET))LGRET.focus();else{const b=document.querySelector('[data-logopen]');if(b)b.focus()}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-logopen],[data-logx],[data-logf],[data-logmore],#lgs');if(!b)return;
+function openLog(btn){if(lgd.hidden)LGRET=btn||null;lgd.hidden=false;document.body.classList.add('lgon');scrollTo(0,0);fetchLog();lgd.querySelector('[data-logx]').focus({preventScroll:true})}
+function hideLog(){lgd.hidden=true;document.body.classList.remove('lgon')}
+function closeLog(){hideLog();scrollTo(0,0);if(LGRET&&document.contains(LGRET))LGRET.focus();else{const b=document.querySelector('[data-logopen]');if(b)b.focus()}}
+document.addEventListener('click',e=>{if(!lgd.hidden&&e.target.closest&&e.target.closest('[data-tab]'))hideLog();const b=e.target.closest&&e.target.closest('[data-logopen],[data-logx],[data-logf],[data-logmore],#lgs');if(!b)return;
  if(b.id==='lgs'||b.dataset.logx!==undefined)return closeLog();
  if(b.dataset.logopen!==undefined)return openLog(b);
  if(b.dataset.logf){LOGF=b.dataset.logf;lgd.querySelectorAll('[data-logf]').forEach(x=>x.classList.toggle('on',x===b));renderLog();return}
