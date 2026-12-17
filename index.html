@@ -420,7 +420,7 @@ footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-betwee
 .ch h3{margin:0;font:700 15px Montserrat}.ch p{margin:3px 0 0;font-size:11px;color:var(--mu2)}.cd.dk .ch p{color:#9FB0B9}
 .tag{font:700 10px Montserrat;border-radius:999px;padding:4px 10px;border:1px solid var(--bd);background:#fff;white-space:nowrap;color:var(--ink)}
 .cd.dk .tag{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff}
-.g{display:grid;gap:16px}.g-home{grid-template-columns:minmax(0,440px) minmax(0,1fr)}
+.g{display:grid;gap:16px}.g-home{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.g-home>.cd{display:flex;flex-direction:column}.g-home>.cd .cta{margin-top:auto}.g-home .nx,.g-home .minis{margin-bottom:14px}
 
 @media(max-width:900px){.g-home{grid-template-columns:minmax(0,1fr)}}
 .nx{display:flex;flex-direction:column;gap:2px}
@@ -431,7 +431,7 @@ footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-betwee
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;border:0;border-radius:999px;min-height:44px;padding:8px 18px;background:var(--or);color:#fff;font:700 12.5px Montserrat;cursor:pointer;box-shadow:0 6px 16px rgba(229,83,2,.3);transition:transform .2s}
 .cta:hover{transform:translateY(-1px)}.cta.lt{background:var(--ink);box-shadow:0 6px 16px rgba(28,43,51,.25)}
 .minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
-.mini{border:1px solid var(--bd);border-radius:16px;padding:8px 6px 10px;text-align:center;background:#fff;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;cursor:pointer;font-family:Montserrat;display:block;margin:0}
+.mini{border:1px solid var(--bd);border-radius:16px;padding:8px 6px 10px;text-align:center;background:#fff;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;cursor:pointer;font-family:Montserrat;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;margin:0}
 .mini:hover{transform:translateY(-3px);box-shadow:var(--sh);border-color:var(--ag)}
 .mini svg{width:100%;max-width:108px;height:auto;display:block;margin:0 auto}
 .mini .dw{position:relative;display:block;max-width:108px;margin:0 auto}.mini .v{position:absolute;left:0;right:0;top:50%;transform:translateY(-55%);font:700 17px Montserrat;letter-spacing:-.02em;pointer-events:none;color:var(--ink)}
