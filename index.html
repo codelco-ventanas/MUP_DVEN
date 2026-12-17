@@ -394,7 +394,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .rail .lb small{display:block;font-size:10px;font-weight:500;color:#AEB8BE}
 .rail hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:4px 8px;width:auto}
 :focus-visible{outline:3px solid var(--ye);outline-offset:2px}
-.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px max(1.6vw,16px) 10px 92px;background:rgba(246,247,248,.92);backdrop-filter:blur(10px)}
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:22px max(1.6vw,16px) 12px 92px;background:rgba(246,247,248,.92);backdrop-filter:blur(10px)}
 .brand{display:flex;align-items:center;gap:18px;flex:none}.brand img.l1{height:36px!important}.brand img.l2{height:34px!important;margin:0}.brand .bsep{width:1px;height:30px;background:#C9D1D6;flex:none}
 .brand .bt b{font:800 15px/1.1 Montserrat;display:block;color:var(--ink)}.brand .bt small{display:block;font:600 10px Montserrat;color:var(--mu2)}
 .top .kp{margin-left:auto}
@@ -481,7 +481,7 @@ footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-betwee
 .cta.sm{width:auto;min-height:40px;margin:0;font-size:12px;padding:6px 18px}
 .cta.ghost2{background:#fff;color:var(--ink);border:1px solid var(--bd);box-shadow:var(--sh)}.cta.ghost2:hover{border-color:var(--or)}
 .hact{margin-left:auto;display:flex;gap:10px}
-.kp[style*="none"]+.live{margin-left:auto}
+
 .tag.tgl{cursor:pointer}.tag.tgl:hover{background:var(--or)!important;border-color:var(--or)!important}
 .cgtop{margin-bottom:14px}.cgtop .minis{grid-template-columns:repeat(8,minmax(0,1fr))}
 @media(max-width:1300px){.cgtop .minis{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -498,6 +498,7 @@ footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-betwee
 .cgi{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mu2);padding:3px 4px 3px 8px;border-radius:8px;background:var(--card)}.cgi.on{background:var(--tet);color:var(--ink)}
 .cgi>b{font:700 10px Montserrat;min-width:34px}.cgi>span{flex:1}.cgi .mpl{width:20px;height:20px;margin:0}.cgs em{font-size:10.5px;color:var(--mu2)}
 .cgc.flash{outline:3px solid var(--ye)}
+header.top{padding-top:22px!important;padding-bottom:12px!important}
 </style>
 </head>
 <body>
@@ -643,12 +644,13 @@ const procBlk=c=>{const num=NUM[c.id],o=EXP.has(c.id);
 const card=(g,k)=>`<article class="pc ${k}"><div class="ph"><button type="button" class="phb" data-open="${esc(g.id)}"><span class="pn">${NUM[g.id]}</span><span class="pt">${esc(g.nombre)}</span></button>${rp(g)}</div><ul>${kidsOf(g.id).map(c=>`<li class="lv2">${procBlk(c)}</li>`).join('')}<li class="lv2">${addForm('p',g.id,'proceso')}</li></ul></article>`;
 const view=document.getElementById('view'),kp=document.getElementById('kp');
 const kchip=(f,b,l,s,d)=>`<button type="button" ${f?`data-f="${f}" aria-pressed="${F===f}"`:'class="av" tabindex="-1"'}><span class="kn">${d?`<i class="d ${d}"></i>`:''}<b>${b}</b></span><span class="kt"><span class="lf">${l}</span><span class="ls">${s}</span></span></button>`;
+const kpiC=()=>{const ss=S,m=ss.filter(x=>MAPS.has(x.id)).length;kp.innerHTML=kchip('',ss.length,'Total<br>subprocesos','Total')+kchip('',m,'Con mapa','Con mapa','ok')+kchip('',ss.length-m,'Sin mapa','Sin mapa','pv')+kchip('',Math.round(m/(ss.length||1)*100)+'%','Avance carga<br>de mapas','Avance')};
 const kpiV=()=>{const all=[...P.filter(x=>x.nivel>0),...S],v=all.filter(x=>x.validado).length;kp.innerHTML=kchip('',all.length,'Total<br>mapas','Total')+kchip('',v,'Validados','Validados','ok')+kchip('',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación')};
 const dialSVG=(pc,col)=>{let t='';const N=34;for(let i=0;i<N;i++){const a=(120+300*i/(N-1))*Math.PI/180,on=(i+.5)/N<=pc/100,x1=50+36*Math.cos(a),y1=50+36*Math.sin(a),x2=50+46*Math.cos(a),y2=50+46*Math.sin(a);t+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${on?col:'#E3E8EB'}" stroke-width="3.4" stroke-linecap="round"/>`}return`<svg viewBox="0 0 100 100" aria-hidden="true">${t}</svg>`};
 const pcCol=pc=>pc>=100?'#0098AA':pc>=60?'#F4AA00':'#E55302',pcTxt=pc=>pc.toFixed(pc%1?1:0).replace('.',',');
 let render=function(){
  numerar();const r=root();if(!r){view.innerHTML='';return}
- kp.style.display=(V==='mapa'||V==='val')?'':'none';
+ 
  document.getElementById('hact').innerHTML=V==='mapa'?`<button type="button" class="cta lt sm" data-tab="val">Ver avance de validación<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:V==='val'?`<button type="button" class="cta ghost2 sm" data-tab="mapa"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Volver a Validación de procesos</button>`:'';
  document.querySelectorAll('.rail [data-tab]').forEach(a=>{const on=a.dataset.tab===V||(V==='val'&&a.dataset.tab==='mapa');a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  const L1=kidsOf(r.id),cv=L1.filter(g=>g.banda==='cv'),ap=L1.filter(g=>g.banda!=='cv');
@@ -660,10 +662,11 @@ let render=function(){
   const dial=(pc,col)=>{let t='';const N=34;for(let i=0;i<N;i++){const a=(120+300*i/(N-1))*Math.PI/180,on=(i+.5)/N<=pc/100,x1=50+36*Math.cos(a),y1=50+36*Math.sin(a),x2=50+46*Math.cos(a),y2=50+46*Math.sin(a);t+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${on?col:'#E3E8EB'}" stroke-width="3.4" stroke-linecap="round"/>`}return`<svg viewBox="0 0 100 100" aria-hidden="true">${t}</svg>`};
   const totP=L1.reduce((t,g)=>t+kidsOf(g.id).length,0),totS=L1.reduce((t,g)=>t+subsL1(g).length,0);
   const nx=L1.map(g=>{const ps=kidsOf(g.id).length,ss=subsL1(g),nm=ss.filter(x=>MAPS.has(x.id)).length+'/'+ss.length;return`<button type="button" data-gomup="${esc(g.id)}"><span class="av ${g.banda==='cv'?'cvv':'hbb'}">${NUM[g.id]}</span><span class="nt"><b>${esc(g.nombre)}</b><small>${g.banda==='cv'?'Cadena de valor':'Habilitador'} · ${ps} proceso${ps===1?'':'s'} · ${ss.length} subproceso${ss.length===1?'':'s'}</small></span><span class="tag tgl" data-gocarga="${esc(g.id)}" role="link" tabindex="0" title="Ver avance de carga de mapas de ${esc(g.nombre)}">${nm} con mapa</span></button>`}).join('');
+  const cgM=L1.flatMap(subsL1).filter(x=>MAPS.has(x.id)).length;const cdials=L1.map(g=>{const ss=subsL1(g),m=ss.filter(x=>MAPS.has(x.id)).length,pc=ss.length?m/ss.length*100:0,col=pcCol(pc);return`<button type="button" class="mini" data-gocarga="${esc(g.id)}" style="--ag:${col}"><span class="dw">${dialSVG(pc,col)}<span class="v">${pcTxt(pc)}</span></span><span class="n" style="color:${g.banda==='cv'?'#E55302':'#0098AA'}">${NUM[g.id]}. ${esc(g.nombre)}</span><span class="p">${m}/${ss.length} subprocesos con mapa</span></button>`}).join('');
   const dials=L1.map(g=>{const it=itL1(g),v=it.filter(x=>x.validado).length,pc=it.length?v/it.length*100:0,col=pc>=100?'#0098AA':pc>=60?'#F4AA00':'#E55302';return`<button type="button" class="mini" data-goval="${esc(g.id)}" style="--ag:${col}"><span class="dw">${dial(pc,col)}<span class="v">${pc.toFixed(pc%1?1:0).replace('.',',')}</span></span><span class="n" style="color:${g.banda==='cv'?'#E55302':'#0098AA'}">${NUM[g.id]}. ${esc(g.nombre)}</span><span class="p">${v}/${it.length} validados · ${it.length-v} pendiente${it.length-v===1?'':'s'}</span></button>`}).join('');
   view.innerHTML=`<div class="g g-home">
-   <section class="cd dk"><div class="ch"><div><h3>Mapa Único de Procesos Divisional</h3><p>Macroprocesos de la División · clic para abrir su rama</p></div><span class="tag">${L1.length} macroprocesos · ${totP} procesos · ${totS} subprocesos</span></div><div class="nx">${nx}</div><div class="ctas"><button type="button" class="cta" data-tab="mup">Abrir Mapa Único de Procesos Divisional<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="cta ghost" data-tab="carga">Avance de carga de mapas<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></section>
-   <section class="cd"><div class="ch"><div><h3>Validación de procesos</h3><p>Avance de validación por macroproceso (procesos y subprocesos) · clic en un dial para ir a validar</p></div></div><div class="minis">${dials}</div><button type="button" class="cta lt" data-tab="mapa">Ir a Validación de procesos<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>
+   <section class="cd dk"><div class="ch"><div><h3>Mapa Único de Procesos Divisional</h3><p>Macroprocesos de la División · clic para abrir su rama</p></div><span class="tag">${L1.length} macroprocesos · ${totP} procesos · ${totS} subprocesos</span></div><div class="nx">${nx}</div><button type="button" class="cta" data-tab="mup">Abrir Mapa Único de Procesos Divisional<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>
+   <section class="cd"><div class="ch"><div><h3>Avance de carga de mapas</h3><p>Subprocesos con mapa por área · clic en un dial para ver el detalle</p></div><span class="tag">${cgM}/${totS} subprocesos con mapa</span></div><div class="minis">${cdials}</div><button type="button" class="cta lt" data-tab="carga">Ver avance de carga de mapas<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>
 
   </div>`;
  }else if(V==='carga'){
@@ -724,6 +727,7 @@ let render=function(){
   <div class="mth"><span class="lh l1">Macroproceso<em>${units.length}</em></span><span class="lh l2">Proceso<em>${allL2.length}</em></span><span class="lh l3">Subproceso<em>${allS.length}</em></span></div>
   <div class="tree">${vis.length?`<div class="tc t1 nr">${vis.map(mac).join('')}</div>`:''}</div>${vis.length?'':(Q?'<p class="mte">Ningún subproceso contiene esas palabras.</p>':'<p class="mte">No hay elementos que coincidan con el filtro.</p>')}</div></div>`;
  }
+ if(V!=='mapa'&&V!=='val')kpiC();
  if(SEL&&dr.classList.contains('on'))fill(SEL);
 };
 const dr=document.getElementById('dr'),drb=document.getElementById('drb');

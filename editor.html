@@ -231,7 +231,7 @@ body{background:var(--bg);color:var(--ink);font-family:Montserrat,Arial,sans-ser
 svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :focus-visible{outline:3px solid var(--ye);outline-offset:2px}
 .tri{position:fixed;top:0;left:0;right:0;height:4px;display:flex;z-index:45}.tri i{display:block}.tri i:nth-child(1){flex:58;background:var(--or)}.tri i:nth-child(2){flex:31;background:var(--te)}.tri i:nth-child(3){flex:38;background:var(--ye)}
-.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(1.6vw,16px) 10px;background:rgba(246,247,248,.94);backdrop-filter:blur(10px);color:var(--ink);min-height:68px}
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:22px max(1.6vw,16px) 12px;background:rgba(246,247,248,.94);backdrop-filter:blur(10px);color:var(--ink);min-height:80px}
 .brand{display:flex;align-items:center;gap:18px;flex:none}.brand .l1{height:32px}.brand .l2{height:30px}.brand .bsep{width:1px;height:28px;background:#C9D1D6}
 .ttlw{border-left:1px solid #C9D1D6;padding-left:14px;min-width:0}
 .bar h1{margin:0;font:800 16px/1.15 Montserrat;color:var(--ink)}
@@ -240,7 +240,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:#fff;color:var(--ink);border-radius:999px;min-height:40px;padding:6px 16px;font:700 12px Montserrat;box-shadow:var(--sh);transition:transform .2s,border-color .2s}
 .btn:hover{background:#fff;transform:translateY(-1px);border-color:var(--or)}
 .btn.pri{background:var(--or);color:#fff;border-color:var(--or)}.btn.pri:hover{background:#cf4a02}
-.tabs{position:sticky;top:68px;z-index:25;display:flex;gap:4px;margin:4px max(1.6vw,16px) 0;padding:4px;border:1px solid var(--bd);border-radius:999px;background:#fff;box-shadow:var(--sh);width:max-content;max-width:calc(100% - 32px);overflow-x:auto}
+.tabs{position:sticky;top:80px;z-index:25;display:flex;gap:4px;margin:4px max(1.6vw,16px) 0;padding:4px;border:1px solid var(--bd);border-radius:999px;background:#fff;box-shadow:var(--sh);width:max-content;max-width:calc(100% - 32px);overflow-x:auto}
 .tabs button{border:0;background:none;color:var(--mu2);font:600 12px Montserrat;padding:8px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;box-shadow:none;min-height:34px}
 .tabs button:hover{color:var(--ink);background:var(--card)}
 .tabs button.on{background:var(--ink);color:#fff;border:0;box-shadow:none}
@@ -280,7 +280,7 @@ main{padding:16px max(1.6vw,16px) 40px;max-width:none}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797510555"></script>
+<script src="./mpx.js?v=1797517518"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
