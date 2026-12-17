@@ -281,7 +281,7 @@ main{padding:16px max(1.6vw,16px) 40px;max-width:none}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797527255"></script>
+<script src="./mpx.js?v=1797527636"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -433,7 +433,7 @@ const inp=(p,ph,type)=>`<input type="${type||'text'}" data-k="${p}" value="${esc
 const fld=(lab,html)=>`<label class="f"><span>${lab}</span>${html}</label>`;
 const lk=(lab,v,t)=>`<label class="f lock" title="${t||'Se trae automáticamente desde el Mapa Único de Procesos'}"><span>${lab}</span><input type="text" value="${esc(v)}" readonly tabindex="-1"></label>`;
 const rowBtns=(arr,i)=>`<div class="ra"><button class="ib" data-mv="${arr}" data-i="${i}" data-d="-1" title="Subir" type="button">▲</button><button class="ib" data-mv="${arr}" data-i="${i}" data-d="1" title="Bajar" type="button">▼</button><button class="ib del" data-rm="${arr}" data-i="${i}" title="Eliminar" type="button">✕</button></div>`;
-const fromTag=f=>`<a class="from" href="${href(f.kind,f.id)}" target="_blank" rel="noopener" title="Viene del mapa de ${esc(f.label)} · clic para abrirlo">${f.down?'↓':'↑'} ${esc(f.label)}</a>`;
+const fromTag=f=>`<a class="from" href="${href(f.kind,f.id)}" title="Viene del mapa de ${esc(f.label)} · clic para abrirlo">${f.down?'↓':'↑'} ${esc(f.label)}</a>`;
 const rt=t=>`<div class="rtx">${esc(t)}</div>`;
 const EDR=new WeakSet();
 const ioBtns=(arr,i,ed)=>`<div class="ra">${ed?`<button class="ib ok" data-okio="${arr}" data-i="${i}" title="Listo" type="button">✓</button>`:`<button class="ib" data-edio="${arr}" data-i="${i}" title="Editar" type="button">✎</button>`}<span class="ib drg" draggable="true" data-mvd="${arr}" data-i="${i}" title="Arrastrar para reordenar" role="button" aria-label="Arrastrar para reordenar">⠿</span><button class="ib del" data-rm="${arr}" data-i="${i}" title="Eliminar" type="button">✕</button></div>`;
@@ -611,7 +611,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,td[data-c
   setDirty(true);render();return}
  if(b.dataset.dup!==undefined){const i=+b.dataset.dup,nw={...D.actividades[i],id:uid(),tarea:''};D.actividades.splice(i+1,0,nw);EDA.add(nw.id);setDirty(true);render();return}
  if(b.dataset.colg){const k=b.dataset.colg,X=KX[k];if(OPG.has(k))OPG.delete(k);else{OPG.add(k);if(X&&X.esps)X.esps.forEach(E=>OPG.add(E.key))}render();return}
- if(b.dataset.colall!==undefined){if(b.dataset.colall==='1'){actTree().forEach(g=>{OPG.add(g.key);g.gens.forEach(G=>{OPG.add(G.key);G.esps.forEach(E=>OPG.add(E.key))})})}else{OPG.clear();actTree().forEach(g=>OPG.add(g.key))}render();return}
+ if(b.dataset.colall!==undefined){if(b.dataset.colall==='1'){actTree().forEach(g=>{OPG.add(g.key);g.gens.forEach(G=>{OPG.add(G.key);G.esps.forEach(E=>OPG.add(E.key))})})}else OPG.clear();render();return}
  if(b.dataset.edact){EDA.add(b.dataset.edact);render();return}
  if(b.dataset.okact){EDA.delete(b.dataset.okact);render();return}
  if(b.dataset.addkpi!==undefined){D.kpis.push({nombre:'',indicador:''});setDirty(true);render();return}

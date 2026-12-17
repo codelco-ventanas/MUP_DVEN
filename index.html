@@ -620,8 +620,8 @@ function calcMaps(){const m=new Set();const up=id=>{let n=P.find(x=>x.id===id),g
 addEventListener('focus',async()=>{if(await loadMaps()&&!(ED||AD||DL||DRAG))render()});
 const DOCI='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 2.5V6h3.5M7.5 10h5M7.5 13h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 const mpHref=n=>'editor.html?'+(n.nivel==null?'ag=':'id=')+encodeURIComponent(n.id);
-const mpl=n=>`<a class="mpl${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" target="_blank" rel="noopener" title="Editar mapa de procesos${MAPS.has(n.id)?' · tiene información guardada':''}" aria-label="Editar mapa de procesos de ${esc(n.nombre)}">${DOCI}</a>`;
-const mpt=n=>`<a class="mpt${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" target="_blank" rel="noopener" title="${MAPS.has(n.id)?'Tiene información guardada':'Aún sin información'}">${DOCI}Editar mapa de procesos</a>`;
+const mpl=n=>`<a class="mpl${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" title="Editar mapa de procesos${MAPS.has(n.id)?' · tiene información guardada':''}" aria-label="Editar mapa de procesos de ${esc(n.nombre)}">${DOCI}</a>`;
+const mpt=n=>`<a class="mpt${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" title="${MAPS.has(n.id)?'Tiene información guardada':'Aún sin información'}">${DOCI}Editar mapa de procesos</a>`;
 async function load(){
  try{const[p,s]=await Promise.all([api.list('p'),api.list('s'),loadMaps()]);P=p;S=s;calcMaps();setLive()}
  catch(e){setLive('error');if(!P.length){P=LP.map(r=>({...r}));S=LS.map(r=>({...r}))}toast('Sin conexión con la base de datos: los cambios no se guardarán.')}
@@ -768,7 +768,7 @@ const dr=document.getElementById('dr'),drb=document.getElementById('drb');
 function fill(id){const n=P.find(p=>String(p.id)===String(id));if(!n)return close();
  const anc=[];let p=P.find(x=>x.id===n.padre_id);while(p){anc.unshift(p);p=P.find(x=>x.id===p.padre_id)}
  const ks=kidsOf(n.id),ss=subsOf(n.id);
- drb.innerHTML=`<div class="dh"><div class="crumb">${anc.map(a=>`<button data-open="${esc(a.id)}">${esc(a.nombre)}</button>`).join(' › ')||'Mapa divisional'}</div><h3>${NUM[n.id]?`<span style="color:var(--a)">${NUM[n.id]}</span> `:''}${esc(n.nombre)}</h3></div><div class="db">${n.nivel<2?'':`<span class="pill">${vdot(n)}${n.validado?'Validado':'Pendiente de validación'}</span> `}${n.nivel>=1?`<div><a class="mpbtn" href="${mpHref(n)}" target="_blank" rel="noopener">${DOCI}Editar mapa de procesos</a></div>`:''}<h5>Responsable</h5><p>${esc(n.responsable||'Por definir')}</p>${ks.length?`<h5>${n.nivel===0?'Macroprocesos':'Procesos'}</h5><ul class="kl">${ks.map(c=>`<li><button data-open="${esc(c.id)}">${vdot(c)}<b style="color:var(--t);min-width:34px">${NUM[c.id]}</b>${esc(c.nombre)}</button></li>`).join('')}</ul>`:''}${ss.length?`<h5>Subprocesos · ${ss.filter(x=>x.validado).length} de ${ss.length} validados</h5><ul class="kl">${ss.map(s=>`<li><span class="kli">${vdot(s)}<b style="color:var(--t);min-width:38px">${NUM['s'+s.id]}</b>${esc(s.nombre)}</span></li>`).join('')}</ul>`:''}</div>`}
+ drb.innerHTML=`<div class="dh"><div class="crumb">${anc.map(a=>`<button data-open="${esc(a.id)}">${esc(a.nombre)}</button>`).join(' › ')||'Mapa divisional'}</div><h3>${NUM[n.id]?`<span style="color:var(--a)">${NUM[n.id]}</span> `:''}${esc(n.nombre)}</h3></div><div class="db">${n.nivel<2?'':`<span class="pill">${vdot(n)}${n.validado?'Validado':'Pendiente de validación'}</span> `}${n.nivel>=1?`<div><a class="mpbtn" href="${mpHref(n)}">${DOCI}Editar mapa de procesos</a></div>`:''}<h5>Responsable</h5><p>${esc(n.responsable||'Por definir')}</p>${ks.length?`<h5>${n.nivel===0?'Macroprocesos':'Procesos'}</h5><ul class="kl">${ks.map(c=>`<li><button data-open="${esc(c.id)}">${vdot(c)}<b style="color:var(--t);min-width:34px">${NUM[c.id]}</b>${esc(c.nombre)}</button></li>`).join('')}</ul>`:''}${ss.length?`<h5>Subprocesos · ${ss.filter(x=>x.validado).length} de ${ss.length} validados</h5><ul class="kl">${ss.map(s=>`<li><span class="kli">${vdot(s)}<b style="color:var(--t);min-width:38px">${NUM['s'+s.id]}</b>${esc(s.nombre)}</span></li>`).join('')}</ul>`:''}</div>`}
 function open(id){SEL=id;fill(id);dr.classList.add('on')}
 function close(){dr.classList.remove('on');SEL=null}
 
@@ -892,7 +892,7 @@ function renderLog(){if(!sb){lgb.innerHTML='<p class="lgemp">El historial está 
   else if(an&&de&&an!==de)det=r.accion==='s:reordenar'?esc(de):`<s>${esc(an)}</s><span class="ar">→</span>${esc(de)}`;
   else det=esc(de||an);
   let ctx='';
-  if(c==='map'){const n=nodeByLabel(r.proceso)||(r.subproceso_id?(()=>{const sx=S.find(x=>x.id===r.subproceso_id);return sx?{...sx,nivel:null}:null})():null);ctx=n?`<a href="${mpHref(n)}" target="_blank" rel="noopener">${esc(r.proceso||n.nombre)} ↗</a>`:esc(r.proceso||'')}
+  if(c==='map'){const n=nodeByLabel(r.proceso)||(r.subproceso_id?(()=>{const sx=S.find(x=>x.id===r.subproceso_id);return sx?{...sx,nivel:null}:null})():null);ctx=n?`<a href="${mpHref(n)}">${esc(r.proceso||n.nombre)} ↗</a>`:esc(r.proceso||'')}
   else if(r.proceso){const n=nodeByName(r.proceso);ctx=(n?`<b>${NUM[n.id]||''}</b> `:'')+esc(r.proceso)}
   h+=`<div class="lgi"><span class="lgic ${c}" aria-hidden="true"><svg viewBox="0 0 20 20">${LGI[ic]||LGI.ed}</svg></span><div><div class="lgti"><span>${esc(t)}</span><time datetime="${esc(r.creado)}" title="${esc(new Date(r.creado).toLocaleString('es-CL'))}">${esc(fdt(r.creado))}</time></div>${det?`<div class="lgd1">${det}</div>`:''}${ctx?`<div class="lgct">${c==='map'?'':'en '}${ctx}</div>`:''}</div></div>`});
  if(LOGD.length>=LOGN)h+='<button type="button" class="lgmore" data-logmore>Ver más</button>';
