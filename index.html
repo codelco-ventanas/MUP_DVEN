@@ -395,7 +395,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .rail hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:4px 8px;width:auto}
 :focus-visible{outline:3px solid var(--ye);outline-offset:2px}
 .top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px max(1.6vw,16px) 10px 92px;background:rgba(246,247,248,.92);backdrop-filter:blur(10px)}
-.brand{display:flex;align-items:center;gap:10px;flex:none}.brand img.l1{height:36px!important}.brand img.l2{height:34px!important;margin:0}.brand .bsep{width:1px;height:30px;background:#C9D1D6;flex:none}
+.brand{display:flex;align-items:center;gap:18px;flex:none}.brand img.l1{height:36px!important}.brand img.l2{height:34px!important;margin:0}.brand .bsep{width:1px;height:30px;background:#C9D1D6;flex:none}
 .brand .bt b{font:800 15px/1.1 Montserrat;display:block;color:var(--ink)}.brand .bt small{display:block;font:600 10px Montserrat;color:var(--mu2)}
 .top .kp{margin-left:auto}
 .kp button{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:4px 14px 4px 6px;min-height:42px;box-shadow:var(--sh);gap:8px}
@@ -420,8 +420,8 @@ footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-betwee
 .ch h3{margin:0;font:700 15px Montserrat}.ch p{margin:3px 0 0;font-size:11px;color:var(--mu2)}.cd.dk .ch p{color:#9FB0B9}
 .tag{font:700 10px Montserrat;border-radius:999px;padding:4px 10px;border:1px solid var(--bd);background:#fff;white-space:nowrap;color:var(--ink)}
 .cd.dk .tag{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff}
-.g{display:grid;gap:16px}.g-home{grid-template-columns:minmax(0,390px) minmax(0,1fr) minmax(0,1fr)}
-@media(max-width:1250px){.g-home{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g-home>.cd:first-child{grid-row:span 2}}
+.g{display:grid;gap:16px}.g-home{grid-template-columns:minmax(0,440px) minmax(0,1fr)}
+
 @media(max-width:900px){.g-home{grid-template-columns:minmax(0,1fr)}}
 .nx{display:flex;flex-direction:column;gap:2px}
 .nx button{display:flex;gap:12px;align-items:center;border:0;background:none;color:#fff;text-align:left;padding:8px;border-radius:12px;transition:background .2s;min-height:52px;cursor:pointer;font-family:Montserrat}
@@ -430,7 +430,7 @@ footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-betwee
 .nx .nt{flex:1}.nx b{font:700 12.5px/1.25 Montserrat;display:block;text-transform:uppercase}.nx small{display:block;font-size:10.5px;color:#9FB0B9;line-height:1.3}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;border:0;border-radius:999px;min-height:44px;padding:8px 18px;background:var(--or);color:#fff;font:700 12.5px Montserrat;cursor:pointer;box-shadow:0 6px 16px rgba(229,83,2,.3);transition:transform .2s}
 .cta:hover{transform:translateY(-1px)}.cta.lt{background:var(--ink);box-shadow:0 6px 16px rgba(28,43,51,.25)}
-.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-top:6px}
+.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 .mini{border:1px solid var(--bd);border-radius:16px;padding:8px 6px 10px;text-align:center;background:#fff;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;cursor:pointer;font-family:Montserrat;display:block;margin:0}
 .mini:hover{transform:translateY(-3px);box-shadow:var(--sh);border-color:var(--ag)}
 .mini svg{width:100%;max-width:108px;height:auto;display:block;margin:0 auto}
@@ -452,6 +452,22 @@ footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-betwee
 .mxlog{border-radius:999px;background:var(--ink);border-color:var(--ink)}.mxa{border-radius:999px}
 @media(max-width:900px){.rail{top:auto;bottom:10px;left:10px;right:10px;transform:none;flex-direction:row;width:auto;border-radius:22px;padding:6px;justify-content:space-around}.rail .lb,.rail hr{display:none}.top,.page{padding-left:max(2vw,12px)}.page{padding-bottom:90px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Últimas modificaciones: ventana completa */
+#lgd{top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;box-shadow:none!important;background:var(--bg)!important;font-family:Montserrat,Arial,sans-serif!important;z-index:60!important}
+#lgs{z-index:59!important}
+#lgd .lgh{padding:22px max(24px,calc((100% - 1040px)/2)) 18px!important;background:var(--ink)!important;border-bottom:4px solid var(--or)!important}
+#lgd .lgh h2{font:700 24px Montserrat!important;letter-spacing:-.01em}#lgd .lgh p{font:500 12px Montserrat!important}
+#lgd .lgx{margin-left:auto!important;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:26px}
+#lgd .lgf{padding:14px max(24px,calc((100% - 1040px)/2))!important;background:#fff;border-bottom:1px solid var(--bd)}
+#lgd .lgf button{font:600 12px Montserrat;padding:7px 16px;min-height:34px}
+#lgd .lgf button.on{background:var(--ink);border-color:var(--ink)}
+#lgd .lgb{padding:8px max(24px,calc((100% - 1040px)/2)) 40px!important}
+#lgd .lgday{background:var(--bg);font-size:11px;padding:16px 0 8px}
+#lgd .lgi{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px 16px;margin:8px 0;box-shadow:var(--sh);grid-template-columns:34px 1fr;gap:14px}
+#lgd .lgic{width:34px;height:34px;border-radius:10px}
+#lgd .lgti{font:700 13.5px Montserrat}#lgd .lgd1{font-size:12.5px}#lgd .lgct{font-size:11.5px}
+#lgd .lgmore{border-radius:999px;font:700 12px Montserrat;padding:8px 20px}
 </style>
 </head>
 <body>
@@ -611,11 +627,10 @@ let render=function(){
   const totP=L1.reduce((t,g)=>t+kidsOf(g.id).length,0),totS=L1.reduce((t,g)=>t+subsL1(g).length,0);
   const nx=L1.map(g=>{const ps=kidsOf(g.id).length,ss=subsL1(g),nm=[g,...kidsOf(g.id),...ss].filter(x=>MAPS.has(x.id)).length;return`<button type="button" data-gomup="${esc(g.id)}"><span class="av ${g.banda==='cv'?'cvv':'hbb'}">${NUM[g.id]}</span><span class="nt"><b>${esc(g.nombre)}</b><small>${g.banda==='cv'?'Cadena de valor':'Habilitador'} · ${ps} proceso${ps===1?'':'s'} · ${ss.length} subproceso${ss.length===1?'':'s'}</small></span><span class="tag">${nm} con mapa</span></button>`}).join('');
   const dials=L1.map(g=>{const it=itL1(g),v=it.filter(x=>x.validado).length,pc=it.length?v/it.length*100:0,col=pc>=100?'#0098AA':pc>=60?'#F4AA00':'#E55302';return`<button type="button" class="mini" data-goval="${esc(g.id)}" style="--ag:${col}"><span class="dw">${dial(pc,col)}<span class="v">${pc.toFixed(pc%1?1:0).replace('.',',')}</span></span><span class="n" style="color:${g.banda==='cv'?'#E55302':'#0098AA'}">${NUM[g.id]}. ${esc(g.nombre)}</span><span class="p">${v}/${it.length} validados · ${it.length-v} pendiente${it.length-v===1?'':'s'}</span></button>`}).join('');
-  const wf=L1.map(g=>{const ss=subsL1(g),v=ss.filter(x=>x.validado).length;return`<span class="lb" title="${esc(g.nombre)}">${NUM[g.id]}. ${esc(g.nombre)}</span><span class="wr">${ss.map(x=>`<i class="${!x.validado?'pe':MAPS.has(x.id)?'vm':'vv'}" title="${esc(NUM['s'+x.id]+' '+x.nombre)}${!x.validado?' · pendiente':MAPS.has(x.id)?' · validado con mapa':' · validado, sin mapa'}"></i>`).join('')||'<em>Sin subprocesos</em>'}</span><span class="pc2">${ss.length?Math.round(v/ss.length*100)+'%':'—'}</span>`}).join('');
   view.innerHTML=`<div class="g g-home">
    <section class="cd dk"><div class="ch"><div><h3>Mapa Único de Procesos Divisional</h3><p>Macroprocesos de la División · clic para abrir su rama</p></div><span class="tag">${L1.length} macroprocesos · ${totP} procesos · ${totS} subprocesos</span></div><div class="nx">${nx}</div><button type="button" class="cta" data-tab="mup">Abrir Mapa Único de Procesos Divisional<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>
    <section class="cd"><div class="ch"><div><h3>Validación de procesos</h3><p>Avance de validación por macroproceso (procesos y subprocesos) · clic en un dial para ir a validar</p></div></div><div class="minis">${dials}</div><button type="button" class="cta lt" data-tab="mapa">Ir a Validación de procesos<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>
-   <section class="cd"><div class="ch"><div><h3>Cada cuadro, un subproceso</h3><p>Estado de los ${totS} subprocesos por macroproceso</p></div></div><div class="wf">${wf}</div><div class="wlg"><span><i class="vm"></i>Validado con mapa</span><span><i class="vv"></i>Validado sin mapa</span><span><i class="pe"></i>Pendiente de validación</span></div></section>
+
   </div>`;
  }else if(V==='mapa'){
   document.getElementById('rt').innerHTML=`<small>Mapa Único de Procesos · División Ventanas</small>Validación de procesos`;

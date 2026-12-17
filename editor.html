@@ -232,7 +232,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
 :focus-visible{outline:3px solid var(--ye);outline-offset:2px}
 .tri{position:fixed;top:0;left:0;right:0;height:4px;display:flex;z-index:45}.tri i{display:block}.tri i:nth-child(1){flex:58;background:var(--or)}.tri i:nth-child(2){flex:31;background:var(--te)}.tri i:nth-child(3){flex:38;background:var(--ye)}
 .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(1.6vw,16px) 10px;background:rgba(246,247,248,.94);backdrop-filter:blur(10px);color:var(--ink);min-height:68px}
-.brand{display:flex;align-items:center;gap:10px;flex:none}.brand .l1{height:32px}.brand .l2{height:30px}.brand .bsep{width:1px;height:28px;background:#C9D1D6}
+.brand{display:flex;align-items:center;gap:18px;flex:none}.brand .l1{height:32px}.brand .l2{height:30px}.brand .bsep{width:1px;height:28px;background:#C9D1D6}
 .ttlw{border-left:1px solid #C9D1D6;padding-left:14px;min-width:0}
 .bar h1{margin:0;font:800 16px/1.15 Montserrat;color:var(--ink)}
 .crumb{font:600 11px Montserrat!important;color:var(--mu2)!important;opacity:1!important}
@@ -280,7 +280,7 @@ main{padding:16px max(1.6vw,16px) 40px;max-width:none}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797509806"></script>
+<script src="./mpx.js?v=1797510555"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -417,7 +417,7 @@ function inherit(){const out={acts:[],entradas:[],salidas:[],kpis:[]};const k=ME
   migrateActs(d.actividades,kind,node).filter(a=>a.tarea||a.esp).forEach(a=>out.acts.push({...a,from}))};
  const agDocs=sp=>subsOf(sp.id).forEach(a=>addDoc(docOf('s',a.id),{kind:'s',id:a.id,label:LBL['s'+a.id]},'ag',a));
  if(k==='p2')agDocs(META.SPn);
- if(k==='ag'){const pd=docOf('p',META.SPn.id);if(pd){const from={kind:'p',id:META.SPn.id,label:LBL[META.SPn.id],down:1};migrateActs((pd.data||{}).actividades,'p2',META.SPn).filter(a=>a.agid===META.n.id&&(a.tarea||a.esp)).forEach(a=>out.acts.push({...a,from}))}}
+ if(k==='ag'){const pd=docOf('p',META.SPn.id);if(pd){const from={kind:'p',id:META.SPn.id,label:LBL[META.SPn.id],down:1};migrateActs((pd.data||{}).actividades,'p2',META.SPn).filter(a=>a.agid===META.n.id&&(a.tarea||a.esp)).forEach(a=>out.acts.push({...a,from}));const pdd=pd.data||{};(pdd.entradas||[]).filter(e=>e.origen||e.entrada).forEach(e=>out.entradas.push({...e,from}));(pdd.salidas||[]).filter(e=>e.salida||e.destino).forEach(e=>out.salidas.push({...e,from}))}}
  if(k==='p1')kidsOf(META.L1.id).forEach(sp=>{addDoc(docOf('p',sp.id),{kind:'p',id:sp.id,label:LBL[sp.id]},'p2',sp);agDocs(sp)});
  const dd=(arr,key)=>{const seen=new Set();return arr.filter(x=>{const kk=key(x);if(seen.has(kk))return false;seen.add(kk);return true})};
  out.entradas=dd(out.entradas,x=>norm(x.origen)+'|'+norm(x.entrada));out.salidas=dd(out.salidas,x=>norm(x.salida)+'|'+norm(x.destino));out.kpis=dd(out.kpis,x=>norm(x.nombre)+'|'+norm(x.indicador));
