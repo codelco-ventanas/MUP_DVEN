@@ -507,6 +507,11 @@ header.top{padding-top:22px!important;padding-bottom:12px!important}
 .vt tbody.flash tr.grp td{background:#FFF4D6}
 .vt td.cgb{font-weight:800!important;color:var(--ink)}.vt td.cgn2{font-weight:500!important}
 .vt .sgi{display:flex!important;align-items:center;gap:6px}.vt .sgi .mpl{margin-left:auto!important;margin-right:0!important}
+/* una sola línea: subprocesos y macroprocesos */
+@media(min-width:701px){.tn3{white-space:nowrap!important;width:calc(var(--w3) - 40px)!important;max-width:none!important}.tn3>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn1 .tnm,.tn1 .tnt{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tn2,.tn2 .tnm{white-space:nowrap!important}.tn2 .tnm{overflow:hidden;text-overflow:ellipsis;min-width:0}.tn3{font-size:clamp(10px,.74cqw,11px)!important}}
+@media(min-width:701px){.mt.tight .tn2,.mt.tight .tn2 .tnm{white-space:normal!important}.mt.tight .tn2 .tnm{line-height:1.2}}
 </style>
 </head>
 <body>
@@ -740,6 +745,7 @@ let render=function(){
   <div class="tree">${vis.length?`<div class="tc t1 nr">${vis.map(mac).join('')}</div>`:''}</div>${vis.length?'':(Q?'<p class="mte">Ningún subproceso contiene esas palabras.</p>':'<p class="mte">No hay elementos que coincidan con el filtro.</p>')}</div></div>`;
  }
  if(V!=='mapa'&&V!=='val')kpiC();
+ if(V==='mup')fitTreeSoon();
  if(SEL&&dr.classList.contains('on'))fill(SEL);
 };
 const dr=document.getElementById('dr'),drb=document.getElementById('drb');
@@ -884,6 +890,22 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(b.dataset.logf){LOGF=b.dataset.logf;lgd.querySelectorAll('[data-logf]').forEach(x=>x.classList.toggle('on',x===b));renderLog();return}
  if(b.dataset.logmore!==undefined){LOGN+=60;fetchLog()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lgd.hidden){e.stopPropagation();closeLog()}},true);
+
+/* ===== Árbol MUP: columnas al ancho del texto, todo en una línea ===== */
+let _ftT=0;function fitTreeSoon(){cancelAnimationFrame(_ftT);_ftT=requestAnimationFrame(()=>{(document.fonts&&document.fonts.ready||Promise.resolve()).then(fitTree)})}
+function fitTree(){
+ const mt=document.querySelector('.mt'),mi=mt&&mt.querySelector('.mtin');if(!mt||!mi)return;
+ if(innerWidth<=700){['--w1','--w2','--w3'].forEach(k=>mt.style.removeProperty(k));mi.style.minWidth='';mt.style.overflowX='';return}
+ const need=(sel,inner)=>{let m=0;mt.querySelectorAll(sel).forEach(e=>{const n=e.querySelector(inner);if(!n)return;const w0=e.getBoundingClientRect().width,n0=n.getBoundingClientRect().width;
+   const o={f:n.style.flex,w:n.style.width,ov:n.style.overflow};n.style.flex='none';n.style.width='auto';n.style.overflow='visible';
+   const n1=n.getBoundingClientRect().width;n.style.flex=o.f;n.style.width=o.w;n.style.overflow=o.ov;m=Math.max(m,w0-n0+n1)});return Math.ceil(m)};
+ mt.classList.remove('tight');const n1=need('.tn1','.tnm'),n2=need('.tn2','.tnm'),n3=need('.tn3','span');
+ const w1=Math.max(n1+38+8,240),w3n=(n3?n3+40+8:300),av=mt.clientWidth,w2f=Math.max(n2+38+8,300),w2=Math.max(300,Math.min(w2f,av-w1-w3n));mt.classList.toggle('tight',w2<w2f);
+ mt.style.setProperty('--w1',w1+'px');mt.style.setProperty('--w2',w2+'px');
+ const w3=Math.max(av-w1-w2,w3n);mt.style.setProperty('--w3',w3+'px');
+ if(w1+w2+w3>av+1){mi.style.minWidth=(w1+w2+w3)+'px';mt.style.overflowX='auto'}else{mi.style.minWidth='';mt.style.overflowX=''}
+}
+addEventListener('resize',()=>{if(V==='mup')fitTreeSoon()});
 /* ===== Inicio ===== */
 if(SUPABASE_URL.startsWith('https://')&&SUPABASE_KEY.length>20&&window.supabase){
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);MODE='live';
