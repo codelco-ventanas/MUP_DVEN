@@ -469,6 +469,13 @@ footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-betwee
 #lgd .lgic{width:34px;height:34px;border-radius:10px}
 #lgd .lgti{font:700 13.5px Montserrat}#lgd .lgd1{font-size:12.5px}#lgd .lgct{font-size:11.5px}
 #lgd .lgmore{border-radius:999px;font:700 12px Montserrat;padding:8px 20px}
+.mtb .fq{flex:1.4 1 220px!important}.mtb .fq input{width:100%;min-height:36px;border:1px solid var(--bd);border-radius:999px;padding:6px 14px 6px 36px;font:500 13px Montserrat;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235F6B73' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat 13px 50%}
+.mtb .fq input:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 4px rgba(229,83,2,.12)}
+.mxf{background:var(--te)!important;color:#fff!important;border-color:var(--te)!important}.mxf:hover{background:#007f8e!important}
+.mtb .mact{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.mtb .mact .mxa{margin:0}.mtb .mact .mxlog{margin:0}
+.mtb select{min-height:36px;border-radius:999px!important;padding-left:14px!important;border-color:var(--bd)!important}.mtb .fsel span{padding-left:4px}
+.mqn{background:#FFF4EC;color:var(--or);border-radius:999px;padding:3px 10px;font-weight:600}.mqn b{font-weight:800}
+.tn3 mark{background:#FFE2B8;color:inherit;border-radius:3px;padding:0 1px}
 </style>
 </head>
 <body>
@@ -587,7 +594,7 @@ const tst=document.getElementById('toast');let tt;
 function toast(m){tst.textContent=m;tst.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tst.classList.remove('on'),3500)}
 
 /* ===== Vista ===== */
-let V='home',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set(),MX=new Set(),MF={p:'',s:'',e:'all'};
+let V='home',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set(),MX=new Set(),MF={p:'',s:'',e:'all',q:''};
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>';
 const rp=n=>{const w=n.responsable;const tip=w?`Responsable: <b>${esc(w)}</b>`:'Responsable por definir';return`<button type="button" class="rp${w?'':' nd'}" aria-label="${w?'Responsable: '+esc(w):'Responsable por definir'}">${ICON}<span class="tip" role="tooltip">${tip}</span></button>`};
 const I={val:'<svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
@@ -654,29 +661,32 @@ let render=function(){
   document.getElementById('rt').innerHTML=`<small>Mapa Único de Procesos · División Ventanas</small>Mapa Único de Procesos Divisional`;
   kpiV();
   const chev=`<svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
-  const units=[...cv,...ap],PV=MF.e==='pv';
+  const units=[...cv,...ap],PV=false;MF.e='all';
+  const dq=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),QW=dq(MF.q).split(/\s+/).filter(Boolean),Q=QW.length>0;
+  const qm=x=>{const h=dq(x.nombre)+' '+(NUM['s'+x.id]||'');return QW.every(w=>h.includes(w))};
+  const hl=t=>{if(!Q)return esc(t);const d=dq(t);const mk=new Array(t.length).fill(false);QW.forEach(w=>{let i=d.indexOf(w);while(i>=0){for(let j=i;j<i+w.length;j++)mk[j]=true;i=d.indexOf(w,i+w.length)}});let o='',on=false;for(let i=0;i<t.length;i++){if(mk[i]&&!on){o+='<mark>';on=true}if(!mk[i]&&on){o+='</mark>';on=false}o+=esc(t[i])}return o+(on?'</mark>':'')};
   if(MF.p&&!units.some(g=>g.id===MF.p))MF.p='';
   if(MF.s&&!P.some(c=>c.id===MF.s&&c.nivel===2))MF.s='';
   const pendS=c=>!c.validado||subsOf(c.id).some(x=>!x.validado);
   const shownU=units.filter(g=>!MF.p||g.id===MF.p);
-  const procsOf=g=>kidsOf(g.id).filter(c=>(!MF.s||c.id===MF.s)&&(!PV||pendS(c)));
-  const isO=c=>MX.has(c.id)||(MF.s&&c.id===MF.s)||(PV&&subsOf(c.id).some(x=>!x.validado));
-  const sub=x=>`<div class="tb"><div class="tn3${x.validado?'':' pe'}" title="${esc(x.nombre)}">${vdot(x)}<b>${NUM['s'+x.id]}</b><span>${esc(x.nombre)}</span>${mpl(x)}</div></div>`;
-  const proc=(c,cl)=>{let ss=subsOf(c.id);const sv=ss.filter(x=>x.validado).length,n=ss.length,o=isO(c);if(PV)ss=ss.filter(x=>!x.validado);
+  const procsOf=g=>kidsOf(g.id).filter(c=>(!MF.s||c.id===MF.s)&&(!PV||pendS(c))&&(!Q||subsOf(c.id).some(qm)));
+  const isO=c=>MX.has(c.id)||(MF.s&&c.id===MF.s)||(PV&&subsOf(c.id).some(x=>!x.validado))||Q;
+  const sub=x=>`<div class="tb"><div class="tn3${x.validado?'':' pe'}" title="${esc(x.nombre)}">${vdot(x)}<b>${NUM['s'+x.id]}</b><span>${hl(x.nombre)}</span>${mpl(x)}</div></div>`;
+  const proc=(c,cl)=>{let ss=subsOf(c.id);const sv=ss.filter(x=>x.validado).length,n=ss.length,o=isO(c);if(PV)ss=ss.filter(x=>!x.validado);if(Q)ss=ss.filter(qm);
    return`<div class="tb"><div class="tn2 ${cl}${c.validado?'':' pe'}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(c.id)}" aria-expanded="${o}" title="${esc(c.nombre)}">${vdot(c)}<b>${NUM[c.id]}</b><span class="tnm">${esc(c.nombre)}</span><span class="tcn" title="${sv} de ${n} subprocesos validados">${sv}/${n}</span>${n?chev:''}</button>${mpl(c)}${rp(c)}</div>${o&&ss.length?`<div class="tc t3">${ss.map(sub).join('')}</div>`:''}</div>`};
   const mac=g=>{const cs=kidsOf(g.id),cv2=g.banda==='cv',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],v=it.filter(x=>x.validado).length,pc=it.length?Math.round(v/it.length*100):0,cl=cv2?'cvn':'apn',ks=procsOf(g);
    return`<div class="tb"><div class="tn1 ${cl}"><span class="tk">${cv2?'Macroproceso de cadena de valor':'Macroproceso habilitador'}</span><button type="button" class="tnb" data-mxg="${esc(g.id)}" title="${esc(g.nombre)} · ${cv2?'Macroproceso de cadena de valor':'Macroproceso habilitador'}"><span class="tnn">${NUM[g.id]}</span><span class="tnm">${esc(g.nombre)}</span></button>${mpl(g)}${rp(g)}</div>${ks.length?`<div class="tc t2">${ks.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
-  const vis=shownU.filter(g=>!PV||procsOf(g).length||(!MF.s&&!kidsOf(g.id).length&&false));
+  const vis=shownU.filter(g=>(!PV&&!Q)||procsOf(g).length);const nQ=Q?vis.flatMap(g=>procsOf(g)).flatMap(c=>subsOf(c.id)).filter(qm).length:0;
   const allL2=units.flatMap(g=>kidsOf(g.id)),allS=allL2.flatMap(c=>subsOf(c.id));
   const optP=units.map(g=>`<option value="${esc(g.id)}"${MF.p===g.id?' selected':''}>${NUM[g.id]} · ${esc(g.nombre)}</option>`).join('');
   const optS=(MF.p?units.filter(g=>g.id===MF.p):units).map(g=>`<optgroup label="${NUM[g.id]} · ${esc(g.nombre)}">${kidsOf(g.id).map(c=>`<option value="${esc(c.id)}"${MF.s===c.id?' selected':''}>${NUM[c.id]} · ${esc(c.nombre)}</option>`).join('')}</optgroup>`).join('');
   const anyO=units.some(g=>kidsOf(g.id).some(c=>MX.has(c.id)));
-  const fil=MF.p||MF.s||PV;
-  view.innerHTML=`<div class="mtb"><label class="fsel"><span>Macroproceso</span><select data-mf="p"><option value="">Todos los macroprocesos</option>${optP}</select></label><label class="fsel"><span>Proceso</span><select data-mf="s"><option value="">Todos los procesos</option>${optS}</select></label><label class="fsel"><span>Estado</span><select data-mf="e"><option value="all">Todos</option><option value="pv"${PV?' selected':''}>Solo pendientes de validación</option></select></label>${fil?'<button type="button" class="mxc" data-mfclear>Limpiar filtros</button>':''}<button type="button" class="mxa" data-mxall="${anyO?0:1}">${anyO?'Ocultar subprocesos':'Mostrar todos los subprocesos'}</button><button type="button" class="mxlog" data-logopen aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v4.3l2.8 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Últimas modificaciones</button></div>
-  <div class="mleg"><span><i class="d ok"></i>Validado</span><span><i class="d pv"></i>Pendiente de validación</span><span><i class="mpl on mlg">${DOCI}</i>Mapa con información</span><span><i class="mpl mlg">${DOCI}</i>Mapa sin información</span></div>
+  const fil=MF.p||MF.s||PV||Q;
+  view.innerHTML=`<div class="mtb"><label class="fsel"><span>Macroproceso</span><select data-mf="p"><option value="">Todos los macroprocesos</option>${optP}</select></label><label class="fsel"><span>Proceso</span><select data-mf="s"><option value="">Todos los procesos</option>${optS}</select></label><label class="fsel fq"><span>Buscar subproceso</span><input type="search" data-mq value="${esc(MF.q)}" placeholder="Escribe palabras del subproceso…" autocomplete="off"></label>${fil?'<button type="button" class="mxc" data-mfclear>Limpiar filtros</button>':''}<span class="mact"><button type="button" class="mxa mxf" data-mfall>Mostrar todo el Mapa Único</button><button type="button" class="mxa" data-mxall="${anyO?0:1}">${anyO?'Ocultar subprocesos':'Mostrar todos los subprocesos'}</button><button type="button" class="mxlog" data-logopen aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v4.3l2.8 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Últimas modificaciones</button></span></div>
+  <div class="mleg">${Q?`<span class="mqn"><b>${nQ}</b> subproceso${nQ===1?'':'s'} con «${esc(MF.q.trim())}»</span>`:''}<span><i class="d ok"></i>Validado</span><span><i class="d pv"></i>Pendiente de validación</span><span><i class="mpl on mlg">${DOCI}</i>Mapa con información</span><span><i class="mpl mlg">${DOCI}</i>Mapa sin información</span></div>
   <div class="mt"><div class="mtin"><div class="lanes" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="mth"><span class="lh l1">Macroproceso<em>${units.length}</em></span><span class="lh l2">Proceso<em>${allL2.length}</em></span><span class="lh l3">Subproceso<em>${allS.length}</em></span></div>
-  <div class="tree">${vis.length?`<div class="tc t1 nr">${vis.map(mac).join('')}</div>`:''}</div>${vis.length?'':'<p class="mte">No hay elementos que coincidan con el filtro.</p>'}</div></div>`;
+  <div class="tree">${vis.length?`<div class="tc t1 nr">${vis.map(mac).join('')}</div>`:''}</div>${vis.length?'':(Q?'<p class="mte">Ningún subproceso contiene esas palabras.</p>':'<p class="mte">No hay elementos que coincidan con el filtro.</p>')}</div></div>`;
  }
  if(SEL&&dr.classList.contains('on'))fill(SEL);
 };
@@ -712,6 +722,7 @@ async function act(a,el){
   const mx=Math.max(0,...subsOf(pid).map(k=>k.orden||0));
   return run(async()=>{await api.insert('s',{proceso_id:pid,proceso:NUM[pid],nombre:v,orden:mx+1,validado:true});api.log({accion:'s:agregar',proceso:(P.find(p=>p.id===pid)||{}).nombre,antes:null,despues:v})},'Subproceso agregado')}
 }
+let MQT=null;document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('[data-mq]'))return;clearTimeout(MQT);MQT=setTimeout(()=>{MF.q=t.value;const pos=t.selectionStart;render();const n=document.querySelector('[data-mq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},180)});
 document.addEventListener('change',e=>{const sl=e.target.closest('[data-mf]');if(!sl)return;const k=sl.dataset.mf,v=sl.value;
  if(k==='p'){MF.p=v;if(MF.s){const c=P.find(x=>x.id===MF.s);if(!v||!c||c.padre_id!==v)MF.s=''}}
  else if(k==='s'){MF.s=v;if(v){const c=P.find(x=>x.id===v);if(c)MF.p=c.padre_id}}
@@ -734,7 +745,8 @@ document.addEventListener('click',e=>{
  const vx=e.target.closest('[data-vx]');if(vx&&!e.target.closest('.rp')&&!e.target.closest('a')){const k='v'+vx.dataset.vx;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render();return}
  const mxb=e.target.closest('[data-mx]');if(mxb){const k=find('p',mxb.dataset.mx).id;MX.has(k)?MX.delete(k):MX.add(k);render();return}
  const mxg=e.target.closest('[data-mxg]');if(mxg){const cs=kidsOf(find('p',mxg.dataset.mxg).id),on=cs.some(c=>MX.has(c.id));cs.forEach(c=>on?MX.delete(c.id):MX.add(c.id));render();return}
- if(e.target.closest('[data-mfclear]')){MF.p='';MF.s='';MF.e='all';render();return}
+ if(e.target.closest('[data-mfclear]')){MF.p='';MF.s='';MF.e='all';MF.q='';render();return}
+ if(e.target.closest('[data-mfall]')){MF.p='';MF.s='';MF.e='all';MF.q='';MX.clear();render();return}
  const mxa=e.target.closest('[data-mxall]');if(mxa){MX.clear();if(mxa.dataset.mxall==='1')P.filter(p=>p.nivel===2).forEach(p=>MX.add(p.id));render();return}
  const xb=e.target.closest('[data-x]');if(xb){const k=find('p',xb.dataset.x).id;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()}
 });
