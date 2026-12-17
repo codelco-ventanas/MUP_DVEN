@@ -797,7 +797,7 @@ const LGT=a=>{const[t,v]=String(a||'').split(':');const T2={p:'Proceso',s:'Subpr
  if(!T2)return[a||'Cambio','oth','ed'];
  if(v==='agregar')return[T2+' agregado','add','add'];if(v==='eliminar')return[T2+' eliminado','del','del'];
  if(v==='validar')return[T2+' validado','val','ok'];if(v==='quitar validación')return['Validación quitada · '+T2.toLowerCase(),'unv','unv'];
- if(v==='reordenar')return['Subprocesos reordenados','ord','ord'];if(v&&v.startsWith('editar responsable'))return['Responsable modificado','ed','ed'];
+ if(v==='reordenar')return[t==='p'?'Procesos reordenados':'Subprocesos reordenados','ord','ord'];if(v&&v.startsWith('editar responsable'))return['Responsable modificado','ed','ed'];
  return[T2+' editado','ed','ed']};
 const LGI={add:'<path d="M10 4.5v11M4.5 10h11"/>',del:'<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>',ok:'<path d="M4.5 10.5l3.6 3.6 7.4-8"/>',unv:'<circle cx="10" cy="10" r="5.5"/>',ed:'<path d="M4.5 15.5l1-3.6 7.8-7.8 2.6 2.6-7.8 7.8z"/>',ord:'<path d="M7 4v12M4 7l3-3 3 3M13 16V4M10 13l3 3 3-3"/>',doc:'<path d="M6 3h6l3 3v11H6zM8.5 10h4M8.5 13h4"/>',up:'<path d="M10 15V5M5.5 9.5L10 5l4.5 4.5M4.5 16h11"/>'};
 const LGC={map:['map'],est:['add','del','ed','ord','oth'],val:['val','unv']};
