@@ -512,6 +512,16 @@ header.top{padding-top:22px!important;padding-bottom:12px!important}
 .tn1 .tnm,.tn1 .tnt{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .tn2,.tn2 .tnm{white-space:nowrap!important}.tn2 .tnm{overflow:hidden;text-overflow:ellipsis;min-width:0}.tn3{font-size:clamp(10px,.74cqw,11px)!important}}
 @media(min-width:701px){.mt.tight .tn2,.mt.tight .tn2 .tnm{white-space:normal!important}.mt.tight .tn2 .tnm{line-height:1.2}}
+/* Últimas modificaciones como vista integrada */
+.lgv{padding:18px 22px 24px}.lgv .lgsub{margin:0 0 12px;font:500 12px Montserrat;color:var(--g,#5f7380)}
+.lgv .lgf{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 14px;border-bottom:1px solid var(--line,#e6ebee)}
+.lgv .lgf button{font:600 12px Montserrat;padding:7px 16px;min-height:34px;border-radius:999px;border:1px solid var(--line,#d6dde0);background:#fff;color:var(--ink,#13324f);cursor:pointer}
+.lgv .lgf button.on{background:var(--ink,#13324f);border-color:var(--ink,#13324f);color:#fff}
+.lgv .lgb{padding:4px 0 0;overflow:visible;max-height:none}
+.lgv .lgday{position:static;background:none;font-size:11px;padding:18px 0 6px;border-bottom:0}
+.lgv .lgi{background:#fff;border:1px solid var(--line,#e6ebee);border-radius:14px;padding:12px 16px;margin:8px 0;grid-template-columns:34px 1fr;gap:14px}
+.lgv .lgic{width:34px;height:34px;border-radius:10px}.lgv .lgti{font:700 13px Montserrat}.lgv .lgd1{font-size:12.5px}.lgv .lgct{font-size:11.5px}
+.lgv .lgmore{border-radius:999px;font:700 12px Montserrat;padding:8px 20px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -666,6 +676,12 @@ let render=function(){
  
  document.getElementById('hact').innerHTML=V==='mapa'?`<button type="button" class="cta lt sm" data-tab="val">Ver avance de validación<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:V==='val'?`<button type="button" class="cta ghost2 sm" data-tab="mapa"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Volver a Validación de procesos</button>`:'';
  document.querySelectorAll('.rail [data-tab]').forEach(a=>{const on=a.dataset.tab===V||(V==='val'&&a.dataset.tab==='mapa');a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ {const lb=document.querySelector('.rail [data-logopen]');if(lb){lb.classList.toggle('on',V==='log');if(V==='log')lb.setAttribute('aria-current','page');else lb.removeAttribute('aria-current')}}
+ if(V==='log'){const pv=LGPREV||'home';
+  document.getElementById('rt').innerHTML=`<small>Mapa Único de Procesos · División Ventanas</small>Últimas modificaciones`;
+  document.getElementById('hact').innerHTML=`<button type="button" class="cta ghost2 sm" data-tab="${pv}"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Volver a ${esc(VNAME[pv]||'Inicio')}</button>`;
+  view.innerHTML='<section class="cd lgv"><p class="lgsub">Cambios en el Mapa Único de Procesos y en los mapas de procesos</p></section>';
+  const sec=view.querySelector('.lgv');sec.appendChild(LGF);sec.appendChild(lgb);kpiC();return}
  const L1=kidsOf(r.id),cv=L1.filter(g=>g.banda==='cv'),ap=L1.filter(g=>g.banda!=='cv');
  if(V==='home'){
   const h=new Date().getHours(),sal=h<12?'Buenos días':h<20?'Buenas tardes':'Buenas noches',fe=new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -850,7 +866,8 @@ let suppressClick=false;
 document.addEventListener('click',e=>{if(suppressClick){e.stopPropagation();e.preventDefault()}},true);
 /* ===== Últimas modificaciones ===== */
 let LOGF='all',LOGN=60,LOGD=[],LOGBUSY=false;
-const lgd=document.getElementById('lgd'),lgs=document.getElementById('lgs'),lgb=document.getElementById('lgb');
+const lgd=document.getElementById('lgd'),lgs=document.getElementById('lgs'),lgb=document.getElementById('lgb'),LGF=lgd.querySelector('.lgf');
+let LGPREV='home';const VNAME={home:'Inicio',mup:'Mapa Único de Procesos Divisional',carga:'Avance de carga de mapas',mapa:'Validación de procesos',val:'Avance de validación'};
 const LGT=a=>{const[t,v]=String(a||'').split(':');const T2={p:'Proceso',s:'Subproceso'}[t];
  if(t==='mapa')return v==='cargar'?['Mapa cargado desde Excel','map','up']:['Mapa de procesos guardado','map','doc'];
  if(a==='reestructurar')return['Estructura del MUP reorganizada','oth','ord'];
@@ -882,14 +899,14 @@ function renderLog(){if(!sb){lgb.innerHTML='<p class="lgemp">El historial está 
  lgb.innerHTML=h}
 async function fetchLog(){if(!sb){renderLog();return}LOGBUSY=true;renderLog();try{const{data,error}=await sb.from('historial').select('id,accion,proceso,subproceso_id,antes,despues,creado').order('creado',{ascending:false}).limit(LOGN);if(!error)LOGD=data||[]}catch(_){}LOGBUSY=false;renderLog()}
 let LGRET=null;
-function openLog(btn){LGRET=btn||null;lgd.hidden=false;lgs.hidden=false;fetchLog();lgd.querySelector('.lgx').focus()}
+function openLog(btn){if(V!=='log')LGPREV=V;V='log';render();window.scrollTo(0,0);fetchLog()}
 function closeLog(){lgd.hidden=true;lgs.hidden=true;if(LGRET&&document.contains(LGRET))LGRET.focus();else{const b=document.querySelector('[data-logopen]');if(b)b.focus()}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-logopen],[data-logx],[data-logf],[data-logmore],#lgs');if(!b)return;
  if(b.id==='lgs'||b.dataset.logx!==undefined)return closeLog();
  if(b.dataset.logopen!==undefined)return openLog(b);
- if(b.dataset.logf){LOGF=b.dataset.logf;lgd.querySelectorAll('[data-logf]').forEach(x=>x.classList.toggle('on',x===b));renderLog();return}
+ if(b.dataset.logf){LOGF=b.dataset.logf;document.querySelectorAll('[data-logf]').forEach(x=>x.classList.toggle('on',x===b));renderLog();return}
  if(b.dataset.logmore!==undefined){LOGN+=60;fetchLog()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lgd.hidden){e.stopPropagation();closeLog()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V==='log'&&!e.target.closest('input,select,textarea')){V=LGPREV||'home';render()}});
 
 /* ===== Árbol MUP: columnas al ancho del texto, todo en una línea ===== */
 let _ftT=0;function fitTreeSoon(){cancelAnimationFrame(_ftT);_ftT=requestAnimationFrame(()=>{(document.fonts&&document.fonts.ready||Promise.resolve()).then(fitTree)})}
