@@ -525,6 +525,30 @@ header.top{padding-top:22px!important;padding-bottom:12px!important}
 header.top .grcr{height:42px;width:auto;flex:none;margin-left:6px}
 .brand .bt b{font:800 17px/1.15 Montserrat!important}.brand .bt small{font:500 11px Montserrat!important;margin-top:2px}
 @media(max-width:700px){header.top .grcr{height:30px}}
+/* encabezado siempre en una fila (≥701px) */
+@media(min-width:701px){
+header.top{flex-wrap:nowrap!important;gap:12px!important}
+header.top .brand{flex:0 1 auto;min-width:0}header.top .brand .bt{min-width:0}
+header.top .brand .bt b,header.top .brand .bt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .kp{flex-wrap:nowrap!important;flex:none;margin-left:auto}
+header.top .live,header.top .grcr{flex:none}
+header.top .kp{order:1!important;display:flex!important;flex-basis:auto!important}header.top .live{order:2!important}header.top .grcr{order:3!important}
+}
+@media(min-width:701px) and (max-width:1420px){
+header.top .kp .lf{display:none!important}header.top .kp .ls{display:inline!important}
+header.top .kp button{padding:4px 11px 4px 5px;gap:6px}header.top .kp .kt{font-size:10px}
+header.top .grcr{height:36px}.brand .bt b{font-size:15px!important}.brand .bt small{font-size:10px!important}
+}
+@media(min-width:701px) and (max-width:1180px){
+header.top .brand .bt small{display:none}
+header.top .live{font-size:0!important;padding:8px!important;gap:0}
+header.top .kp{gap:4px}header.top .kp button{padding:3px 9px 3px 4px;min-height:38px}header.top .kp button .kn{height:28px;min-width:28px}
+header.top .grcr{height:32px}.brand img.l1{height:30px!important}
+}
+@media(min-width:701px) and (max-width:960px){
+header.top .kp .kt{display:none}header.top .kp button{padding:3px}
+header.top{padding-left:84px!important}
+}
 </style>
 </head>
 <body>
@@ -669,7 +693,7 @@ const procBlk=c=>{const num=NUM[c.id],o=EXP.has(c.id);
  return`<div class="l2b"><div class="l2h bx2${off(c)}">${vdot(c)}<button type="button" class="ln" data-open="${esc(c.id)}"><b>${num}</b><span>${esc(c.nombre)}</span></button>${acts('p',c,1)}${rp(c)}</div>${o?`<div class="l3g">${subsOf(c.id).map(subBox).join('')}${addForm('s',c.id,'subproceso')}</div>`:''}${vdBar(c,o)}</div>`};
 const card=(g,k)=>`<article class="pc ${k}"><div class="ph"><button type="button" class="phb" data-open="${esc(g.id)}"><span class="pn">${NUM[g.id]}</span><span class="pt">${esc(g.nombre)}</span></button>${rp(g)}</div><ul>${kidsOf(g.id).map(c=>`<li class="lv2">${procBlk(c)}</li>`).join('')}<li class="lv2">${addForm('p',g.id,'proceso')}</li></ul></article>`;
 const view=document.getElementById('view'),kp=document.getElementById('kp');
-const kchip=(f,b,l,s,d)=>`<button type="button" ${f?`data-f="${f}" aria-pressed="${F===f}"`:'class="av" tabindex="-1"'}><span class="kn">${d?`<i class="d ${d}"></i>`:''}<b>${b}</b></span><span class="kt"><span class="lf">${l}</span><span class="ls">${s}</span></span></button>`;
+const kchip=(f,b,l,s,d)=>`<button type="button" title="${s}" ${f?`data-f="${f}" aria-pressed="${F===f}"`:'class="av" tabindex="-1"'}><span class="kn">${d?`<i class="d ${d}"></i>`:''}<b>${b}</b></span><span class="kt"><span class="lf">${l}</span><span class="ls">${s}</span></span></button>`;
 const kpiC=()=>{const ss=S,m=ss.filter(x=>MAPS.has(x.id)).length;kp.innerHTML=kchip('',ss.length,'Total<br>subprocesos','Total')+kchip('',m,'Con mapa','Con mapa','ok')+kchip('',ss.length-m,'Sin mapa','Sin mapa','pv')+kchip('',Math.round(m/(ss.length||1)*100)+'%','Avance carga<br>de mapas','Avance')};
 const kpiV=()=>{const all=[...P.filter(x=>x.nivel>0),...S],v=all.filter(x=>x.validado).length;kp.innerHTML=kchip('',all.length,'Total<br>mapas','Total')+kchip('',v,'Validados','Validados','ok')+kchip('',all.length-v,'Pendientes de<br>validación','Pendientes','pv')+kchip('',Math.round(v/all.length*100)+'%','Validación','Validación')};
 const dialSVG=(pc,col)=>{let t='';const N=34;for(let i=0;i<N;i++){const a=(120+300*i/(N-1))*Math.PI/180,on=(i+.5)/N<=pc/100,x1=50+36*Math.cos(a),y1=50+36*Math.sin(a),x2=50+46*Math.cos(a),y2=50+46*Math.sin(a);t+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${on?col:'#E3E8EB'}" stroke-width="3.4" stroke-linecap="round"/>`}return`<svg viewBox="0 0 100 100" aria-hidden="true">${t}</svg>`};
