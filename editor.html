@@ -275,6 +275,7 @@ header.bar #ttl{font-size:15px}
 @media(min-width:701px) and (max-width:1150px){
 header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{height:28px}
 }
+.kr{align-items:stretch}.kr textarea,.kr .rtx{resize:none!important;overflow:hidden!important;field-sizing:fixed!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important}
 </style>
 </head>
 <body>
@@ -299,7 +300,7 @@ header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{h
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797866847"></script>
+<script src="./mpx.js?v=1797969104"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -574,7 +575,15 @@ document.addEventListener('pointermove',e=>{if(DR)moveG(e)});
 document.addEventListener('pointerup',()=>{if(!DR)return;const d=DR;DR=null;d.g.remove();d.box.classList.remove('drag');document.querySelectorAll('.oe.dc,.oe.dl,.oe.dr').forEach(b=>b.classList.remove('dc','dl','dr'));if(d.t)orgMove(d.id,d.t,d.z)});
 
 const VIEWS={mapa:vMapa,act:vAct,kpi:vKpi,casa:vCasa,org:vOrg};
-function render(){const y=scrollY;$('#main').innerHTML=VIEWS[TAB]();{const b0=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0);document.querySelectorAll('.rhd').forEach(h=>h.style.top=Math.max(0,b0)+'px')}const r1=document.querySelector('.x thead tr');if(r1){const base=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0)+(getComputedStyle($('.bar')).position==='sticky'?0:-9999);const top=Math.max(0,base);r1.querySelectorAll('th').forEach(t=>t.style.top=top+'px');const h=r1.getBoundingClientRect().height;document.querySelectorAll('.x thead tr:nth-child(2) th').forEach(t=>t.style.top=(top+h)+'px')}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));if(TAB==='org')drawOrg();window.scrollTo(0,y)}
+function render(){const y=scrollY;$('#main').innerHTML=VIEWS[TAB]();{const b0=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0);document.querySelectorAll('.rhd').forEach(h=>h.style.top=Math.max(0,b0)+'px')}const r1=document.querySelector('.x thead tr');if(r1){const base=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0)+(getComputedStyle($('.bar')).position==='sticky'?0:-9999);const top=Math.max(0,base);r1.querySelectorAll('th').forEach(t=>t.style.top=top+'px');const h=r1.getBoundingClientRect().height;document.querySelectorAll('.x thead tr:nth-child(2) th').forEach(t=>t.style.top=(top+h)+'px')}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));if(TAB==='org')drawOrg();fitKpi();window.scrollTo(0,y)}
+/* KPI: todos los cuadros con la misma altura, la del texto más largo */
+function fitKpi(){const B=[...document.querySelectorAll('.kr textarea,.kr .rtx')];if(!B.length)return;
+ B.forEach(b=>{b.style.setProperty('height','0px','important')});
+ const h=Math.max(76,...B.map(b=>b.scrollHeight+2));
+ B.forEach(b=>b.style.setProperty('height',h+'px','important'))}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.kr'))fitKpi()});
+let _fk=0;addEventListener('resize',()=>{cancelAnimationFrame(_fk);_fk=requestAnimationFrame(fitKpi)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitKpi());
 
 /* ===== Eventos ===== */
 let DRG=null;const clrDrg=()=>document.querySelectorAll('.row.dov-t,.row.dov-b,.row.dsrc').forEach(r=>r.classList.remove('dov-t','dov-b','dsrc'));
