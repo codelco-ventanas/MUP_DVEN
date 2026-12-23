@@ -311,7 +311,7 @@ mark.aqm{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798057405"></script>
+<script src="./mpx.js?v=1798058385"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -377,7 +377,7 @@ function habDefault(){const k=META.kind,pm=p=>HABP[deacc(p.nombre)]||(P.find(x=>
 const habL1=()=>{const r=P.find(x=>x.nivel===0);return kidsOf(r.id).filter(x=>x.banda!=='cv')};
 const habSel=()=>META.L1.banda==='cv'?[]:[META.L1.id];
 /* Cargo del responsable según el organigrama de la División; se muestra como «Cargo · Nombre» en todos los mapas */
-function cargoDe(pr){const k=nameKey(pr.responsable);let c='';const f=arr=>arr.forEach(([n,g,h])=>{if(!c&&n&&nameKey(n)===k)c=g;if(h)f(h)});Object.values(ORGBASE).forEach(f);return c}
+function cargoDe(pr){const k=nameKey(pr.responsable);let c='';const f=arr=>arr.forEach(([n,g,h])=>{if(!c&&n&&nameKey(n)===k)c=g;if(h)f(h)});/* primero la rama del propio macroproceso: una persona puede tener dos cargos */[ORGBASE[META.L1&&META.L1.nombre]||[],...Object.values(ORGBASE)].forEach(f);return c}
 function locked(){const parts=[NUM[META.L1.id],META.SPn&&NUM[META.SPn.id],META.AGn&&NUM['s'+META.AGn.id]].filter(Boolean);
  const pr=META.kind==='p1'?META.L1:META.SPn;
  return{nombre:META.kind==='p1'?LBL[pr.id]:LBL[pr.id],dueno:[pr.responsable&&cargoDe(pr),pr.responsable].filter(Boolean).join(' · '),codigo:'DVEN-MP-'+parts.join('-'),centro:'División Ventanas',version:'0'}}
@@ -394,17 +394,17 @@ const ORGBASE={
  'Administración':[['Fabiola Araya Rodríguez','Gerente/a de Administración',[['Susana Altamirano Norambuena','Ingeniero/a Jefe/a Calidad y Contabilidad Metalúrgica'],['Alberto Godoy Bautista','Director/a Servicios y Logística',[['Fernanda Badilla C.','Ingeniero/a Servicios'],['Patricio Carvajal V.','Ingeniero/a Servicios'],['Daphne Escobar B.','Ingeniero/a Servicios'],['Sebastián Muñoz','Ingeniero/a Jefe/a Logística']]],['Caterina Barbieri Bastias','Director/a de Estrategia, Inversiones y Control de Gestión',[['Constanza Lombardo C.','Ingeniero/a Experto/a'],['Javier Illanes P.','Ingeniero/a Experto/a']]],['María Fernanda Pérez Retamal','Director/a de Abastecimiento',[['Waldo Salas W.','Ingeniero/a Experto/a'],['Milena Pulgar M.','Ingeniero/a Materiales']]],['Ivonne Valdebenito Figueroa','Director/a de Riesgo y Control'],['Nicole Inostroza F.','Director/a Excelencia Operacional']]]],
  'Operaciones':[['David Ruíz Pérez','Superintendente de Operaciones',[['Mario Baeza Vergara','Ingeniero/a Jefe/a Electrorefinación y PTPRRC'],['Camilo Urrutia Cabezas','Ingeniero/a Jefe/a Procesos'],['Diego Riquelme Toledo','Ingeniero/a Jefe/a Refino a Fuego y Productos Metalúrgicos']]]],
  'Sustentabilidad y Asuntos Externos':[['Marcela Pantoja Camus','Gerente/a de Sustentabilidad y Asuntos Externos',[['Michelle Ureta Aguilera','Director/a de Desarrollo Comunitario'],['María Teresa Cortés','Director/a de Ambiente y Territorio'],['Diego Valderrama Villarroel','Director/a de Comunicaciones']]]],
- 'Gestión de Personas':[['Alejandra Palma Miranda','Director/a de Gestión de Personas',[['Carolina Lizana Rojas','Jefe/a de Administración de Personas'],['Paola Saavedra','Jefe/a de Desarrollo de Personas'],['Andrea Retamales','Jefe/a de Relaciones Laborales']]]],
- 'Consejería Jurídica':[['Felipe Sánchez Fuenzalida','Gerente/a de Personas y Seguridad']],
+ 'Gestión de Personas':[['Felipe Sánchez Fuenzalida','Gerente/a de Personas y Seguridad',[['Alejandra Palma Miranda','Director/a de Gestión de Personas',[['Carolina Lizana Rojas','Jefe/a de Administración de Personas'],['Paola Saavedra','Jefe/a de Desarrollo de Personas'],['Andrea Retamales','Jefe/a de Relaciones Laborales']]]]]],
+ 'Consejería Jurídica':[['Felipe Sánchez Fuenzalida','Consejero/a Jurídico/a']],
  'Nuevos Negocios':[['Isabel Venegas Fuentes','Director/a de Nuevos Negocios']]};
 /* Jefaturas que cruzan macroprocesos: la cabeza de la rama depende de esta persona (Carlos, 23-12-2026) */
-const ORGJEFE={'Gestión de Personas':'Felipe Sánchez Fuenzalida'};
+const ORGJEFE={};
 const deacc=t=>norm(t).normalize('NFD').replace(/[̀-ͯ]/g,'');
 const nameKey=t=>deacc(t).split(' ').filter(Boolean).slice(0,2).join(' ');
 function divOrg(){const people=[],KM={};const mk=(nombre,cargo,jefe)=>{const o={id:'o'+people.length,nombre,cargo,jefe,hl:false};people.push(o);return o};
  const rootP=P.find(x=>x.nivel===0),root=mk(GG.nombre,GG.cargo,null);KM.R=root.id;
  kidsOf(rootP.id).forEach(L1=>{const branch=[];const add=(arr,jefe)=>arr.forEach(([n,c,k])=>{const o=mk(n,c,jefe);branch.push(o);if(k)add(k,o.id)});
-  let head;const b=ORGBASE[L1.nombre];if(b){add(b,root.id);head=branch[0]}else{head=mk(L1.responsable||'Por definir','Responsable '+L1.nombre,root.id);branch.push(head)}
+  let head;const b=ORGBASE[L1.nombre];if(b){add(b,root.id);head=(L1.responsable&&branch.find(o=>o.nombre&&nameKey(o.nombre)===nameKey(L1.responsable)))||branch[0]}else{head=mk(L1.responsable||'Por definir','Responsable '+L1.nombre,root.id);branch.push(head)}
   KM['p'+L1.id]=head.id;
   kidsOf(L1.id).forEach(sp=>{let ow=null;
    if(sp.responsable){const q=o=>o.nombre&&nameKey(o.nombre)===nameKey(sp.responsable);ow=branch.find(q)||people.find(q)}
