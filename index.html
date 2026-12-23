@@ -639,17 +639,17 @@ let DOCS=[];
 async function loadMaps(){if(!sb)return false;try{const {data,error}=await sb.from('mapas_doc').select('proceso_id,subproceso_id,data,actualizado');if(error)return false;DOCS=data||[];return calcMaps()}catch(e){return false}}
 const txt=v=>typeof v==='string'&&v.trim()!=='';
 const docInfo=d=>{d=d||{};return['entradas','salidas'].some(k=>(d[k]||[]).some(r=>r&&Object.entries(r).some(([k2,v])=>k2!=='codigo'&&txt(v))))||(d.actividades||[]).some(a=>txt(a.tarea)||txt(a.esp)||txt(a.ag))||(d.kpis||[]).some(k=>txt(k.nombre)||txt(k.indicador)||txt(k.tipo))||!!(d.header&&txt(d.header.objetivo))};
-const docAct=d=>((d||{}).actividades||[]).some(a=>txt(a.tarea)||txt(a.esp)||txt(a.ag));
+const docAct=d=>((d||{}).actividades||[]).some(a=>txt(a.tarea));
 function calcMaps(){const m=new Set();const up=id=>{let n=P.find(x=>x.id===id),g=0;while(n&&n.nivel>0&&g++<5){m.add(n.id);n=P.find(x=>x.id===n.padre_id)}};
  DOCS.forEach(r=>{const d=r.data||{};if(!docAct(d))return;
   if(r.subproceso_id){m.add(r.subproceso_id);const sx=S.find(x=>x.id===r.subproceso_id);if(sx)up(sx.proceso_id)}
-  else{up(r.proceso_id);(d.actividades||[]).forEach(a=>{if(!(txt(a.tarea)||txt(a.esp)||txt(a.ag)))return;const sx=S.find(x=>x.id===a.agid);if(sx&&sx.proceso_id===r.proceso_id)m.add(sx.id)})}});
+  else{up(r.proceso_id);(d.actividades||[]).forEach(a=>{if(!txt(a.tarea))return;const sx=S.find(x=>x.id===a.agid);if(sx&&sx.proceso_id===r.proceso_id)m.add(sx.id)})}});
  const ch=m.size!==MAPS.size||[...m].some(x=>!MAPS.has(x));MAPS=m;return ch}
 addEventListener('focus',async()=>{if(await loadMaps()&&!(ED||AD||DL||DRAG))render()});
 const DOCI='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 2.5V6h3.5M7.5 10h5M7.5 13h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 const mpHref=n=>'editor.html?'+(n.nivel==null?'ag=':'id=')+encodeURIComponent(n.id);
-const mpl=n=>`<a class="mpl${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" title="Editar mapa de procesos${MAPS.has(n.id)?' · tiene actividades cargadas':''}" aria-label="Editar mapa de procesos de ${esc(n.nombre)}">${DOCI}</a>`;
-const mpt=n=>`<a class="mpt${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" title="${MAPS.has(n.id)?'Tiene actividades cargadas':'Aún sin actividades'}">${DOCI}Editar mapa de procesos</a>`;
+const mpl=n=>`<a class="mpl${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" title="Editar mapa de procesos${MAPS.has(n.id)?' · tiene tareas cargadas':''}" aria-label="Editar mapa de procesos de ${esc(n.nombre)}">${DOCI}</a>`;
+const mpt=n=>`<a class="mpt${MAPS.has(n.id)?' on':''}" href="${mpHref(n)}" title="${MAPS.has(n.id)?'Tiene tareas cargadas':'Aún sin tareas'}">${DOCI}Editar mapa de procesos</a>`;
 async function load(){
  try{const[p,s]=await Promise.all([api.list('p'),api.list('s'),loadMaps()]);P=p;S=s;calcMaps();setLive()}
  catch(e){setLive('error');if(!P.length){P=LP.map(r=>({...r}));S=LS.map(r=>({...r}))}toast('Sin conexión con la base de datos: los cambios no se guardarán.')}

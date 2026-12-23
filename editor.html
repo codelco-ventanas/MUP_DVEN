@@ -286,6 +286,7 @@ header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{h
 .aqn{font:600 11.5px Montserrat;color:#0b7f8d}.aqn:empty{display:none}
 mark.aqm{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 .aq0{text-align:center!important;padding:22px!important}
+.obj textarea{resize:none!important;overflow:hidden!important;field-sizing:fixed!important;box-sizing:border-box;height:100px;max-height:none!important}
 </style>
 </head>
 <body>
@@ -310,7 +311,7 @@ mark.aqm{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798029056"></script>
+<script src="./mpx.js?v=1798030362"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -477,7 +478,7 @@ function vMapa(){const L=locked(),I=INH;
  <div class="sec"><div class="sh">A.1&nbsp; MACROPROCESO CADENA DE VALOR <small>— Para todos los mapas de la División corresponde a Fundición, Refinería y Tostación</small></div><div class="sb"><div class="mac lockd">${MACROS.map((m,i)=>`<label class="${i===5?'on':''}"><input type="checkbox" disabled ${i===5?'checked':''}>${esc(m)}</label>`).join('')}</div></div></div>
  <div class="sec"><div class="sh">A.2&nbsp; MACROPROCESO HABILITADOR <small>— ${META.L1.banda==='cv'?'No aplica: el proceso pertenece a la cadena de valor':'Corresponde al macroproceso habilitador de la División al que pertenece el proceso'}</small></div><div class="sb"><div class="mac lockd">${habL1().map(m=>{const on=habSel().includes(m.id);return `<label class="${on?'on':''}"><input type="checkbox" disabled ${on?'checked':''}>${NUM[m.id]}. ${esc(m.nombre)}</label>`}).join('')}</div></div></div>
  <div class="sec"><div class="sh">B. ANTECEDENTES GENERALES</div><div class="sb grid g4">${lk('Centro de trabajo',L.centro,'Igual para todos los mapas')}${fld('Gerencia',inp('header.gerencia'))}${fld('Superintendencia / Área',inp('header.superintendencia'))}${fld('Fecha de levantamiento / actualización',inp('header.fecha','','date'))}</div><div class="sb grid g2 gdu" style="padding-top:0">${lk('Nombre del proceso',L.nombre)}${lk('Dueño del proceso',L.dueno||'Por definir en el MUP','Responsable del proceso en el Mapa Único de Procesos')}</div></div>
- <div class="sec"><div class="sh">C. OBJETIVO Y VALOR DEL PROCESO <small>— ¿Cuál es su razón de ser? · Producto o servicio que entrega</small></div><div class="sb">${ta('header.objetivo','Verbo en infinitivo + qué entrega + valor para el cliente (1 a 2 líneas)',2)}</div></div>
+ <div class="sec"><div class="sh">C. OBJETIVO Y VALOR DEL PROCESO <small>— ¿Cuál es su razón de ser? · Producto o servicio que entrega</small></div><div class="sb obj">${ta('header.objetivo','Verbo en infinitivo + qué entrega + valor para el cliente (1 a 2 líneas)',2)}</div></div>
  <div class="sec"><div class="sh">D. ELEMENTOS DEL PROCESO</div><div class="sb"><div class="elem">
   <div class="col"><h4>Entradas <em>${D.entradas.length+I.entradas.length}</em></h4><div class="row re rhd"><span></span><b>Proceso de origen (proveedor)</b><b>Entrada: ¿qué activa el proceso?</b><span></span></div>${I.entradas.map((e,i)=>`<div class="row re inh"><span class="cd">E${i+1}</span>${rt(e.origen)}${rt(e.entrada)}${fromTag(e.from)}</div>`).join('')}
    ${D.entradas.map((e,i)=>{const ed=EDR.has(e);return `<div class="row re${ed?' edr':''}" data-arr="entradas" data-i="${i}"><span class="cd">E${I.entradas.length+i+1}</span>${ed?ta(`entradas.${i}.origen`,'Proceso de origen (proveedor)')+ta(`entradas.${i}.entrada`,'Entrada: ¿qué activa el proceso?'):rt(e.origen)+rt(e.entrada)}${ioBtns('entradas',i,ed)}</div>`}).join('')}<button class="add" data-add="entradas" type="button">+ Agregar entrada E${D.entradas.length+I.entradas.length+1}</button></div>
@@ -610,7 +611,7 @@ document.addEventListener('pointermove',e=>{if(DR)moveG(e)});
 document.addEventListener('pointerup',()=>{if(!DR)return;const d=DR;DR=null;d.g.remove();d.box.classList.remove('drag');document.querySelectorAll('.oe.dc,.oe.dl,.oe.dr').forEach(b=>b.classList.remove('dc','dl','dr'));if(d.t)orgMove(d.id,d.t,d.z)});
 
 const VIEWS={mapa:vMapa,act:vAct,kpi:vKpi,casa:vCasa,org:vOrg};
-function render(){const y=scrollY;$('#main').innerHTML=VIEWS[TAB]();{const b0=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0);document.querySelectorAll('.rhd').forEach(h=>h.style.top=Math.max(0,b0)+'px')}const r1=document.querySelector('.x thead tr');if(r1){const base=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0)+(getComputedStyle($('.bar')).position==='sticky'?0:-9999);const top=Math.max(0,base);r1.querySelectorAll('th').forEach(t=>t.style.top=top+'px');const h=r1.getBoundingClientRect().height;document.querySelectorAll('.x thead tr:nth-child(2) th').forEach(t=>t.style.top=(top+h)+'px')}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));if(TAB==='org')drawOrg();fitKpi();window.scrollTo(0,y)}
+function render(){const y=scrollY;$('#main').innerHTML=VIEWS[TAB]();{const b0=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0);document.querySelectorAll('.rhd').forEach(h=>h.style.top=Math.max(0,b0)+'px')}const r1=document.querySelector('.x thead tr');if(r1){const base=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0)+(getComputedStyle($('.bar')).position==='sticky'?0:-9999);const top=Math.max(0,base);r1.querySelectorAll('th').forEach(t=>t.style.top=top+'px');const h=r1.getBoundingClientRect().height;document.querySelectorAll('.x thead tr:nth-child(2) th').forEach(t=>t.style.top=(top+h)+'px')}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));if(TAB==='org')drawOrg();fitKpi();fitObj();window.scrollTo(0,y)}
 let _aqt=0;document.addEventListener('input',e=>{if(e.target.id!=='aq')return;const v=e.target.value;clearTimeout(_aqt);_aqt=setTimeout(()=>{if(TAB!=='act')return;AQ=v;AQT=new Set();AQALL=null;const q0=$('#aq'),c=q0?q0.selectionStart:v.length,live=q0?q0.value:v;AQ=live;render();const q=$('#aq');if(q){q.focus({preventScroll:true});try{q.setSelectionRange(c,c)}catch(_){}}},160)});
 document.addEventListener('keydown',e=>{if(e.target.id!=='aq')return;if(e.key==='Escape'){e.preventDefault();aqClear();render();const q=$('#aq');if(q)q.focus({preventScroll:true})}});
 /* KPI: todos los cuadros con la misma altura, la del texto más largo */
@@ -618,9 +619,12 @@ function fitKpi(){const B=[...document.querySelectorAll('.kr textarea,.kr .rtx')
  B.forEach(b=>{b.style.setProperty('height','0px','important')});
  const h=Math.max(76,...B.map(b=>b.scrollHeight+2));
  B.forEach(b=>b.style.setProperty('height',h+'px','important'))}
+/* Objetivo: cuadro de tamaño fijo, igual en todos los mapas; solo crece si el texto no cabe */
+function fitObj(){const t=document.querySelector('.obj textarea');if(!t)return;t.style.setProperty('height','0px','important');t.style.setProperty('height',Math.max(100,t.scrollHeight+2)+'px','important')}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.obj'))fitObj()});
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.kr'))fitKpi()});
-let _fk=0;addEventListener('resize',()=>{cancelAnimationFrame(_fk);_fk=requestAnimationFrame(fitKpi)});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitKpi());
+let _fk=0;addEventListener('resize',()=>{cancelAnimationFrame(_fk);_fk=requestAnimationFrame(()=>{fitKpi();fitObj()})});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitKpi();fitObj()});
 
 /* ===== Eventos ===== */
 let DRG=null;const clrDrg=()=>document.querySelectorAll('.row.dov-t,.row.dov-b,.row.dsrc').forEach(r=>r.classList.remove('dov-t','dov-b','dsrc'));
