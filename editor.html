@@ -301,7 +301,7 @@ header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{h
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798027391"></script>
+<script src="./mpx.js?v=1798027709"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -374,16 +374,16 @@ function defaults(){const k=META.kind;
  kpis:[{nombre:'',indicador:''}],
  org:baseOrg(),traz:ROLES.map(rol=>({rol,nombre:'',cargo:'',fecha:''}))}}
 /* ===== Organigrama base (organigrama DVEN) ===== */
-const GG={nombre:'Paulina Andreoli Celis',cargo:'Gerenta General'};
+const GG={nombre:'Paulina Andreoli Celis',cargo:'Gerente/a General'};
 const ORGBASE={
- 'Seguridad y Salud Ocupacional':[['Luis Quevedo Antecao','Director de Seguridad y Salud Ocupacional',[['Jimena Barrales Skoljarev','Ingeniera Jefa de Seguridad, Higiene y Ergonomía',[['','Coordinador General de Seguridad (EECC)',[['','Experto/a en Prevención de Riesgos Administrativo (EECC)'],['','Experto/a en Prevención de Riesgos Turno (EECC)'],['','Diseñadora (EECC)']]]]],['Nicolás Cubillos Orellana','Ingeniero Jefe Salud Ocupacional y Análisis'],['Pablo Loyola Barros','Ingeniero Jefe Protección Industrial, Emergencias y Fiscalización Terceros']]]],
- 'Mantenimiento y Proyectos':[['Eduardo Toro González','Superintendente de Mantenimiento y Proyectos',[['Pía Campos Ovalle','Ingeniera Jefe Mantención Ejecución'],['Gonzalo Herrera Ahumada','Ingeniero Jefe Planificación y Confiabilidad'],['Hernán Niculcar Gómez','Ingeniero Jefe Suministros'],['Gino Francino Moraga','Jefe de Ingeniería y Proyectos'],['Elwin Cabrera Veas','Jefe de Ingeniería y Proyectos']]]],
- 'Administración':[['Fabiola Araya Rodríguez','Gerenta de Administración',[['Susana Altamirano Norambuena','Ing. Jefe Calidad y Contabilidad Metalúrgica'],['Alberto Godoy Bautista','Director Servicios y Logística',[['Fernanda Badilla C.','Ingeniero Servicios'],['Patricio Carvajal V.','Ingeniero Servicios'],['Daphne Escobar B.','Ingeniero Servicios'],['Sebastián Muñoz','Ingeniero Jefe Logística']]],['Caterina Barbieri Bastias','Directora de Estrategia, Inversiones y Control de Gestión',[['Constanza Lombardo C.','Ingeniero Experto'],['Javier Illanes P.','Ingeniero Experto']]],['María Fernanda Pérez Retamal','Directora de Abastecimiento',[['Waldo Salas W.','Ingeniero Experto'],['Milena Pulgar M.','Ingeniero Materiales']]],['Ivonne Valdebenito Figueroa','Directora de Riesgo y Control'],['Nicole Inostroza F.','Directora Excelencia Operacional']]]],
- 'Operaciones':[['David Ruíz Pérez','Superintendente de Operaciones',[['Mario Baeza Vergara','Ingeniero Jefe Electrorefinación y PTPRRC'],['Camilo Urrutia','Ingeniero Jefe Procesos'],['Diego Riquelme Toledo','Ingeniero Jefe Refino a Fuego y Productos Metalúrgicos']]]],
- 'Sustentabilidad y Asuntos Externos':[['Marcela Pantoja Camus','Gerenta de Sustentabilidad y Asuntos Externos',[['Michelle Ureta Aguilera','Directora de Gestión Comunitaria'],['María Teresa Cortés','Directora de Ambiente y Territorio'],['Diego Valderrama Villarroel','Director de Comunicaciones']]]],
- 'Gestión de Personas':[['Alejandra Palma Miranda','Directora de Gestión de Personas',[['Carolina Lizana','Responsable Administración de Personas'],['Paola Saavedra','Jefa de Desarrollo de Personas'],['Andrea Retamales','Jefa de Relaciones Laborales']]]],
- 'Consejería Jurídica':[['Felipe Sánchez Fuenzalida','Gerente de Personas y Seguridad']],
- 'Nuevos Negocios':[['Isabel Venegas Fuentes','Directora de Nuevos Negocios']]};
+ 'Seguridad y Salud Ocupacional':[['Luis Quevedo Antecao','Director/a de Seguridad y Salud Ocupacional',[['Jimena Barrales Skoljarev','Ingeniero/a Jefe/a de Seguridad, Higiene y Ergonomía',[['','Coordinador/a General de Seguridad (EECC)',[['','Experto/a en Prevención de Riesgos Administrativo (EECC)'],['','Experto/a en Prevención de Riesgos Turno (EECC)'],['','Diseñador/a (EECC)']]]]],['Nicolás Cubillos Orellana','Ingeniero/a Jefe/a Salud Ocupacional y Análisis'],['Pablo Loyola Barros','Ingeniero/a Jefe/a Protección Industrial, Emergencias y Fiscalización Terceros']]]],
+ 'Mantenimiento y Proyectos':[['Eduardo Toro González','Superintendente de Mantenimiento y Proyectos',[['Pía Campos Ovalle','Ingeniero/a Jefe/a Mantención Ejecución'],['Gonzalo Herrera Ahumada','Ingeniero/a Jefe/a Planificación y Confiabilidad'],['Hernán Niculcar Gómez','Ingeniero/a Jefe/a Suministros'],['Gino Francino Moraga','Jefe/a de Ingeniería y Proyectos'],['Elwin Cabrera Veas','Jefe/a de Ingeniería y Proyectos']]]],
+ 'Administración':[['Fabiola Araya Rodríguez','Gerente/a de Administración',[['Susana Altamirano Norambuena','Ingeniero/a Jefe/a Calidad y Contabilidad Metalúrgica'],['Alberto Godoy Bautista','Director/a Servicios y Logística',[['Fernanda Badilla C.','Ingeniero/a Servicios'],['Patricio Carvajal V.','Ingeniero/a Servicios'],['Daphne Escobar B.','Ingeniero/a Servicios'],['Sebastián Muñoz','Ingeniero/a Jefe/a Logística']]],['Caterina Barbieri Bastias','Director/a de Estrategia, Inversiones y Control de Gestión',[['Constanza Lombardo C.','Ingeniero/a Experto/a'],['Javier Illanes P.','Ingeniero/a Experto/a']]],['María Fernanda Pérez Retamal','Director/a de Abastecimiento',[['Waldo Salas W.','Ingeniero/a Experto/a'],['Milena Pulgar M.','Ingeniero/a Materiales']]],['Ivonne Valdebenito Figueroa','Director/a de Riesgo y Control'],['Nicole Inostroza F.','Director/a Excelencia Operacional']]]],
+ 'Operaciones':[['David Ruíz Pérez','Superintendente de Operaciones',[['Mario Baeza Vergara','Ingeniero/a Jefe/a Electrorefinación y PTPRRC'],['Camilo Urrutia Cabezas','Ingeniero/a Jefe/a Procesos'],['Diego Riquelme Toledo','Ingeniero/a Jefe/a Refino a Fuego y Productos Metalúrgicos']]]],
+ 'Sustentabilidad y Asuntos Externos':[['Marcela Pantoja Camus','Gerente/a de Sustentabilidad y Asuntos Externos',[['Michelle Ureta Aguilera','Director/a de Gestión Comunitaria'],['María Teresa Cortés','Director/a de Ambiente y Territorio'],['Diego Valderrama Villarroel','Director/a de Comunicaciones']]]],
+ 'Gestión de Personas':[['Alejandra Palma Miranda','Director/a de Gestión de Personas',[['Carolina Lizana Rojas','Jefe/a de Administración de Personas'],['Paola Saavedra','Jefe/a de Desarrollo de Personas'],['Andrea Retamales','Jefe/a de Relaciones Laborales']]]],
+ 'Consejería Jurídica':[['Felipe Sánchez Fuenzalida','Gerente/a de Personas y Seguridad']],
+ 'Nuevos Negocios':[['Isabel Venegas Fuentes','Director/a de Nuevos Negocios']]};
 const deacc=t=>norm(t).normalize('NFD').replace(/[̀-ͯ]/g,'');
 const nameKey=t=>deacc(t).split(' ').filter(Boolean).slice(0,2).join(' ');
 function divOrg(){const people=[],KM={};const mk=(nombre,cargo,jefe)=>{const o={id:'o'+people.length,nombre,cargo,jefe,hl:false};people.push(o);return o};
@@ -392,7 +392,7 @@ function divOrg(){const people=[],KM={};const mk=(nombre,cargo,jefe)=>{const o={
   let head;const b=ORGBASE[L1.nombre];if(b){add(b,root.id);head=branch[0]}else{head=mk(L1.responsable||'Por definir','Responsable '+L1.nombre,root.id);branch.push(head)}
   KM['p'+L1.id]=head.id;
   kidsOf(L1.id).forEach(sp=>{let ow=null;
-   if(sp.responsable)ow=branch.find(o=>o.nombre&&nameKey(o.nombre)===nameKey(sp.responsable));
+   if(sp.responsable){const q=o=>o.nombre&&nameKey(o.nombre)===nameKey(sp.responsable);ow=branch.find(q)||people.find(q)}
    if(!ow)ow=branch.find(o=>deacc(o.cargo).includes(deacc(sp.nombre)));
    if(!ow&&!sp.responsable)ow=head;
    if(!ow){ow=mk(sp.responsable,'Responsable '+sp.nombre,head.id);branch.push(ow)}
