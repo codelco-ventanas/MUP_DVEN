@@ -277,6 +277,15 @@ header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{h
 }
 .kr{align-items:stretch}.kr textarea,.kr .rtx{resize:none!important;overflow:hidden!important;field-sizing:fixed!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important}
 @media(min-width:1000px){.gdu{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)!important}}
+.xsh{flex-wrap:wrap;gap:8px 10px}
+.aqb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 11px;margin-left:12px;width:min(300px,100%);border:1px solid #d6dde0;border-radius:999px;background:#fff}
+.aqb:focus-within{border-color:#0098AA;box-shadow:0 0 0 2px rgba(0,152,170,.18)}
+.aqb svg{width:15px;height:15px;flex:none;fill:none;stroke:#5f7380;stroke-width:2;stroke-linecap:round}
+.aqb input{flex:1;min-width:0;border:0!important;outline:0!important;background:none!important;padding:0!important;height:26px;font:500 12px Montserrat;color:#1d2b34;box-shadow:none!important}
+.aqb button{border:0;background:none;color:#5f7380;font-size:12px;width:22px;height:22px;border-radius:50%;cursor:pointer;flex:none}.aqb button:hover{background:#eef3f4;color:#1d2b34}.aqb button[hidden]{display:none}
+.aqn{font:600 11.5px Montserrat;color:#0b7f8d}.aqn:empty{display:none}
+mark.aqm{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
+.aq0{text-align:center!important;padding:22px!important}
 </style>
 </head>
 <body>
@@ -301,7 +310,7 @@ header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{h
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798027709"></script>
+<script src="./mpx.js?v=1798028170"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -490,36 +499,56 @@ function actTree(){return actGroups().map(g=>{const gens=[],gm={};
  g.rows.forEach(a=>{const gk='a'+hk(a.agid+'|'+norm(a.ag));let G=gm[gk];if(!G){G=gm[gk]={key:gk,agid:a.agid,ag:a.ag||'',sub:a._sub||'',esps:[],em:{}};gens.push(G)}
   const ek='e'+hk(a.agid+'|'+norm(a.ag)+'|'+norm(a.esp));let E=G.em[ek];if(!E){E=G.em[ek]={key:ek,agid:a.agid,ag:a.ag||'',esp:a.esp||'',rows:[],gen:G};G.esps.push(E)}E.rows.push(a)});
  return{...g,gens}})}
-function vAct(){const T=actTree();KX={};let body='';
+/* Buscador de actividades y tareas (sin distinguir tildes ni mayúsculas; deben estar todas las palabras) */
+let AQ='',AQT=new Set(),AQALL=null;
+const aqF=t=>[...String(t||'')].map(c=>{const d=c.normalize('NFD')[0].toLowerCase();return d.length===c.length?d:c}).join('');
+const AQST=new Set('a al ante con de del e el en la las lo los o para por que se sin su sus u un una y'.split(' '));
+const aqW=()=>{const w=aqF(AQ).split(/\s+/).filter(Boolean),k=w.filter(x=>!AQST.has(x));return k.length?k:w};
+const aqClear=()=>{AQ='';AQT=new Set();AQALL=null};
+function aqMark(t){const W=aqW();t=String(t==null?'':t);if(!W.length)return esc(t);const f=aqF(t),on=new Uint8Array(t.length);
+ W.forEach(w=>{for(let i=f.indexOf(w);i>=0;i=f.indexOf(w,i+w.length))on.fill(1,i,i+w.length)});
+ let o='';for(let i=0;i<t.length;){let j=i;while(j<t.length&&on[j]===on[i])j++;o+=on[i]?`<mark class="aqm">${esc(t.slice(i,j))}</mark>`:esc(t.slice(i,j));i=j}return o}
+function aqTree(T){const W=aqW(),all=x=>W.every(w=>x.includes(w)),some=x=>W.some(w=>x.includes(w));let nt=0,na=0;
+ const R=T.map(g=>{const gens=[];g.gens.forEach((G,gx)=>{const fg=aqF(G.ag),gm=all(fg),esps=[];
+   G.esps.forEach(E=>{const fe=aqF(E.esp),em=!!E.esp&&(all(fe)||(some(fe)&&all(fg+' '+fe)));
+    const hit=E.rows.filter(a=>{const ft=aqF(a.tarea);return !!a.tarea&&(all(ft)||(some(ft)&&all(fg+' '+fe+' '+ft)))});
+    const keep=E.rows.filter(a=>em||hit.includes(a)||EDA.has(a.id));nt+=hit.length;if(em)na++;
+    if(keep.length||em||EDN.has(E.key))esps.push({...E,_o:E,rows:keep})});
+   if(gm)na++;
+   if(esps.length||gm||EDN.has(G.key))gens.push({...G,_o:G,_x:gx,_only:!esps.length,esps:esps.length?esps:G.esps.map(E=>({...E,_o:E}))})});
+  return{...g,gens,rows:gens.flatMap(G=>G._only?[]:G.esps.flatMap(E=>E.rows))}}).filter(g=>g.gens.length);
+ return{T:R,nt,na}}
+function vAct(){const T0=actTree(),QF=aqW().length>0,QR=QF?aqTree(T0):null,T=QF?QR.T:T0;KX={};let body='';
+ const isOp=(k,def)=>QF?((AQALL===null?def:AQALL)!==AQT.has(k)):OPG.has(k);
  const n=v=>v===''||v==null?'':esc(v),ds=a=>['m','f','nb'].reduce((t,y)=>t+(+a[y]||0),0);
  const btns=(a,i,ed)=>`<div class="xb">${ed?`<button class="ib ok" data-okact="${a.id}" title="Listo" type="button">✓</button>`:`<button class="ib" data-edact="${a.id}" title="Editar" type="button">✎</button>`}<button class="ib" data-dup="${i}" title="Duplicar" type="button">⧉</button><button class="ib del" data-rm="actividades" data-i="${i}" title="Eliminar" type="button">✕</button></div>`;
  const numI=(i,f,a)=>`<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" data-num="1" data-k="actividades.${i}.${f}" value="${esc(a[f])}">`;
  const task=a=>{const dot=ds(a);
-  if(a._inh)return `<td>${n(a.tarea)}</td><td class="c">${n(a.rnr)}</td><td>${n(a.cargo)}</td><td>${n(a.lugar)}</td><td class="xdo">${dot||''}</td><td class="c">${n(a.m)}</td><td class="c">${n(a.f)}</td><td class="c">${n(a.nb)}</td><td>${fromTag(a.from)}</td>`;
+  if(a._inh)return `<td>${aqMark(a.tarea)}</td><td class="c">${n(a.rnr)}</td><td>${n(a.cargo)}</td><td>${n(a.lugar)}</td><td class="xdo">${dot||''}</td><td class="c">${n(a.m)}</td><td class="c">${n(a.f)}</td><td class="c">${n(a.nb)}</td><td>${fromTag(a.from)}</td>`;
   const i=a._i;
-  if(!EDA.has(a.id))return `<td>${n(a.tarea)}</td><td class="c">${n(a.rnr)}</td><td>${n(a.cargo)}</td><td>${n(a.lugar)}</td><td class="xdo" data-di="${i}">${dot||''}</td><td class="c">${n(a.m)}</td><td class="c">${n(a.f)}</td><td class="c">${n(a.nb)}</td><td>${btns(a,i,false)}</td>`;
+  if(!EDA.has(a.id))return `<td>${aqMark(a.tarea)}</td><td class="c">${n(a.rnr)}</td><td>${n(a.cargo)}</td><td>${n(a.lugar)}</td><td class="xdo" data-di="${i}">${dot||''}</td><td class="c">${n(a.m)}</td><td class="c">${n(a.f)}</td><td class="c">${n(a.nb)}</td><td>${btns(a,i,false)}</td>`;
   return `<td>${ta(`actividades.${i}.tarea`,'Tarea: verbo en infinitivo + qué se hace')}</td><td><select data-k="actividades.${i}.rnr"><option value=""></option><option${a.rnr==='R'?' selected':''}>R</option><option${a.rnr==='NR'?' selected':''}>NR</option></select></td><td>${ta(`actividades.${i}.cargo`,'Cargo ejecutor')}</td><td>${ta(`actividades.${i}.lugar`,'Lugar específico')}</td><td class="xdo" data-di="${i}">${dot||''}</td><td>${numI(i,'m',a)}</td><td>${numI(i,'f',a)}</td><td>${numI(i,'nb',a)}</td><td>${btns(a,i,true)}</td>`};
  const trc=a=>a._inh?'inh':EDA.has(a.id)?'edr':'ro';
  const nameBox=(X,txt,ph)=>EDN.has(X.key)?`<textarea data-rn="${X.key}" rows="2" placeholder="${ph}">${esc(txt)}</textarea>`:'';
  const ctl=(X,kind,canAdd,own)=>`<div class="xmb">${canAdd}${own?(EDN.has(X.key)?`<button class="ib ok" data-okrn="${X.key}" title="Listo" type="button">✓</button>`:`<button class="ib" data-rnm="${X.key}" title="Cambiar nombre" type="button">✎</button>`)+`<button class="ib del" data-rmx="${X.key}" title="Eliminar actividad ${kind} y su contenido" type="button">✕</button>`:''}</div>`;
  const inl=(t,id,ph,label,cs,extra)=>ADD&&ADD.inline&&ADD.type===t&&(t==='ag'?ADD.agid:ADD.gk)===id?`<td colspan="${cs}" class="xend"><div class="xin"><input type="hidden" id="nwsel" value="${id}"><input type="text" id="nwname" autocomplete="off" placeholder="${ph}"><button class="xmini xok" type="button" data-nwok>Agregar</button><button class="xmini xno" type="button" data-nwx>Cancelar</button></div></td>`:`<td colspan="${cs}" class="xend">${extra||''}<button class="xadd2" type="button" data-addi="${t}" data-id="${id}">${label}</button></td>`;
- T.forEach(g=>{const open=OPG.has(g.key),nt=g.rows.filter(a=>a._inh||!blankRow(a)).length,tot=g.rows.reduce((t,a)=>t+ds(a),0);
-  body+=`<tr class="xg${open?' op':''}"><td colspan="12"><div class="xgb"><button type="button" class="xgt" data-colg="${g.key}" aria-expanded="${open}"><span class="xch">${open?'▾':'▸'}</span><span class="xsp">SP${g.k}</span><span class="xgn">${esc(g.label)}</span><span class="xgc">${g.gens.length} act. genérica(s) · ${nt} tarea(s)${tot?` · dotación ${tot}`:''}</span></button></div></td></tr>`;
+ T.forEach(g=>{const open=isOp(g.key,true),nt=g.rows.filter(a=>a._inh||!blankRow(a)).length,tot=g.rows.reduce((t,a)=>t+ds(a),0);
+  body+=`<tr class="xg${open?' op':''}"><td colspan="12"><div class="xgb"><button type="button" class="xgt" data-colg="${g.key}" aria-expanded="${open}"><span class="xch">${open?'▾':'▸'}</span><span class="xsp">SP${g.k}</span><span class="xgn">${esc(g.label)}</span><span class="xgc">${QF?`${g.gens.length} act. genérica(s) con resultados`:`${g.gens.length} act. genérica(s) · ${nt} tarea(s)${tot?` · dotación ${tot}`:''}`}</span></button></div></td></tr>`;
   if(!open)return;
-  const endG=()=>{if(g.add)body+=`<tr class="xer">${inl('ag',g.add,'Nombre de la nueva actividad genérica','+ Agregar actividad genérica',12,g.gens.length?'':'<span class="xemp">Sin actividades genéricas.</span>')}</tr>`};
+  const endG=()=>{if(g.add&&!QF)body+=`<tr class="xer">${inl('ag',g.add,'Nombre de la nueva actividad genérica','+ Agregar actividad genérica',12,g.gens.length?'':'<span class="xemp">Sin actividades genéricas.</span>')}</tr>`};
   if(!g.gens.length){if(g.add)endG();else body+=`<tr class="xgr"><td colspan="12" class="xsm">Sin actividades genéricas.</td></tr>`;return}
-  g.gens.forEach((G,x)=>{KX[G.key]=G;const code='SP.'+g.k+'.'+(x+1),own=G.esps.some(E=>E.rows.some(a=>!a._inh)),gop=OPG.has(G.key);
+  g.gens.forEach((G,x)=>{const Go=G._o||G;KX[G.key]=Go;const code='SP.'+g.k+'.'+((G._x==null?x:G._x)+1),own=Go.esps.some(E=>E.rows.some(a=>!a._inh)),gop=isOp(G.key,!G._only);
    const isPh=E=>E.esp===''&&visRows(E).length===0,real=G.esps.filter(E=>!isPh(E)),all=G.esps.flatMap(E=>E.rows),gt=all.filter(a=>a._inh||!blankRow(a)).length,gd=all.reduce((t,a)=>t+ds(a),0);
-   const agCell=rs=>`<td class="xgen"${rs>1?` rowspan="${rs}"`:''}>${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg" data-colg="${G.key}" aria-expanded="${gop}"><span class="xch2">${gop?'▾':'▸'}</span><span>${n(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}${ctl(G,'genérica','',own)}</td>`;
+   const agCell=rs=>`<td class="xgen"${rs>1?` rowspan="${rs}"`:''}>${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg" data-colg="${G.key}" aria-expanded="${gop}"><span class="xch2">${gop?'▾':'▸'}</span><span>${aqMark(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}${ctl(G,'genérica','',own)}</td>`;
    const codeCell=rs=>`<td class="xna"${rs>1?` rowspan="${rs}"`:''}>${code}</td>`;
-   const ed1=own&&g.add;
-   if(!gop){body+=`<tr class="xgr xg1">${codeCell(1)}<td colspan="11" class="xgen xgen1"><div class="xg1b">${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg xtg1" data-colg="${G.key}" aria-expanded="false" title="${esc(G.ag)}"><span class="xch2">▸</span><span>${n(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}<span class="xg1s">${real.length} act. específica(s) · ${gt} tarea(s)${gd?` · dotación ${gd}`:''}</span>${ctl(G,'genérica','',own)}</div></td></tr>`;return}
-   const span=E=>isPh(E)?0:!OPG.has(E.key)?1:visRows(E).length+(eAdd(E)?1:0)||1,eAdd=E=>ed1&&E.rows.some(a=>!a._inh),R=G.esps.reduce((t,E)=>t+span(E),0)+(ed1?1:0)||1;
+   const ed1=own&&g.add&&!QF;
+   if(!gop){body+=`<tr class="xgr xg1">${codeCell(1)}<td colspan="11" class="xgen xgen1"><div class="xg1b">${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg xtg1" data-colg="${G.key}" aria-expanded="false" title="${esc(G.ag)}"><span class="xch2">▸</span><span>${aqMark(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}<span class="xg1s">${real.length} act. específica(s) · ${gt} tarea(s)${gd?` · dotación ${gd}`:''}</span>${ctl(G,'genérica','',own)}</div></td></tr>`;return}
+   const span=E=>isPh(E)?0:!isOp(E.key,true)?1:visRows(E).length+(eAdd(E)?1:0)||1,eAdd=E=>ed1&&E.rows.some(a=>!a._inh),R=G.esps.reduce((t,E)=>t+span(E),0)+(ed1?1:0)||1;
    let first=true;const lead=()=>{if(!first)return'';first=false;return codeCell(R)+agCell(R)};
-   G.esps.forEach(E=>{KX[E.key]=E;const V=visRows(E);
+   G.esps.forEach(E=>{const Eo=E._o||E;KX[E.key]=Eo;const V=visRows(E);
     if(isPh(E))return;
-    const eop=OPG.has(E.key),eown=E.rows.some(a=>!a._inh),et=V.filter(a=>a._inh||!blankRow(a)).length,ed=E.rows.reduce((t,a)=>t+ds(a),0);
-    const espCell=rs=>`<td class="xesp"${rs>1?` rowspan="${rs}"`:''}>${nameBox(E,E.esp,'Nombre de la actividad específica')||`<button type="button" class="xtg" data-colg="${E.key}" aria-expanded="${eop}"><span class="xch2">${eop?'▾':'▸'}</span><span>${E.esp?n(E.esp):'<i>(sin actividad específica)</i>'}</span></button>`}${ctl(E,'específica','',eown)}</td>`;
+    const eop=isOp(E.key,true),eown=Eo.rows.some(a=>!a._inh),et=V.filter(a=>a._inh||!blankRow(a)).length,ed=E.rows.reduce((t,a)=>t+ds(a),0);
+    const espCell=rs=>`<td class="xesp"${rs>1?` rowspan="${rs}"`:''}>${nameBox(E,E.esp,'Nombre de la actividad específica')||`<button type="button" class="xtg" data-colg="${E.key}" aria-expanded="${eop}"><span class="xch2">${eop?'▾':'▸'}</span><span>${E.esp?aqMark(E.esp):'<i>(sin actividad específica)</i>'}</span></button>`}${ctl(E,'específica','',eown)}</td>`;
     if(!eop){body+=`<tr class="xgr">${lead()}${espCell(1)}<td colspan="9" class="xsm xsmc" data-colg="${E.key}" title="Ver tareas">${et} tarea(s)${ed?` · dotación ${ed}`:''}</td></tr>`;return}
     const ea=eAdd(E),endT=`<td colspan="9" class="xend">${V.length?'':'<span class="xemp">Sin tareas.</span>'}<button class="xadd2" type="button" data-addt="${E.key}">+ Agregar tarea</button></td>`;
     if(!V.length){body+=`<tr class="${ea?'xer':'xgr'}">${lead()}${espCell(1)}${ea?endT:'<td colspan="9" class="xsm">Sin tareas.</td>'}</tr>`;return}
@@ -532,12 +561,13 @@ function vAct(){const T=actTree();KX={};let body='';
    panel=`<div class="xadd"><b>Nueva actividad genérica</b><label>Subproceso<select id="nwsel">${opts}</select></label><label class="gr">Nombre de la actividad genérica<input type="text" id="nwname" autocomplete="off" placeholder="Ej.: Planificación anual de seguridad"></label><button class="btn pri" type="button" data-nwok>Agregar</button><button class="btn" type="button" data-nwx>Cancelar</button></div>`}
   else{const opts=T.filter(g=>g.add&&g.gens.length).map(g=>`<optgroup label="SP${g.k} · ${esc(g.label)}">${g.gens.map((G,x)=>`<option value="${G.key}"${G.key===ADD.gk?' selected':''}>SP.${g.k}.${x+1} · ${esc(G.ag)}</option>`).join('')}</optgroup>`).join('');
    panel=`<div class="xadd"><b>Nueva actividad específica</b><label>Dentro de la actividad genérica<select id="nwsel">${opts}</select></label><label class="gr">Nombre de la actividad específica<input type="text" id="nwname" autocomplete="off" placeholder="Ej.: Programa Anual de Seguridad divisional"></label><button class="btn pri" type="button" data-nwok>Agregar</button><button class="btn" type="button" data-nwx>Cancelar</button></div>`}}
- const G=T,canAdd=T.some(g=>g.add),anyGen=T.some(g=>g.add&&g.gens.length);
+ if(QF&&!T.length)body=`<tr class="xgr"><td colspan="12" class="xsm aq0">Ninguna actividad ni tarea contiene «${esc(AQ.trim())}».</td></tr>`;
+ const G=T,canAdd=T0.some(g=>g.add),anyGen=T.some(g=>g.add&&g.gens.length);
  const orf=orphans();let ohtml='';
  if(orf.length){const opts=META.scope.flatMap(sp=>sp.ags.map(a=>`<option value="${a.id}">${esc(a.label)}</option>`)).join('');
   ohtml=`<div class="err" style="margin-top:10px">Hay ${orf.length} tarea(s) sin subproceso del MUP. Asígnalas: ${orf.map(a=>`<div style="margin-top:6px"><select data-reasig="${a._i}"><option value="">Asignar a…</option>${opts}</select> ${esc(a.ag)} · ${esc(a.tarea)}</div>`).join('')}</div>`}
  const allo=G.length&&G.every(g=>OPG.has(g.key));
- return `<div class="sec xsec"><div class="sh xsh">E.&nbsp; EQUIPO EJECUTOR DEL PROCESO<span style="margin-left:auto;display:flex;gap:6px">${canAdd?`<button class="mini xpri" data-addp="ag" type="button">+ Actividad genérica</button>`:''}<button class="mini" data-colall="1" type="button">Desplegar todos</button><button class="mini" data-colall="0" type="button">Contraer todos</button></span></div><div class="sb xsb">${panel}${INH.acts.length?`<p class="note">${META.kind==='ag'?'Las filas grises vienen del mapa del proceso '+esc(LBL[META.SPn.id]||'')+' y se actualizan automáticamente; para modificarlas, edítalas en ese mapa.':'Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.'}</p>`:''}
+ return `<div class="sec xsec"><div class="sh xsh">E.&nbsp; EQUIPO EJECUTOR DEL PROCESO<span class="aqb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="aq" autocomplete="off" spellcheck="false" placeholder="Buscar en actividades y tareas" aria-label="Buscar en actividades y tareas" value="${esc(AQ)}"><button type="button" data-aqx title="Limpiar búsqueda" aria-label="Limpiar búsqueda"${AQ?'':' hidden'}>✕</button></span><span class="aqn" aria-live="polite">${QF?`${QR.nt} tarea${QR.nt===1?'':'s'} · ${QR.na} actividad${QR.na===1?'':'es'}`:''}</span><span style="margin-left:auto;display:flex;gap:6px">${canAdd?`<button class="mini xpri" data-addp="ag" type="button">+ Actividad genérica</button>`:''}<button class="mini" data-colall="1" type="button">Desplegar todos</button><button class="mini" data-colall="0" type="button">Contraer todos</button></span></div><div class="sb xsb">${panel}${INH.acts.length?`<p class="note">${META.kind==='ag'?'Las filas grises vienen del mapa del proceso '+esc(LBL[META.SPn.id]||'')+' y se actualizan automáticamente; para modificarlas, edítalas en ese mapa.':'Las filas grises vienen de los mapas de niveles inferiores y se actualizan automáticamente.'}</p>`:''}
  <table class="x"><colgroup><col style="width:7.5%"><col style="width:12%"><col style="width:14.5%"><col style="width:21%"><col style="width:4%"><col style="width:11.5%"><col style="width:10.5%"><col style="width:4.8%"><col style="width:3.1%"><col style="width:3.1%"><col style="width:3.2%"><col style="width:4.6%"></colgroup>
  <thead><tr><th rowspan="2">N° actividad genérica</th><th rowspan="2">Actividad genérica</th><th colspan="2">Actividad específica y tareas</th><th rowspan="2">R / NR</th><th rowspan="2">Cargo ejecutor de la actividad</th><th rowspan="2">Lugar específico de la actividad</th><th colspan="4" class="xor">N° personas trabajadoras e identidad SG</th><th rowspan="2" class="xac"></th></tr>
  <tr><th>Actividad específica</th><th>Tarea</th><th class="xam">Dotación</th><th class="xam">M</th><th class="xam">F</th><th class="xam">NB</th></tr></thead><tbody>${body}</tbody></table>${ohtml}</div></div>
@@ -581,6 +611,8 @@ document.addEventListener('pointerup',()=>{if(!DR)return;const d=DR;DR=null;d.g.
 
 const VIEWS={mapa:vMapa,act:vAct,kpi:vKpi,casa:vCasa,org:vOrg};
 function render(){const y=scrollY;$('#main').innerHTML=VIEWS[TAB]();{const b0=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0);document.querySelectorAll('.rhd').forEach(h=>h.style.top=Math.max(0,b0)+'px')}const r1=document.querySelector('.x thead tr');if(r1){const base=($('.bar').getBoundingClientRect().height||0)+($('#tabs').getBoundingClientRect().height||0)+(getComputedStyle($('.bar')).position==='sticky'?0:-9999);const top=Math.max(0,base);r1.querySelectorAll('th').forEach(t=>t.style.top=top+'px');const h=r1.getBoundingClientRect().height;document.querySelectorAll('.x thead tr:nth-child(2) th').forEach(t=>t.style.top=(top+h)+'px')}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));if(TAB==='org')drawOrg();fitKpi();window.scrollTo(0,y)}
+let _aqt=0;document.addEventListener('input',e=>{if(e.target.id!=='aq')return;const v=e.target.value;clearTimeout(_aqt);_aqt=setTimeout(()=>{if(TAB!=='act')return;AQ=v;AQT=new Set();AQALL=null;const q0=$('#aq'),c=q0?q0.selectionStart:v.length,live=q0?q0.value:v;AQ=live;render();const q=$('#aq');if(q){q.focus({preventScroll:true});try{q.setSelectionRange(c,c)}catch(_){}}},160)});
+document.addEventListener('keydown',e=>{if(e.target.id!=='aq')return;if(e.key==='Escape'){e.preventDefault();aqClear();render();const q=$('#aq');if(q)q.focus({preventScroll:true})}});
 /* KPI: todos los cuadros con la misma altura, la del texto más largo */
 function fitKpi(){const B=[...document.querySelectorAll('.kr textarea,.kr .rtx')];if(!B.length)return;
  B.forEach(b=>{b.style.setProperty('height','0px','important')});
@@ -617,7 +649,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,td[data-c
   if(b.dataset.rm==='actividades'){const r=a[i],sib=a.filter(x=>x!==r&&x.agid===r.agid&&norm(x.ag)===norm(r.ag)&&norm(x.esp)===norm(r.esp));if(!sib.length){Object.assign(r,{tarea:'',rnr:'',cargo:'',lugar:'',m:'',f:'',nb:''});EDA.delete(r.id);setDirty(true);render();return}}
   a.splice(i,1);setDirty(true);render();return}
  if(b.dataset.mv){const a=D[b.dataset.mv],i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setDirty(true);render();return}
- if(b.dataset.addp){ADD={type:b.dataset.addp,agid:b.dataset.agid||(ADD&&ADD.agid),gk:b.dataset.gk||(ADD&&ADD.gk)};render();const x=$('#nwname');if(x){x.closest('.xadd').scrollIntoView({block:'center'});x.focus({preventScroll:true})}return}
+ if(b.dataset.aqx!==undefined){aqClear();render();const q=$('#aq');if(q)q.focus({preventScroll:true});return}
+ if(b.dataset.addp){aqClear();ADD={type:b.dataset.addp,agid:b.dataset.agid||(ADD&&ADD.agid),gk:b.dataset.gk||(ADD&&ADD.gk)};render();const x=$('#nwname');if(x){x.closest('.xadd').scrollIntoView({block:'center'});x.focus({preventScroll:true})}return}
  if(b.dataset.addi){const t=b.dataset.addi,id=b.dataset.id;ADD=t==='ag'?{type:'ag',agid:id,inline:1}:{type:'esp',gk:id,inline:1};render();const x=$('#nwname');if(x)x.focus();return}
  if(b.dataset.nwx!==undefined){ADD=null;render();return}
  if(b.dataset.nwok!==undefined){const nm=$('#nwname'),v=nm.value.trim(),sv=$('#nwsel').value;if(!v||!sv){nm.classList.add('bad');nm.focus();return}
@@ -642,7 +675,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,td[data-c
   if(!isG&&!D.actividades.some(a=>a.agid===X.agid&&norm(a.ag)===norm(X.ag))){D.actividades.push(newRow(X.agid,X.ag,''))}
   setDirty(true);render();return}
  if(b.dataset.dup!==undefined){const i=+b.dataset.dup,nw={...D.actividades[i],id:uid(),tarea:''};D.actividades.splice(i+1,0,nw);EDA.add(nw.id);setDirty(true);render();return}
+ if(b.dataset.colg&&aqW().length){const k=b.dataset.colg;AQT.has(k)?AQT.delete(k):AQT.add(k);render();return}
  if(b.dataset.colg){const k=b.dataset.colg,X=KX[k];if(OPG.has(k))OPG.delete(k);else{OPG.add(k);if(X&&X.esps)X.esps.forEach(E=>OPG.add(E.key))}render();return}
+ if(b.dataset.colall!==undefined&&aqW().length){AQALL=b.dataset.colall==='1';AQT=new Set();render();return}
  if(b.dataset.colall!==undefined){if(b.dataset.colall==='1'){actTree().forEach(g=>{OPG.add(g.key);g.gens.forEach(G=>{OPG.add(G.key);G.esps.forEach(E=>OPG.add(E.key))})})}else OPG.clear();render();return}
  if(b.dataset.edact){EDA.add(b.dataset.edact);render();return}
  if(b.dataset.okact){EDA.delete(b.dataset.okact);render();return}
