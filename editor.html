@@ -276,6 +276,7 @@ header.bar #ttl{font-size:15px}
 header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{height:28px}
 }
 .kr{align-items:stretch}.kr textarea,.kr .rtx{resize:none!important;overflow:hidden!important;field-sizing:fixed!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important}
+@media(min-width:1000px){.gdu{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)!important}}
 </style>
 </head>
 <body>
@@ -300,7 +301,7 @@ header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{h
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798026810"></script>
+<script src="./mpx.js?v=1798027203"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -362,11 +363,11 @@ function habDefault(){const k=META.kind,pm=p=>HABP[deacc(p.nombre)]||(P.find(x=>
  const v=pm(META.SPn);return v?[v]:[]}
 const habL1=()=>{const r=P.find(x=>x.nivel===0);return kidsOf(r.id).filter(x=>x.banda!=='cv')};
 const habSel=()=>META.L1.banda==='cv'?[]:[META.L1.id];
-/* Cargo del dueño, cuando el área lo definió (vale para el proceso y sus subprocesos) */
-const DUENOC={'94639587-8161-47e2-94ee-5f68f3cc564c':'Director/a de Estrategia, Inversiones y Control de Gestión'};
+/* Cargo del responsable según el organigrama de la División; se muestra como «Cargo · Nombre» en todos los mapas */
+function cargoDe(pr){const k=nameKey(pr.responsable);let c='';const f=arr=>arr.forEach(([n,g,h])=>{if(!c&&n&&nameKey(n)===k)c=g;if(h)f(h)});Object.values(ORGBASE).forEach(f);return c}
 function locked(){const parts=[NUM[META.L1.id],META.SPn&&NUM[META.SPn.id],META.AGn&&NUM['s'+META.AGn.id]].filter(Boolean);
  const pr=META.kind==='p1'?META.L1:META.SPn;
- return{nombre:META.kind==='p1'?LBL[pr.id]:LBL[pr.id],dueno:[DUENOC[pr.id],pr.responsable].filter(Boolean).join(' · '),codigo:'DVEN-MP-'+parts.join('-'),centro:'División Ventanas',version:'0'}}
+ return{nombre:META.kind==='p1'?LBL[pr.id]:LBL[pr.id],dueno:[pr.responsable&&cargoDe(pr),pr.responsable].filter(Boolean).join(' · '),codigo:'DVEN-MP-'+parts.join('-'),centro:'División Ventanas',version:'0'}}
 function defaults(){const k=META.kind;
  return{v:3,header:{area:'',version:'0',gerencia:META.L1.nombre,superintendencia:META.SPn?META.SPn.nombre:'',fecha:new Date().toISOString().slice(0,10),objetivo:''},
  macro:{todos:false,sel:MACROS.map((_,i)=>i===5)},entradas:[],salidas:[],actividades:[],
@@ -380,6 +381,8 @@ const ORGBASE={
  'Administración':[['Fabiola Araya Rodríguez','Gerenta de Administración',[['Susana Altamirano Norambuena','Ing. Jefe Calidad y Contabilidad Metalúrgica'],['Alberto Godoy Bautista','Director Servicios y Logística',[['Fernanda Badilla C.','Ingeniero Servicios'],['Patricio Carvajal V.','Ingeniero Servicios'],['Daphne Escobar B.','Ingeniero Servicios'],['Sebastián Muñoz','Ingeniero Jefe Logística']]],['Caterina Barbieri Bastias','Directora de Estrategia, Inversiones y Control de Gestión',[['Constanza Lombardo C.','Ingeniero Experto'],['Javier Illanes P.','Ingeniero Experto']]],['María Fernanda Pérez Retamal','Directora de Abastecimiento',[['Waldo Salas W.','Ingeniero Experto'],['Milena Pulgar M.','Ingeniero Materiales']]],['Ivonne Valdebenito Figueroa','Directora de Riesgo y Control'],['Nicole Inostroza F.','Directora Excelencia Operacional']]]],
  'Operaciones':[['David Ruíz Pérez','Superintendente de Operaciones',[['Mario Baeza Vergara','Ingeniero Jefe Electrorefinación y PTPRRC'],['Camilo Urrutia','Ingeniero Jefe Procesos'],['Diego Riquelme Toledo','Ingeniero Jefe Refino a Fuego y Productos Metalúrgicos']]]],
  'Sustentabilidad y Asuntos Externos':[['Marcela Pantoja Camus','Gerenta de Sustentabilidad y Asuntos Externos',[['Michelle Ureta Aguilera','Directora de Gestión Comunitaria'],['María Teresa Cortés','Directora de Ambiente y Territorio'],['Diego Valderrama Villarroel','Director de Comunicaciones']]]],
+ 'Gestión de Personas':[['Alejandra Palma Miranda','Directora de Gestión de Personas',[['Carolina Lizana','Responsable Administración de Personas'],['Paola Saavedra','Jefa de Desarrollo de Personas'],['Andrea Retamales','Jefa de Relaciones Laborales']]]],
+ 'Consejería Jurídica':[['Felipe Sánchez Fuenzalida','Gerente de Personas y Seguridad']],
  'Nuevos Negocios':[['Isabel Venegas Fuentes','Directora de Nuevos Negocios']]};
 const deacc=t=>norm(t).normalize('NFD').replace(/[̀-ͯ]/g,'');
 const nameKey=t=>deacc(t).split(' ').filter(Boolean).slice(0,2).join(' ');
@@ -464,7 +467,7 @@ function vMapa(){const L=locked(),I=INH;
  return `<div class="sec"><div class="sh">ENCABEZADO</div><div class="sb grid g3">${fld('Área / Sigla',inp('header.area','Ej.: Seguridad / DSSO DVEN'))}${lk('Código de documento',L.codigo,'Código preestablecido: MP-DVEN-N° proceso-N° subproceso')}${lk('Versión','0','Todos los mapas están en versión 0')}</div></div>
  <div class="sec"><div class="sh">A.1&nbsp; MACROPROCESO CADENA DE VALOR <small>— Para todos los mapas de la División corresponde a Fundición, Refinería y Tostación</small></div><div class="sb"><div class="mac lockd">${MACROS.map((m,i)=>`<label class="${i===5?'on':''}"><input type="checkbox" disabled ${i===5?'checked':''}>${esc(m)}</label>`).join('')}</div></div></div>
  <div class="sec"><div class="sh">A.2&nbsp; MACROPROCESO HABILITADOR <small>— ${META.L1.banda==='cv'?'No aplica: el proceso pertenece a la cadena de valor':'Corresponde al macroproceso habilitador de la División al que pertenece el proceso'}</small></div><div class="sb"><div class="mac lockd">${habL1().map(m=>{const on=habSel().includes(m.id);return `<label class="${on?'on':''}"><input type="checkbox" disabled ${on?'checked':''}>${NUM[m.id]}. ${esc(m.nombre)}</label>`}).join('')}</div></div></div>
- <div class="sec"><div class="sh">B. ANTECEDENTES GENERALES</div><div class="sb grid g4">${lk('Centro de trabajo',L.centro,'Igual para todos los mapas')}${fld('Gerencia',inp('header.gerencia'))}${fld('Superintendencia / Área',inp('header.superintendencia'))}${fld('Fecha de levantamiento / actualización',inp('header.fecha','','date'))}</div><div class="sb grid g2" style="padding-top:0">${lk('Nombre del proceso',L.nombre)}${lk('Dueño del proceso',L.dueno||'Por definir en el MUP','Responsable del proceso en el Mapa Único de Procesos')}</div></div>
+ <div class="sec"><div class="sh">B. ANTECEDENTES GENERALES</div><div class="sb grid g4">${lk('Centro de trabajo',L.centro,'Igual para todos los mapas')}${fld('Gerencia',inp('header.gerencia'))}${fld('Superintendencia / Área',inp('header.superintendencia'))}${fld('Fecha de levantamiento / actualización',inp('header.fecha','','date'))}</div><div class="sb grid g2 gdu" style="padding-top:0">${lk('Nombre del proceso',L.nombre)}${lk('Dueño del proceso',L.dueno||'Por definir en el MUP','Responsable del proceso en el Mapa Único de Procesos')}</div></div>
  <div class="sec"><div class="sh">C. OBJETIVO Y VALOR DEL PROCESO <small>— ¿Cuál es su razón de ser? · Producto o servicio que entrega</small></div><div class="sb">${ta('header.objetivo','Verbo en infinitivo + qué entrega + valor para el cliente (1 a 2 líneas)',2)}</div></div>
  <div class="sec"><div class="sh">D. ELEMENTOS DEL PROCESO</div><div class="sb"><div class="elem">
   <div class="col"><h4>Entradas <em>${D.entradas.length+I.entradas.length}</em></h4><div class="row re rhd"><span></span><b>Proceso de origen (proveedor)</b><b>Entrada: ¿qué activa el proceso?</b><span></span></div>${I.entradas.map((e,i)=>`<div class="row re inh"><span class="cd">E${i+1}</span>${rt(e.origen)}${rt(e.entrada)}${fromTag(e.from)}</div>`).join('')}
