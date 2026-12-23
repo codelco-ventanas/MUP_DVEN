@@ -311,7 +311,7 @@ mark.aqm{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798030362"></script>
+<script src="./mpx.js?v=1798030907"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -358,6 +358,7 @@ async function load(){
  const scope=sps.filter(sp=>!SPn||sp.id===SPn.id).map(sp=>({...sp,ags:sp.ags.filter(a=>!AGn||a.id===AGn.id)}));
  const boxes=kind==='p1'?sps.map(x=>({id:x.id,label:x.label})):subsOf(SPn.id).map(a=>({id:a.id,label:LBL['s'+a.id]}));
  META={n,kind,L1,SPn,AGn,root,num:NUM[key],label:LBL[key],sps,scope,boxes};
+ {const bk=$('#back');if(bk)bk.href='./#mup='+encodeURIComponent(n.id)}
  const tipo={p1:'Mapa del macroproceso',p2:'Mapa del proceso',ag:'Mapa del subproceso'}[kind];
  const crumbs=[LBL[L1.id],SPn&&LBL[SPn.id],AGn&&LBL['s'+AGn.id]].filter(Boolean);
  $('#crumb').textContent=tipo+' · '+crumbs.join(' › ');

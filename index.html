@@ -251,7 +251,7 @@ body.nosel,body.nosel *{user-select:none!important;-webkit-user-select:none!impo
 .tn2 .tnb>b{font:800 11.5px Montserrat;min-width:26px}.tn2.cvn .tnb>b{color:var(--t)}.tn2.apn .tnb>b{color:var(--a2)}
 .tn2 .tnm{flex:1;font:600 11.5px/1.25 Montserrat;color:var(--g)}
 .tcn{font:700 10px Montserrat;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:#fff}
-.tn2 .chv{width:14px;height:14px;transition:transform .2s}.tn2.op .chv{transform:rotate(90deg)}
+.tn2 .chv{width:14px;height:14px;transition:transform .2s}.tn2.op .chv{transform:rotate(90deg)}.tn1 .chv{width:15px;height:15px;flex:none;color:#0f7b85}.tn1.op .chv{transform:rotate(90deg)}
 .tn3{display:flex;align-items:flex-start;gap:7px;font:500 11px/1.3 Montserrat;color:var(--g);background:#f6f8f9;border:1px solid #e4e9eb;border-radius:6px;padding:3px 9px;max-width:380px}
 .tn3 .d{width:8px;height:8px;margin-top:3px}.tn3 b{color:var(--mut);font-weight:700;min-width:38px;flex:none}
 .tn3.pe{background:#fff;border-style:dashed;color:#7d878d}
@@ -668,7 +668,10 @@ const tst=document.getElementById('toast');let tt;
 function toast(m){tst.textContent=m;tst.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tst.classList.remove('on'),3500)}
 
 /* ===== Vista ===== */
-let V=location.hash==='#mup'?'mup':'home',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set(),MX=new Set(),MF={p:'',s:'',e:'all',q:''};
+let RET=(location.hash.match(/^#mup=(.+)$/)||[])[1]||null;/* mapa desde el que se vuelve */
+let V=/^#mup(=|$)/.test(location.hash)?'mup':'home',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set(),MX=new Set(),GX=new Set(),MF={p:'',s:'',e:'all',q:''};
+/* Al volver desde un mapa: solo su macroproceso, con sus procesos a la vista y los subprocesos del proceso de origen */
+function applyRet(){let id=RET;try{id=decodeURIComponent(RET)}catch(e){}const s=S.find(x=>x.id===id);let c=P.find(x=>x.id===(s?(s.proceso_id??s.proceso):id));if(!c||!c.nivel)return;RET=null;const g=c.nivel===1?c:P.find(x=>x.id===c.padre_id);if(!g)return;GX.clear();MX.clear();GX.add(g.id);if(c.nivel===2)MX.add(c.id);MF.p=g.id;MF.s='';MF.q=''}
 if(V==='mup')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>';
 const rp=n=>{const w=n.responsable;const tip=w?`Responsable: <b>${esc(w)}</b>`:'Responsable por definir';return`<button type="button" class="rp${w?'':' nd'}" aria-label="${w?'Responsable: '+esc(w):'Responsable por definir'}">${ICON}<span class="tip" role="tooltip">${tip}</span></button>`};
@@ -702,6 +705,7 @@ const dialSVG=(pc,col)=>{let t='';const N=34;for(let i=0;i<N;i++){const a=(120+3
 const pcCol=pc=>pc>=100?'#0098AA':pc>=60?'#F4AA00':'#E55302',pcTxt=pc=>pc.toFixed(pc%1?1:0).replace('.',',');
 let render=function(){
  numerar();const r=root();if(!r){view.innerHTML='';return}
+ if(RET)applyRet();
  
  document.getElementById('hact').innerHTML=V==='mapa'?`<button type="button" class="cta lt sm" data-tab="val">Ver avance de validación<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:V==='val'?`<button type="button" class="cta ghost2 sm" data-tab="mapa"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Volver a Validación de procesos</button>`:'';
  document.querySelectorAll('.rail [data-tab]').forEach(a=>{const on=a.dataset.tab===V||(V==='val'&&a.dataset.tab==='mapa');a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -775,8 +779,8 @@ let render=function(){
   const sub=x=>`<div class="tb"><div class="tn3${x.validado?'':' pe'}" title="${esc(x.nombre)}">${vdot(x)}<b>${NUM['s'+x.id]}</b><span>${hl(x.nombre)}</span>${mpl(x)}</div></div>`;
   const proc=(c,cl)=>{let ss=subsOf(c.id);const sv=ss.filter(x=>x.validado).length,n=ss.length,o=isO(c);if(PV)ss=ss.filter(x=>!x.validado);if(Q)ss=ss.filter(qm);
    return`<div class="tb"><div class="tn2 ${cl}${c.validado?'':' pe'}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(c.id)}" aria-expanded="${o}" title="${esc(c.nombre)}">${vdot(c)}<b>${NUM[c.id]}</b><span class="tnm">${esc(c.nombre)}</span><span class="tcn" title="${sv} de ${n} subprocesos validados">${sv}/${n}</span>${n?chev:''}</button>${mpl(c)}${rp(c)}</div>${o&&ss.length?`<div class="tc t3">${ss.map(sub).join('')}</div>`:''}</div>`};
-  const mac=g=>{const cs=kidsOf(g.id),cv2=g.banda==='cv',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],v=it.filter(x=>x.validado).length,pc=it.length?Math.round(v/it.length*100):0,cl=cv2?'cvn':'apn',ks=procsOf(g);
-   return`<div class="tb"><div class="tn1 ${cl}"><span class="tk">${cv2?'Macroproceso de cadena de valor':'Macroproceso habilitador'}</span><button type="button" class="tnb" data-mxg="${esc(g.id)}" title="${esc(g.nombre)} · ${cv2?'Macroproceso de cadena de valor':'Macroproceso habilitador'}"><span class="tnn">${NUM[g.id]}</span><span class="tnm">${esc(g.nombre)}</span></button>${mpl(g)}${rp(g)}</div>${ks.length?`<div class="tc t2">${ks.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
+  const mac=g=>{const cs=kidsOf(g.id),cv2=g.banda==='cv',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],cl=cv2?'cvn':'apn',go=GX.has(g.id)||Q,ks=go?procsOf(g):[];
+   return`<div class="tb"><div class="tn1 ${cl}${go?' op':''}"><span class="tk">${cv2?'Macroproceso de cadena de valor':'Macroproceso habilitador'}</span><button type="button" class="tnb" data-mxg="${esc(g.id)}" aria-expanded="${!!go}" title="${esc(g.nombre)} · ${cv2?'Macroproceso de cadena de valor':'Macroproceso habilitador'}"><span class="tnn">${NUM[g.id]}</span><span class="tnm">${esc(g.nombre)}</span>${cs.length?chev:''}</button>${mpl(g)}${rp(g)}</div>${ks.length?`<div class="tc t2">${ks.map(c=>proc(c,cl)).join('')}</div>`:''}</div>`};
   const vis=shownU.filter(g=>(!PV&&!Q)||procsOf(g).length);const nQ=Q?vis.flatMap(g=>procsOf(g)).flatMap(c=>subsOf(c.id)).filter(qm).length:0;
   const allL2=units.flatMap(g=>kidsOf(g.id)),allS=allL2.flatMap(c=>subsOf(c.id));
   const optP=units.map(g=>`<option value="${esc(g.id)}"${MF.p===g.id?' selected':''}>${NUM[g.id]} · ${esc(g.nombre)}</option>`).join('');
@@ -827,8 +831,8 @@ async function act(a,el){
 }
 let MQT=null;document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('[data-mq]'))return;clearTimeout(MQT);MQT=setTimeout(()=>{MF.q=t.value;const pos=t.selectionStart;render();const n=document.querySelector('[data-mq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},180)});
 document.addEventListener('change',e=>{const sl=e.target.closest('[data-mf]');if(!sl)return;const k=sl.dataset.mf,v=sl.value;
- if(k==='p'){MF.p=v;if(MF.s){const c=P.find(x=>x.id===MF.s);if(!v||!c||c.padre_id!==v)MF.s=''}}
- else if(k==='s'){MF.s=v;if(v){const c=P.find(x=>x.id===v);if(c)MF.p=c.padre_id}}
+ if(k==='p'){MF.p=v;if(v)GX.add(v);if(MF.s){const c=P.find(x=>x.id===MF.s);if(!v||!c||c.padre_id!==v)MF.s=''}}
+ else if(k==='s'){MF.s=v;if(v){const c=P.find(x=>x.id===v);if(c){MF.p=c.padre_id;GX.add(c.padre_id)}}}
  else MF.e=v;render()});
 function tipFit(e){const r=e.target.closest&&e.target.closest('.rp');if(!r)return;const t=r.querySelector('.tip');if(!t)return;t.classList.remove('la','up');
  const box=(r.closest('.frame')||document.body).getBoundingClientRect(),a=t.getBoundingClientRect();
@@ -842,17 +846,17 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.x'))return close();
  const f=e.target.closest('[data-f]');if(f){F=f.dataset.f;render();return}
  const gc=e.target.closest('[data-gocarga]');if(gc){e.preventDefault();e.stopPropagation();V='carga';render();const t=document.getElementById('cg-'+gc.dataset.gocarga);if(t){t.scrollIntoView({block:'start'});window.scrollBy(0,-130);t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1600)}else window.scrollTo(0,0);return}
- const gm=e.target.closest('[data-gomup]');if(gm){V='mup';MF.p=gm.dataset.gomup;MF.s='';F='all';render();window.scrollTo(0,0);return}
+ const gm=e.target.closest('[data-gomup]');if(gm){V='mup';MF.p=gm.dataset.gomup;GX.add(MF.p);MF.s='';F='all';render();window.scrollTo(0,0);return}
  const gv=e.target.closest('[data-goval]');if(gv){V='mapa';F='all';render();const t=document.querySelector(`.pc [data-open="${CSS.escape(gv.dataset.goval)}"]`);if(t){t.closest('.pc').scrollIntoView({block:'center'});t.closest('.pc').classList.add('flash');setTimeout(()=>t.closest('.pc')&&t.closest('.pc').classList.remove('flash'),1600)}return}
  const tb=e.target.closest('[data-tab]');if(tb){V=tb.dataset.tab;F='all';render();window.scrollTo(0,0);return}
  const vb=e.target.closest('[data-v2]');if(vb){const id=vb.dataset.v2;const k=find('p',id).id;EXP.has(k)?EXP.delete(k):EXP.add(k);render();return}
  const cx=e.target.closest('[data-cx]');if(cx&&!e.target.closest('.rp')&&!e.target.closest('a')){const k='c'+cx.dataset.cx;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render();return}
  const vx=e.target.closest('[data-vx]');if(vx&&!e.target.closest('.rp')&&!e.target.closest('a')){const k='v'+vx.dataset.vx;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render();return}
  const mxb=e.target.closest('[data-mx]');if(mxb){const k=find('p',mxb.dataset.mx).id;MX.has(k)?MX.delete(k):MX.add(k);render();return}
- const mxg=e.target.closest('[data-mxg]');if(mxg){const cs=kidsOf(find('p',mxg.dataset.mxg).id),on=cs.some(c=>MX.has(c.id));cs.forEach(c=>on?MX.delete(c.id):MX.add(c.id));render();return}
- if(e.target.closest('[data-mfclear]')){MF.p='';MF.s='';MF.e='all';MF.q='';MX.clear();render();return}
- if(e.target.closest('[data-mfall]')){MF.p='';MF.s='';MF.e='all';MF.q='';MX.clear();render();return}
- const mxa=e.target.closest('[data-mxall]');if(mxa){MX.clear();if(mxa.dataset.mxall==='1')P.filter(p=>p.nivel===2).forEach(p=>MX.add(p.id));render();return}
+ const mxg=e.target.closest('[data-mxg]');if(mxg){const k=find('p',mxg.dataset.mxg).id;if(GX.has(k)){GX.delete(k);kidsOf(k).forEach(c=>MX.delete(c.id))}else GX.add(k);render();return}
+ if(e.target.closest('[data-mfclear]')){MF.p='';MF.s='';MF.e='all';MF.q='';MX.clear();GX.clear();render();return}
+ if(e.target.closest('[data-mfall]')){MF.p='';MF.s='';MF.e='all';MF.q='';MX.clear();GX.clear();render();return}
+ const mxa=e.target.closest('[data-mxall]');if(mxa){MX.clear();if(mxa.dataset.mxall==='1')P.forEach(p=>p.nivel===2?MX.add(p.id):p.nivel===1&&GX.add(p.id));render();return}
  const xb=e.target.closest('[data-x]');if(xb){const k=find('p',xb.dataset.x).id;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()}
 });
 document.addEventListener('keydown',e=>{
@@ -946,7 +950,7 @@ function fitTree(){
    const o={f:n.style.flex,w:n.style.width,ov:n.style.overflow};n.style.flex='none';n.style.width='auto';n.style.overflow='visible';
    const n1=n.getBoundingClientRect().width;n.style.flex=o.f;n.style.width=o.w;n.style.overflow=o.ov;m=Math.max(m,w0-n0+n1)});return Math.ceil(m)};
  mt.classList.remove('tight');const n1=need('.tn1','.tnm'),n2=need('.tn2','.tnm'),n3=need('.tn3','span');
- const w1=Math.max(n1+38+8,240),w3n=(n3?n3+40+8:300),av=mt.clientWidth,w2f=Math.max(n2+38+8,300),w2=Math.max(300,Math.min(w2f,av-w1-w3n));mt.classList.toggle('tight',w2<w2f);
+ const w1=Math.max(n1+38+8,240),w3n=(n3?n3+40+8:300),av=mt.clientWidth,w2f=n2?Math.max(n2+38+8,300):420,w2=Math.max(300,Math.min(w2f,av-w1-w3n));mt.classList.toggle('tight',w2<w2f);
  mt.style.setProperty('--w1',w1+'px');mt.style.setProperty('--w2',w2+'px');
  const w3=Math.max(av-w1-w2,w3n);mt.style.setProperty('--w3',w3+'px');
  if(w1+w2+w3>av+1){mi.style.minWidth=(w1+w2+w3)+'px';mt.style.overflowX='auto'}else{mi.style.minWidth='';mt.style.overflowX=''}
