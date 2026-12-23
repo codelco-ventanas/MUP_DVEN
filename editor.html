@@ -311,7 +311,7 @@ mark.aqm{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798030907"></script>
+<script src="./mpx.js?v=1798034374"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -395,6 +395,8 @@ const ORGBASE={
  'Gestión de Personas':[['Alejandra Palma Miranda','Director/a de Gestión de Personas',[['Carolina Lizana Rojas','Jefe/a de Administración de Personas'],['Paola Saavedra','Jefe/a de Desarrollo de Personas'],['Andrea Retamales','Jefe/a de Relaciones Laborales']]]],
  'Consejería Jurídica':[['Felipe Sánchez Fuenzalida','Gerente/a de Personas y Seguridad']],
  'Nuevos Negocios':[['Isabel Venegas Fuentes','Director/a de Nuevos Negocios']]};
+/* Jefaturas que cruzan macroprocesos: la cabeza de la rama depende de esta persona (Carlos, 23-12-2026) */
+const ORGJEFE={'Gestión de Personas':'Felipe Sánchez Fuenzalida'};
 const deacc=t=>norm(t).normalize('NFD').replace(/[̀-ͯ]/g,'');
 const nameKey=t=>deacc(t).split(' ').filter(Boolean).slice(0,2).join(' ');
 function divOrg(){const people=[],KM={};const mk=(nombre,cargo,jefe)=>{const o={id:'o'+people.length,nombre,cargo,jefe,hl:false};people.push(o);return o};
@@ -410,10 +412,11 @@ function divOrg(){const people=[],KM={};const mk=(nombre,cargo,jefe)=>{const o={
    {const ch=people.filter(o=>o.jefe===ow.id&&deacc(o.cargo).includes(deacc(sp.nombre)));if(ch.length===1)ow=ch[0]}
    KM['p'+sp.id]=ow.id;
    subsOf(sp.id).forEach(a=>{KM['s'+a.id]=ow.id})})});
+ kidsOf(rootP.id).forEach(L1=>{const j=ORGJEFE[L1.nombre];if(!j)return;const h=people.find(o=>o.id===KM['p'+L1.id]),b=people.find(o=>o.nombre&&nameKey(o.nombre)===nameKey(j));if(h&&b&&h!==b){h.jefe=b.id;h.ext=true}});
  const by=Object.fromEntries(people.map(o=>[o.id,o]));const k=META.kind;
  const tgt=KM[k==='ag'?'s'+META.AGn.id:k==='p2'?'p'+META.SPn.id:'p'+META.L1.id];
  let c=by[tgt];while(c){c.hl=true;c=by[c.jefe]}
- if(k==='p1'){const desc=id=>people.filter(o=>o.jefe===id).forEach(o=>{o.hl=true;desc(o.id)});desc(tgt)}
+ if(k==='p1'){const desc=id=>people.filter(o=>o.jefe===id&&!o.ext).forEach(o=>{o.hl=true;desc(o.id)});desc(tgt)}
  return{people,target:tgt}}
 function baseOrg(){const out=[],root={id:uid(),...GG,jefe:null,incluido:true};out.push(root);
  const add=(arr,jefe)=>arr.forEach(([nombre,cargo,kids])=>{const o={id:uid(),nombre,cargo,jefe,incluido:true};out.push(o);if(kids)add(kids,o.id)});
