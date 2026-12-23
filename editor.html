@@ -300,7 +300,7 @@ header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{h
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1797969206"></script>
+<script src="./mpx.js?v=1798026441"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -362,9 +362,11 @@ function habDefault(){const k=META.kind,pm=p=>HABP[deacc(p.nombre)]||(P.find(x=>
  const v=pm(META.SPn);return v?[v]:[]}
 const habL1=()=>{const r=P.find(x=>x.nivel===0);return kidsOf(r.id).filter(x=>x.banda!=='cv')};
 const habSel=()=>META.L1.banda==='cv'?[]:[META.L1.id];
+/* Cargo del dueño, cuando el área lo definió (vale para el proceso y sus subprocesos) */
+const DUENOC={'94639587-8161-47e2-94ee-5f68f3cc564c':'Director/a de Estrategia, Inversiones y Control de Gestión'};
 function locked(){const parts=[NUM[META.L1.id],META.SPn&&NUM[META.SPn.id],META.AGn&&NUM['s'+META.AGn.id]].filter(Boolean);
  const pr=META.kind==='p1'?META.L1:META.SPn;
- return{nombre:META.kind==='p1'?LBL[pr.id]:LBL[pr.id],dueno:pr.responsable||'',codigo:'DVEN-MP-'+parts.join('-'),centro:'División Ventanas',version:'0'}}
+ return{nombre:META.kind==='p1'?LBL[pr.id]:LBL[pr.id],dueno:[DUENOC[pr.id],pr.responsable].filter(Boolean).join(' · '),codigo:'DVEN-MP-'+parts.join('-'),centro:'División Ventanas',version:'0'}}
 function defaults(){const k=META.kind;
  return{v:3,header:{area:'',version:'0',gerencia:META.L1.nombre,superintendencia:META.SPn?META.SPn.nombre:'',fecha:new Date().toISOString().slice(0,10),objetivo:''},
  macro:{todos:false,sel:MACROS.map((_,i)=>i===5)},entradas:[],salidas:[],actividades:[],
