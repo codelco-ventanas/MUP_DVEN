@@ -311,7 +311,7 @@ mark.aqm{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798034374"></script>
+<script src="./mpx.js?v=1798035267"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -356,8 +356,10 @@ async function load(){
  const key=kind==='ag'?'s'+n.id:n.id;
  const sps=kidsOf(L1.id).map(sp=>({id:sp.id,label:LBL[sp.id],ags:subsOf(sp.id).map(a=>({id:a.id,label:LBL['s'+a.id],nombre:a.nombre}))}));
  const scope=sps.filter(sp=>!SPn||sp.id===SPn.id).map(sp=>({...sp,ags:sp.ags.filter(a=>!AGn||a.id===AGn.id)}));
- const boxes=kind==='p1'?sps.map(x=>({id:x.id,label:x.label})):subsOf(SPn.id).map(a=>({id:a.id,label:LBL['s'+a.id]}));
- META={n,kind,L1,SPn,AGn,root,num:NUM[key],label:LBL[key],sps,scope,boxes};
+ /* Gobernanza de quien no dirige el macroproceso completo (p. ej. Servicios y Logística): su mapa reúne además los otros procesos de los que es responsable */
+ const grp=kind==='p2'&&/^gobernanza de /.test(deacc(SPn.nombre))&&SPn.responsable&&nameKey(SPn.responsable)!==nameKey(L1.responsable||'')?kidsOf(L1.id).filter(c=>c.id!==SPn.id&&c.responsable&&nameKey(c.responsable)===nameKey(SPn.responsable)):[];
+ const boxes=kind==='p1'?sps.map(x=>({id:x.id,label:x.label})):[...subsOf(SPn.id).map(a=>({id:a.id,label:LBL['s'+a.id]})),...grp.map(c=>({id:c.id,label:LBL[c.id]}))];
+ META={n,kind,L1,SPn,AGn,root,num:NUM[key],label:LBL[key],sps,scope,boxes,grp};
  {const bk=$('#back');if(bk)bk.href='./#mup='+encodeURIComponent(n.id)}
  const tipo={p1:'Mapa del macroproceso',p2:'Mapa del proceso',ag:'Mapa del subproceso'}[kind];
  const crumbs=[LBL[L1.id],SPn&&LBL[SPn.id],AGn&&LBL['s'+AGn.id]].filter(Boolean);
@@ -455,7 +457,7 @@ function inherit(){const out={acts:[],entradas:[],salidas:[],kpis:[]};const k=ME
   migKpi(d.kpis).filter(e=>e.indicador||e.nombre).forEach(e=>out.kpis.push({...e,from}));
   migrateActs(d.actividades,kind,node).filter(a=>a.tarea||a.esp).forEach(a=>out.acts.push({...a,from}))};
  const agDocs=sp=>subsOf(sp.id).forEach(a=>addDoc(docOf('s',a.id),{kind:'s',id:a.id,label:LBL['s'+a.id]},'ag',a));
- if(k==='p2')agDocs(META.SPn);
+ if(k==='p2'){agDocs(META.SPn);META.grp.forEach(sp=>{addDoc(docOf('p',sp.id),{kind:'p',id:sp.id,label:LBL[sp.id]},'p2',sp);agDocs(sp)})}
  if(k==='ag'){const pd=docOf('p',META.SPn.id);if(pd){const from={kind:'p',id:META.SPn.id,label:LBL[META.SPn.id],down:1};migrateActs((pd.data||{}).actividades,'p2',META.SPn).filter(a=>a.agid===META.n.id&&(a.tarea||a.esp)).forEach(a=>out.acts.push({...a,from}));const pdd=pd.data||{};(pdd.entradas||[]).filter(e=>e.origen||e.entrada).forEach(e=>out.entradas.push({...e,from}));(pdd.salidas||[]).filter(e=>e.salida||e.destino).forEach(e=>out.salidas.push({...e,from}))}}
  if(k==='p1')kidsOf(META.L1.id).forEach(sp=>{addDoc(docOf('p',sp.id),{kind:'p',id:sp.id,label:LBL[sp.id]},'p2',sp);agDocs(sp)});
  const dd=(arr,key)=>{const seen=new Set();return arr.filter(x=>{const kk=key(x);if(seen.has(kk))return false;seen.add(kk);return true})};
@@ -486,7 +488,7 @@ function vMapa(){const L=locked(),I=INH;
  <div class="sec"><div class="sh">D. ELEMENTOS DEL PROCESO</div><div class="sb"><div class="elem">
   <div class="col"><h4>Entradas <em>${D.entradas.length+I.entradas.length}</em></h4><div class="row re rhd"><span></span><b>Proceso de origen (proveedor)</b><b>Entrada: ¿qué activa el proceso?</b><span></span></div>${I.entradas.map((e,i)=>`<div class="row re inh"><span class="cd">E${i+1}</span>${rt(e.origen)}${rt(e.entrada)}${fromTag(e.from)}</div>`).join('')}
    ${D.entradas.map((e,i)=>{const ed=EDR.has(e);return `<div class="row re${ed?' edr':''}" data-arr="entradas" data-i="${i}"><span class="cd">E${I.entradas.length+i+1}</span>${ed?ta(`entradas.${i}.origen`,'Proceso de origen (proveedor)')+ta(`entradas.${i}.entrada`,'Entrada: ¿qué activa el proceso?'):rt(e.origen)+rt(e.entrada)}${ioBtns('entradas',i,ed)}</div>`}).join('')}<button class="add" data-add="entradas" type="button">+ Agregar entrada E${D.entradas.length+I.entradas.length+1}</button></div>
-  <div class="col"><h4>${META.kind==='p1'?'Procesos':'Subprocesos'} <em>${META.boxes.length}</em></h4>${META.boxes.map((c,i)=>`<div class="row rsp" style="grid-template-columns:44px minmax(0,1fr)${META.AGn&&META.AGn.id!==c.id?';opacity:.55':''}"><span class="cd">SP${i+1}</span><div class="rtx">${esc(c.label)}</div></div>`).join('')||'<p class="hint">Sin elementos definidos en el MUP.</p>'}<p class="hint">Vienen del Mapa Único de Procesos y se actualizan automáticamente.${META.AGn?' Se destaca el subproceso de este mapa.':''}</p></div>
+  <div class="col"><h4>${META.kind==='p1'?'Procesos':META.grp.length?'Subprocesos y procesos a cargo':'Subprocesos'} <em>${META.boxes.length}</em></h4>${META.boxes.map((c,i)=>`<div class="row rsp" style="grid-template-columns:44px minmax(0,1fr)${META.AGn&&META.AGn.id!==c.id?';opacity:.55':''}"><span class="cd">SP${i+1}</span><div class="rtx">${esc(c.label)}</div></div>`).join('')||'<p class="hint">Sin elementos definidos en el MUP.</p>'}<p class="hint">Vienen del Mapa Único de Procesos y se actualizan automáticamente.${META.AGn?' Se destaca el subproceso de este mapa.':''}</p></div>
   <div class="col"><h4>Salidas <em>${D.salidas.length+I.salidas.length}</em></h4><div class="row rs rhd"><span></span><b>Salida: ¿qué entrega?</b><b>Proceso de destino (cliente)</b><span></span></div>${I.salidas.map((e,i)=>`<div class="row rs inh"><span class="cd">S${i+1}</span>${rt(e.salida)}${rt(e.destino)}${fromTag(e.from)}</div>`).join('')}
    ${D.salidas.map((s,i)=>{const ed=EDR.has(s);return `<div class="row rs${ed?' edr':''}" data-arr="salidas" data-i="${i}"><span class="cd">S${I.salidas.length+i+1}</span>${ed?ta(`salidas.${i}.salida`,'Salida: ¿qué entrega?')+ta(`salidas.${i}.destino`,'Proceso de destino (cliente)'):rt(s.salida)+rt(s.destino)}${ioBtns('salidas',i,ed)}</div>`}).join('')}<button class="add" data-add="salidas" type="button">+ Agregar salida S${D.salidas.length+I.salidas.length+1}</button></div>
  </div>${(I.entradas.length||I.salidas.length)?'<p class="hint" style="margin-top:8px">Las filas punteadas vienen de los mapas de niveles inferiores y se actualizan solas; para cambiarlas, abre el mapa de origen.</p>':''}</div></div>`}
@@ -494,7 +496,7 @@ function rowsOf(agid){return[...D.actividades.map((a,i)=>({...a,_i:i})).filter(a
 function orphans(){const ok=new Set(META.scope.flatMap(sp=>sp.ags.map(a=>a.id)));return D.actividades.map((a,i)=>({...a,_i:i})).filter(a=>!ok.has(a.agid))}
 function actGroups(){
  if(META.kind==='p1')return META.scope.map((sp,k)=>({key:'g'+sp.id,k:k+1,label:sp.label,add:null,rows:sp.ags.flatMap(ag=>rowsOf(ag.id).map(a=>({...a,_sub:ag.label})))}));
- const subs=subsOf(META.SPn.id);return META.scope[0].ags.map(ag=>({key:'g'+ag.id,k:subs.findIndex(x=>x.id===ag.id)+1,label:ag.label,add:ag.id,rows:rowsOf(ag.id)}))}
+ const subs=subsOf(META.SPn.id);return[...META.scope[0].ags.map(ag=>({key:'g'+ag.id,k:subs.findIndex(x=>x.id===ag.id)+1,label:ag.label,add:ag.id,rows:rowsOf(ag.id)})),...META.grp.map((sp,i)=>({key:'g'+sp.id,k:subs.length+i+1,label:LBL[sp.id],add:null,rows:subsOf(sp.id).flatMap(a=>rowsOf(a.id).map(x=>({...x,_sub:LBL['s'+a.id]})))}))]}
 const hk=s=>{let h=5381;for(const c of s)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)};
 let KX={},ADD=null;const EDN=new Set();
 const blankRow=a=>!a.tarea&&!a.rnr&&!a.cargo&&!a.lugar&&!a.m&&!a.f&&!a.nb;
@@ -719,7 +721,8 @@ function exportData(){const L=locked(),acts=[];
    rows.forEach(({from,_i,_inh,agid,id,...r})=>acts.push({...r,sp:k,ag:ag.label+(r.ag?' · '+r.ag:'')}))})})}
  else{const subs=subsOf(META.SPn.id);META.scope[0].ags.forEach(ag=>{const k=subs.findIndex(x=>x.id===ag.id),rows=rowsOf(ag.id);
    if(!rows.length)acts.push({sp:k,ag:'',esp:'',tarea:'',rnr:'',cargo:'',lugar:'',m:'',f:'',nb:''});
-   rows.forEach(({from,_i,_inh,agid,id,...r})=>acts.push({...r,sp:k,ag:r.ag||''}))})}
+   rows.forEach(({from,_i,_inh,agid,id,...r})=>acts.push({...r,sp:k,ag:r.ag||''}))});
+  META.grp.forEach((sp,i)=>{const k=subs.length+i,ss=subsOf(sp.id);let n=0;ss.forEach(a=>rowsOf(a.id).forEach(({from,_i,_inh,agid,id,...r})=>{n++;acts.push({...r,sp:k,ag:LBL['s'+a.id]+(r.ag?' · '+r.ag:'')})}));if(!n)acts.push({sp:k,ag:'',esp:'',tarea:'',rnr:'',cargo:'',lugar:'',m:'',f:'',nb:''})})}
  const clean=a=>a.map(({from,...r})=>r);
  return{...D,header:{...D.header,nombre:L.nombre,dueno:L.dueno,codigo:L.codigo,centro:L.centro,version:'0'},macro:{...D.macro,habTxt:(()=>{const hs=habSel();return habL1().map(m=>(hs.includes(m.id)?'☑ ':'☐ ')+NUM[m.id]+'. '+m.nombre).join('    ')})()},subprocesos:META.boxes.map(c=>({nombre:c.label})),
   org:divOrg().people,entradas:[...clean(INH.entradas),...own(D.entradas)],salidas:[...clean(INH.salidas),...own(D.salidas)],kpis:[...own(D.kpis),...clean(INH.kpis)],actividades:acts}}
