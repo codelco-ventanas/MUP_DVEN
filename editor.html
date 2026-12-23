@@ -301,7 +301,7 @@ header.bar .st{display:none}header.bar .grcr{height:32px}header.bar .brand .l1{h
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798027203"></script>
+<script src="./mpx.js?v=1798027391"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -681,14 +681,14 @@ function exportData(){const L=locked(),acts=[];
  return{...D,header:{...D.header,nombre:L.nombre,dueno:L.dueno,codigo:L.codigo,centro:L.centro,version:'0'},macro:{...D.macro,habTxt:(()=>{const hs=habSel();return habL1().map(m=>(hs.includes(m.id)?'☑ ':'☐ ')+NUM[m.id]+'. '+m.nombre).join('    ')})()},subprocesos:META.boxes.map(c=>({nombre:c.label})),
   org:divOrg().people,entradas:[...clean(INH.entradas),...own(D.entradas)],salidas:[...clean(INH.salidas),...own(D.salidas)],kpis:[...own(D.kpis),...clean(INH.kpis)],actividades:acts}}
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar '+src));document.head.appendChild(s)})}
-$('#dl').addEventListener('click',async()=>{if(!D)return;const b=$('#dl');b.disabled=true;b.textContent='Generando…';
+$('#dl').addEventListener('click',async()=>{if(!D)return;const b=$('#dl');const bh=b.innerHTML;b.disabled=true;b.style.opacity='.5';b.title='Generando…';
  try{if(!window.ExcelJS)await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');if(!window.JSZip)await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
   const tpl=await (await fetch('./mapa_template.xlsx',{cache:'no-cache'})).arrayBuffer();
   const out=await MPX.build(window.ExcelJS,window.JSZip,tpl,exportData());
   const blob=out instanceof Blob?out:new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=('GCEO-MP-001 Mapa de Procesos '+META.label+' DVEN.xlsx').replace(/[\\/:*?"<>|]/g,'-');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   toast('Excel descargado'+(DIRTY?' (incluye cambios sin guardar)':''));
- }catch(e){console.error(e);toast('No se pudo generar el Excel: '+(e.message||e))}finally{b.disabled=false;b.textContent='Descargar Excel'}});
+ }catch(e){console.error(e);toast('No se pudo generar el Excel: '+(e.message||e))}finally{b.disabled=false;b.innerHTML=bh;b.style.opacity='';b.title='Descargar Excel'}});
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 load().catch(e=>{$('#main').innerHTML='<div class="err">Error al cargar: '+esc(e.message)+'</div>'});
