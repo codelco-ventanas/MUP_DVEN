@@ -311,7 +311,7 @@ mark.aqm{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798119986"></script>
+<script src="./mpx.js?v=1798124931"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -413,7 +413,8 @@ function divOrg(){const people=[],KM={};const mk=(nombre,cargo,jefe)=>{const o={
    if(!ow){ow=mk(sp.responsable,'Responsable '+sp.nombre,head.id);branch.push(ow)}
    {const ch=people.filter(o=>o.jefe===ow.id&&deacc(o.cargo).includes(deacc(sp.nombre)));if(ch.length===1)ow=ch[0]}
    KM['p'+sp.id]=ow.id;
-   subsOf(sp.id).forEach(a=>{KM['s'+a.id]=ow.id})})});
+   /* subproceso con jefatura propia: si bajo el dueño hay un único cargo con su nombre, la línea llega hasta él (p. ej. 3.2.3 Logística) */
+   subsOf(sp.id).forEach(a=>{const n=deacc(a.nombre),ch=people.filter(o=>o.jefe===ow.id&&deacc(o.cargo).endsWith(' '+n));KM['s'+a.id]=ch.length===1?ch[0].id:ow.id})})});
  kidsOf(rootP.id).forEach(L1=>{const j=ORGJEFE[L1.nombre];if(!j)return;const h=people.find(o=>o.id===KM['p'+L1.id]),b=people.find(o=>o.nombre&&nameKey(o.nombre)===nameKey(j));if(h&&b&&h!==b){h.jefe=b.id;h.ext=true}});
  const by=Object.fromEntries(people.map(o=>[o.id,o]));const k=META.kind;
  const tgt=KM[k==='ag'?'s'+META.AGn.id:k==='p2'?'p'+META.SPn.id:'p'+META.L1.id];
