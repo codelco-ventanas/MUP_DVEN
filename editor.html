@@ -311,7 +311,7 @@ mark.aqm{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <main id="main"><div class="load">Cargando mapa de procesos…</div></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="./mpx.js?v=1798058385"></script>
+<script src="./mpx.js?v=1798110235"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -540,7 +540,7 @@ function vAct(){const T0=actTree(),QF=aqW().length>0,QR=QF?aqTree(T0):null,T=QF?
  const ctl=(X,kind,canAdd,own)=>`<div class="xmb">${canAdd}${own?(EDN.has(X.key)?`<button class="ib ok" data-okrn="${X.key}" title="Listo" type="button">✓</button>`:`<button class="ib" data-rnm="${X.key}" title="Cambiar nombre" type="button">✎</button>`)+`<button class="ib del" data-rmx="${X.key}" title="Eliminar actividad ${kind} y su contenido" type="button">✕</button>`:''}</div>`;
  const inl=(t,id,ph,label,cs,extra)=>ADD&&ADD.inline&&ADD.type===t&&(t==='ag'?ADD.agid:ADD.gk)===id?`<td colspan="${cs}" class="xend"><div class="xin"><input type="hidden" id="nwsel" value="${id}"><input type="text" id="nwname" autocomplete="off" placeholder="${ph}"><button class="xmini xok" type="button" data-nwok>Agregar</button><button class="xmini xno" type="button" data-nwx>Cancelar</button></div></td>`:`<td colspan="${cs}" class="xend">${extra||''}<button class="xadd2" type="button" data-addi="${t}" data-id="${id}">${label}</button></td>`;
  T.forEach(g=>{const open=isOp(g.key,true),nt=g.rows.filter(a=>String(a.tarea||'').trim()).length,tot=g.rows.reduce((t,a)=>t+ds(a),0);
-  body+=`<tr class="xg${open?' op':''}"><td colspan="12"><div class="xgb"><button type="button" class="xgt" data-colg="${g.key}" aria-expanded="${open}"><span class="xch">${open?'▾':'▸'}</span><span class="xsp">SP${g.k}</span><span class="xgn">${esc(g.label)}</span><span class="xgc">${QF?`${g.gens.length} act. genérica(s) con resultados`:`${g.gens.length} act. genérica(s) · ${nt} tarea(s)${tot?` · dotación ${tot}`:''}`}</span></button></div></td></tr>`;
+  body+=`<tr class="xg${open?' op':''}"><td colspan="12"><div class="xgb"><button type="button" class="xgt" data-colg="${g.key}" aria-expanded="${open}"><span class="xch">${open?'▾':'▸'}</span><span class="xsp">SP${g.k}</span><span class="xgn">${esc(g.label)}</span><span class="xgc">${QF?`${g.gens.length} act. genérica(s) con resultados`:`${g.gens.length} act. genérica(s) · ${nt} tarea(s)`}</span></button></div></td></tr>`;
   if(!open)return;
   const endG=()=>{if(g.add&&!QF)body+=`<tr class="xer">${inl('ag',g.add,'Nombre de la nueva actividad genérica','+ Agregar actividad genérica',12,g.gens.length?'':'<span class="xemp">Sin actividades genéricas.</span>')}</tr>`};
   if(!g.gens.length){if(g.add)endG();else body+=`<tr class="xgr"><td colspan="12" class="xsm">Sin actividades genéricas.</td></tr>`;return}
@@ -549,14 +549,14 @@ function vAct(){const T0=actTree(),QF=aqW().length>0,QR=QF?aqTree(T0):null,T=QF?
    const agCell=rs=>`<td class="xgen"${rs>1?` rowspan="${rs}"`:''}>${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg" data-colg="${G.key}" aria-expanded="${gop}"><span class="xch2">${gop?'▾':'▸'}</span><span>${aqMark(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}${ctl(G,'genérica','',own)}</td>`;
    const codeCell=rs=>`<td class="xna"${rs>1?` rowspan="${rs}"`:''}>${code}</td>`;
    const ed1=own&&g.add&&!QF;
-   if(!gop){body+=`<tr class="xgr xg1">${codeCell(1)}<td colspan="11" class="xgen xgen1"><div class="xg1b">${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg xtg1" data-colg="${G.key}" aria-expanded="false" title="${esc(G.ag)}"><span class="xch2">▸</span><span>${aqMark(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}<span class="xg1s">${real.length} act. específica(s) · ${gt} tarea(s)${gd?` · dotación ${gd}`:''}</span>${ctl(G,'genérica','',own)}</div></td></tr>`;return}
+   if(!gop){body+=`<tr class="xgr xg1">${codeCell(1)}<td colspan="11" class="xgen xgen1"><div class="xg1b">${G.sub&&!g.add?`<small class="xsub">${esc(G.sub)}</small>`:''}${nameBox(G,G.ag,'Nombre de la actividad genérica')||`<button type="button" class="xtg xtg1" data-colg="${G.key}" aria-expanded="false" title="${esc(G.ag)}"><span class="xch2">▸</span><span>${aqMark(G.ag)||'<i>(sin nombre)</i>'}</span></button>`}<span class="xg1s">${real.length} act. específica(s) · ${gt} tarea(s)</span>${ctl(G,'genérica','',own)}</div></td></tr>`;return}
    const span=E=>isPh(E)?0:!isOp(E.key,true)?1:visRows(E).length+(eAdd(E)?1:0)||1,eAdd=E=>ed1&&E.rows.some(a=>!a._inh),R=G.esps.reduce((t,E)=>t+span(E),0)+(ed1?1:0)||1;
    let first=true;const lead=()=>{if(!first)return'';first=false;return codeCell(R)+agCell(R)};
    G.esps.forEach(E=>{const Eo=E._o||E;KX[E.key]=Eo;const V=visRows(E);
     if(isPh(E))return;
     const eop=isOp(E.key,true),eown=Eo.rows.some(a=>!a._inh),et=V.filter(a=>String(a.tarea||'').trim()).length,ed=E.rows.reduce((t,a)=>t+ds(a),0);
     const espCell=rs=>`<td class="xesp"${rs>1?` rowspan="${rs}"`:''}>${nameBox(E,E.esp,'Nombre de la actividad específica')||`<button type="button" class="xtg" data-colg="${E.key}" aria-expanded="${eop}"><span class="xch2">${eop?'▾':'▸'}</span><span>${E.esp?aqMark(E.esp):'<i>(sin actividad específica)</i>'}</span></button>`}${ctl(E,'específica','',eown)}</td>`;
-    if(!eop){body+=`<tr class="xgr">${lead()}${espCell(1)}<td colspan="9" class="xsm xsmc" data-colg="${E.key}" title="Ver tareas">${et} tarea(s)${ed?` · dotación ${ed}`:''}</td></tr>`;return}
+    if(!eop){body+=`<tr class="xgr">${lead()}${espCell(1)}<td colspan="9" class="xsm xsmc" data-colg="${E.key}" title="Ver tareas">${et} tarea(s)</td></tr>`;return}
     const ea=eAdd(E),endT=`<td colspan="9" class="xend">${V.length?'':'<span class="xemp">Sin tareas.</span>'}<button class="xadd2" type="button" data-addt="${E.key}">+ Agregar tarea</button></td>`;
     if(!V.length){body+=`<tr class="${ea?'xer':'xgr'}">${lead()}${espCell(1)}${ea?endT:'<td colspan="9" class="xsm">Sin tareas.</td>'}</tr>`;return}
     V.forEach((a,j)=>{body+=`<tr class="${trc(a)}">${lead()}${j===0?espCell(V.length+(ea?1:0)):''}${task(a)}</tr>`});
