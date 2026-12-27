@@ -592,15 +592,15 @@ footer{font-size:11px;padding-top:16px!important}
 .minis,.cgtop .minis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mini{padding:8px 6px 10px}.mini svg,.mini .dw{max-width:88px}.mini .dw{width:88px}.mini .v{font-size:16px}.mini .n{font-size:12px;line-height:1.25;margin-top:0}.mini .p{font-size:11.5px}
 /* MUP: buscador a la vista, filtros plegados */
-.mtb{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px!important;padding:12px!important;border-radius:18px;margin:0 0 10px!important;align-items:center!important}
-.mtb .fq{grid-column:1;grid-row:1;min-width:0!important}.mtb .fq span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mtb{display:flex!important;flex-wrap:wrap;gap:10px 8px!important;padding:12px!important;border-radius:18px;margin:0 0 10px!important;align-items:center!important}
+.mtb .fq{order:-2;flex:1 1 calc(100% - 150px)!important;min-width:0!important}.mtb .fq span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mtb .fq input{min-height:44px;padding-left:38px}
-.mflt{display:inline-flex;align-items:center;gap:7px;grid-column:2;grid-row:1;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:#fff;color:var(--ink);font:700 12.5px Montserrat;cursor:pointer}
+.mflt{display:inline-flex;align-items:center;gap:7px;order:-1;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:#fff;color:var(--ink);font:700 12.5px Montserrat;cursor:pointer}
 .mtb.fo .mflt{background:var(--ink);border-color:var(--ink);color:#fff}
-.mtb .fsel:not(.fq){display:none;grid-column:1/-1;min-width:0!important}.mtb.fo .fsel:not(.fq){display:flex}
+.mtb .fsel:not(.fq){display:none;flex:1 1 100%!important;min-width:0!important}.mtb.fo .fsel:not(.fq){display:flex}
 .mtb .fsel span{font-size:11px}.mtb select{min-height:44px;width:100%;max-width:none;text-overflow:ellipsis}
-.mtb .mxc{display:none}.mtb.fo .mxc{display:block;grid-column:1/-1;min-height:44px;margin:0;border-radius:999px;font-size:12.5px}
-.mtb .mact{grid-column:1/-1;margin:0;display:block}.mtb .mact .mxa{width:100%;min-height:44px;font-size:12.5px}.mtb .mact .mxlog{display:none}
+.mtb .mxc{display:none}.mtb.ff .mxc{display:block;flex:1 1 40%;min-height:44px;margin:0;border-radius:999px;font-size:12.5px;padding:4px 10px}
+.mtb .mact{flex:1 1 45%;margin:0;display:block}.mtb .mact .mxa{width:100%;min-height:44px;font-size:12.5px}.mtb .mact .mxlog{display:none}
 .mleg{margin:0 2px 8px!important;gap:6px 14px;font-size:11.5px;justify-content:space-between}
 .mt{margin:0!important;padding:0}
 .tc.nr{margin:0!important;border-left:0!important}.tc.t1{gap:20px!important;padding-top:16px!important;margin-top:0}
@@ -784,7 +784,7 @@ function toast(m){tst.textContent=m;tst.classList.add('on');clearTimeout(tt);tt=
 
 /* ===== Vista ===== */
 let RET=(location.hash.match(/^#mup=(.+)$/)||[])[1]||null;/* mapa desde el que se vuelve */
-let V=/^#mup(=|$)/.test(location.hash)?'mup':'home',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set(),MX=new Set(),GX=new Set(),MF={p:'',s:'',e:'all',q:''};let MFO=null;/* filtros desplegados en celular; null = según haya filtro */
+let V=/^#mup(=|$)/.test(location.hash)?'mup':'home',F='all',SEL=null,ED=null,DL=null,AD=null,DRAG=null;const EXP=new Set(),OPEN=new Set(),MX=new Set(),GX=new Set(),MF={p:'',s:'',e:'all',q:''};let MFO=false;/* filtros desplegados en celular */
 /* Al volver desde un mapa: solo su macroproceso, con sus procesos a la vista y los subprocesos del proceso de origen */
 function applyRet(){let id=RET;try{id=decodeURIComponent(RET)}catch(e){}const s=S.find(x=>x.id===id);let c=P.find(x=>x.id===(s?(s.proceso_id??s.proceso):id));if(!c||!c.nivel)return;RET=null;const g=c.nivel===1?c:P.find(x=>x.id===c.padre_id);if(!g)return;GX.clear();MX.clear();GX.add(g.id);if(c.nivel===2)MX.add(c.id);MF.p=g.id;MF.s='';MF.q=''}
 if(V==='mup')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -886,8 +886,8 @@ let render=function(){
   const optS=(MF.p?units.filter(g=>g.id===MF.p):units).map(g=>`<optgroup label="${NUM[g.id]} · ${esc(g.nombre)}">${kidsOf(g.id).map(c=>`<option value="${esc(c.id)}"${MF.s===c.id?' selected':''}>${NUM[c.id]} · ${esc(c.nombre)}</option>`).join('')}</optgroup>`).join('');
   const anyO=units.some(g=>kidsOf(g.id).some(c=>MX.has(c.id)));
   const fil=MF.p||MF.s||Q;
-  const nF=(MF.p?1:0)+(MF.s?1:0),fo=MFO==null?nF>0:MFO;
-  view.innerHTML=`<div class="mtb${fo?' fo':''}"><button type="button" class="mflt" data-mflt aria-expanded="${fo}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros${nF?` · ${nF}`:''}</button><label class="fsel"><span>Macroproceso</span><select data-mf="p"><option value="">Todos los macroprocesos</option>${optP}</select></label><label class="fsel"><span>Proceso</span><select data-mf="s"><option value="">Todos los procesos</option>${optS}</select></label><label class="fsel fq"><span>Buscar subproceso</span><input type="search" data-mq value="${esc(MF.q)}" placeholder="${innerWidth<=900?'Buscar subproceso…':'Escribe palabras del subproceso…'}" autocomplete="off"></label><button type="button" class="mxc" data-mfclear>Limpiar filtros</button><span class="mact"><button type="button" class="mxa" data-mxall="${anyO?0:1}">${anyO?'Ocultar subprocesos':'Mostrar todos los subprocesos'}</button><button type="button" class="mxlog" data-logopen aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v4.3l2.8 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Últimas modificaciones</button></span></div>
+  const nF=(MF.p?1:0)+(MF.s?1:0),fo=MFO;
+  view.innerHTML=`<div class="mtb${fo?' fo':''}${nF?' ff':''}"><button type="button" class="mflt" data-mflt aria-expanded="${fo}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros${nF?` · ${nF}`:''}</button><label class="fsel"><span>Macroproceso</span><select data-mf="p"><option value="">Todos los macroprocesos</option>${optP}</select></label><label class="fsel"><span>Proceso</span><select data-mf="s"><option value="">Todos los procesos</option>${optS}</select></label><label class="fsel fq"><span>Buscar subproceso</span><input type="search" data-mq value="${esc(MF.q)}" placeholder="${innerWidth<=900?'Subproceso…':'Escribe palabras del subproceso…'}" autocomplete="off"></label><button type="button" class="mxc" data-mfclear>Limpiar filtros</button><span class="mact"><button type="button" class="mxa" data-mxall="${anyO?0:1}">${anyO?'Ocultar subprocesos':'Mostrar todos los subprocesos'}</button><button type="button" class="mxlog" data-logopen aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v4.3l2.8 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Últimas modificaciones</button></span></div>
   <div class="mleg">${Q?`<span class="mqn"><b>${nQ}</b> subproceso${nQ===1?'':'s'} con «${esc(MF.q.trim())}»</span>`:''}<span><i class="mpl on mlg">${DOCI}</i>Mapa cargado</span><span><i class="mpl half mlg">${DOCI}</i>Mapa parcial</span><span><i class="mpl mlg">${DOCI}</i>Sin mapa</span></div>
   <div class="mt"><div class="mtin"><div class="lanes" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="mth"><span class="lh l1">Macroproceso<em>${units.length}</em></span><span class="lh l2">Proceso<em>${allL2.length}</em></span><span class="lh l3">Subproceso<em>${allS.length}</em></span></div>
@@ -953,7 +953,7 @@ document.addEventListener('click',e=>{
  const mxg=e.target.closest('[data-mxg]');if(mxg){const k=find('p',mxg.dataset.mxg).id;if(GX.has(k)){GX.delete(k);kidsOf(k).forEach(c=>MX.delete(c.id))}else GX.add(k);render();return}
  if(e.target.closest('[data-retry]')){if(!sb){location.reload();return}LDERR=false;live.className='live';live.textContent='Conectando…';render();load();return}
  if(e.target.closest('[data-mflt]')){const m=document.querySelector('.mtb');MFO=!(m&&m.classList.contains('fo'));render();return}
- if(e.target.closest('[data-mfclear]')){MFO=null;MF.p='';MF.s='';MF.e='all';MF.q='';MX.clear();GX.clear();render();return}
+ if(e.target.closest('[data-mfclear]')){MFO=false;MF.p='';MF.s='';MF.e='all';MF.q='';MX.clear();GX.clear();render();return}
  if(e.target.closest('[data-mfall]')){MF.p='';MF.s='';MF.e='all';MF.q='';MX.clear();GX.clear();render();return}
  const mxa=e.target.closest('[data-mxall]');if(mxa){MX.clear();if(mxa.dataset.mxall==='1')P.forEach(p=>p.nivel===2?MX.add(p.id):p.nivel===1&&GX.add(p.id));render();return}
  const xb=e.target.closest('[data-x]');if(xb){const k=find('p',xb.dataset.x).id;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()}
