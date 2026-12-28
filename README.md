@@ -1,18 +1,9 @@
-# Mapa de Procesos · Refinería División Ventanas
+# Mapa Único de Procesos · División Ventanas
 
-Mapa editable en vivo. Página estática en GitHub Pages; los subprocesos (los de tres números) se guardan en Supabase.
+Sitio en GitHub Pages con los datos en Supabase. Se ingresa con usuario (correo) y clave: https://codelco-ventanas.github.io/MUP_DVEN/
 
-## Puesta en marcha
-
-1. **Supabase**: en el proyecto, abrir *SQL Editor → New query*, pegar el contenido de `supabase.sql` y presionar *Run* (una sola vez).
-2. **Claves**: en *Project Settings → API* copiar la **Project URL** y la clave pública **anon** (pestaña *Legacy API keys*). Pegarlas al inicio del script de `index.html`, en `SUPABASE_URL` y `SUPABASE_KEY`.
-   - Nunca usar la clave `service_role` ni la contraseña de la cuenta.
-3. **GitHub Pages**: subir `index.html` al repositorio y activar *Settings → Pages → Deploy from a branch → main / root*.
-
-## Uso
-
-- Círculo gris = subproceso por validar · verde = validado.
-- En cada subproceso: ✓ confirmar (validar), ✎ editar, 🗑 eliminar. Editar o agregar deja el subproceso validado.
-- «+ Agregar subproceso» al final de cada lista (botón «Ver detalle»).
-- Cada cambio queda en la tabla `historial` de Supabase.
-- Sin control de acceso: cualquiera con el link puede editar.
+- `index.html`: ingreso, Mapa Único de Procesos, avance, «Mis mapas» y carga de mapas de empresas colaboradoras.
+- `editor.html`: mapa de procesos de cada macroproceso, proceso o subproceso (ver o editar, según el perfil).
+- `mapa-excel.js`: lector de los Excel GCEO-MP-001. `mpx.js`: genera el Excel de descarga.
+- Lo que puede ver y editar cada usuario lo decide la base de datos, no la página.
+- Nunca subir aquí claves privadas, listas de personal ni respaldos de datos.
