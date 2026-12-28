@@ -562,7 +562,9 @@ header.top{padding-left:84px!important}
 /* pendientes y lista */
 .tn3.co.pe{background:#fff;border-style:dashed}.tn3.co.pe strong{font-weight:600;color:var(--ink)}.ecpm{display:none}.tn3.co small i{font-style:normal}.ecpe{flex:none;font:700 9.5px Montserrat;color:#8A5E00;background:#FFF4D6;border-radius:999px;padding:2px 8px}
 .tn3 button.mpl{cursor:pointer;padding:0}
-.ecl0{margin-top:14px}.ecg[hidden]{display:none!important}
+.ecl0{margin-top:14px}.ecl[hidden]{display:none!important}#ecc,#ecdk{letter-spacing:.06em;text-transform:uppercase}#ecc::placeholder,#ecdk::placeholder{letter-spacing:0;text-transform:none}
+.ecln{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:9px 10px 9px 14px;font:500 12.5px/1.4 Montserrat;margin:4px 0 14px}.ecln span{min-width:0;overflow-wrap:anywhere}.ecln a{color:#00737f;font-weight:700}.ecln button{border:1px solid #B9C5CA;background:#fff;color:var(--ink);border-radius:999px;font:700 12px Montserrat;min-height:36px;padding:0 16px;cursor:pointer}.ecln button:hover{border-color:var(--or)}
+.rpx2{flex:none;width:27px}#ecdk{border:1px solid #B9C5CA;border-radius:10px;padding:8px 10px;font:500 13px Montserrat;width:100%;box-sizing:border-box;min-height:38px}
 .eck{margin:10px 0 14px;display:grid;gap:7px;font:500 12.5px/1.45 Montserrat}.eck div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px}.eck dt{color:var(--mu2);font-weight:600;font-size:11.5px;padding-top:1px}.eck dd{margin:0;color:var(--ink)}.eck small{color:var(--mu2);font-size:11.5px}.eck small::before{content:'· '}#eck:empty{height:14px}
 .ecpb{height:8px;border-radius:999px;background:#EEF1F2;overflow:hidden;margin:4px 0 14px}.ecpb i{display:block;height:100%;background:var(--te);border-radius:999px;transition:width .3s}
 .ecfl{display:flex;gap:10px 14px;align-items:flex-end;flex-wrap:wrap}.ecfl .ecq{flex:1 1 220px;margin:0}.ecfb{display:flex;gap:6px;flex-wrap:wrap}.ecfb button{border:1px solid var(--bd);background:#fff;color:var(--ink);border-radius:999px;font:600 12px Montserrat;padding:0 14px;min-height:42px;cursor:pointer}.ecfb b{font-weight:800;color:var(--te);margin-left:2px}.ecfb [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.ecfb [aria-pressed=true] b{color:#fff}
@@ -708,7 +710,7 @@ footer{font-size:11px;padding-top:16px!important}
 }
 @media(max-width:900px){
 /* empresas colaboradoras */
-.rpx{display:none}.ecpe{display:none}.tn3.co small .ecnu{display:inline-block;white-space:nowrap;margin-right:7px}.ecpm{display:inline-block;font:700 11px/1.3 Montserrat;color:#8A5E00;background:#FFF4D6;border-radius:999px;padding:1px 8px}.tn3.co small .ecse{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tn3.co small i{display:none}
+.rpx,.rpx2{display:none}.ecln button{flex:1 1 100%;min-height:44px;font-size:13px}#ecdk{min-height:46px;flex:1 1 100%}.ecpe{display:none}.tn3.co small .ecnu{display:inline-block;white-space:nowrap;margin-right:7px}.ecpm{display:inline-block;font:700 11px/1.3 Montserrat;color:#8A5E00;background:#FFF4D6;border-radius:999px;padding:1px 8px}.tn3.co small .ecse{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tn3.co small i{display:none}
 .eci.pe{grid-template-columns:minmax(0,1fr) auto;column-gap:10px}.eci.pe .eci2{grid-row:2;grid-column:1/-1}.eci.pe .ecia{margin:0}.ecfb{width:100%}.ecfb button{flex:1 1 auto;padding:0 8px;font-size:12px;min-height:44px}.ecfl .ecq{flex-basis:100%}.eck div{grid-template-columns:minmax(0,1fr);gap:1px}.eck{font-size:13px}.ecia .ecrep.ln{flex:0 0 auto;padding:8px 14px}
 .tn3.co{padding:0 6px 0 0;min-height:54px}.tn3.co .tnb{min-height:50px;padding:6px 4px 6px 10px}.tn3.co .mpl::after{display:none}.tn3.co small{font-size:12px}.tn3.co .mpl{width:38px;height:38px;border-radius:10px}.tn3.co .mpl svg{width:18px;height:18px}
 .tn2.ec .ecup{width:40px;height:40px}.ecl1{min-height:40px;font-size:13px;padding:4px 8px}
@@ -962,7 +964,7 @@ let render=function(){
   const coNode=c=>{const ss=seOf(c.id),hit=Q?ss.filter(qm):[],o=ECO.has(c.id)||hit.length>0,l=hit.length?hit:ss,n=ss.length,sv=(ELST[c.id]||{}).servicio||'',ok=!!EDOC[c.id];
    return`<div class="tb"><div class="tn3 co${ok?'':' pe'}${o?' op':''}"><button type="button" class="tnb" data-eco="${esc(c.id)}" aria-expanded="${o}" title="${esc(c.nombre)} · Contrato ${esc(ctr(c))}${sv?' · '+esc(sv):''}"><span class="cot"><strong>${hl(c.nombre)}</strong><small><span class="ecnu">Contrato ${hl(ctr(c))}</span>${ok?'':'<em class="ecpm">Pendiente</em>'}${sv?`<span class="ecse"><i> · </i>${hl(sv)}</span>`:''}</small></span>${ok?`<span class="tcn" title="${n} subproceso${n===1?'':'s'} definido${n===1?'':'s'} en su Excel">${n}</span>`:'<span class="ecpe">Pendiente</span>'}${chev}</button>${ok?mpl(c):`<button type="button" class="mpl ecup" data-eccar="${esc(c.id)}" title="Cargar el Excel de ${esc(c.nombre)}" aria-label="Cargar el Excel de ${esc(c.nombre)}, contrato ${esc(ctr(c))}">${UPI}</button>`}</div>${o?`<div class="tc t4">${ok?l.map(sub).join(''):`<div class="tb"><div class="tn3 ecv"><span>Aún no carga su mapa</span><button type="button" class="ecl1" data-eccar="${esc(c.id)}">Cargar Excel</button></div></div>`}</div>`:''}</div>`};
   const ecNode=(g,cl)=>{const k=ecK(g.id),all=cosOf(g.id),n=all.length,m=coM(g.id),o=MX.has(k)||MF.s===k||Q,l=Q?all.filter(coHit):all;
-   return`<div class="tb"><div class="tn2 ec ${cl}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(k)}" aria-expanded="${o}" title="${EC_N}"><b>${NUM[k]}</b><span class="tnm">${EC_N}<small class="trs">${n?`${m} de ${n} contrato${n===1?'':'s'} con mapa`:'Sin empresas en la lista'}</small></span>${n?`<span class="tcn" title="${m} de ${n} contrato${n===1?'':'s'} con mapa cargado">${m}/${n}</span>`:''}${chev}</button><button type="button" class="mpl ecup" data-ecnew="${esc(g.id)}" title="Cargar el mapa de una empresa en ${esc(g.nombre)}" aria-label="Cargar el mapa de una empresa en ${esc(g.nombre)}">${UPI}</button><i class="rpx"></i></div>${o?`<div class="tc t3 tec">${l.length?l.map(coNode).join(''):`<div class="tb"><div class="tn3 ecv"><span>Sin empresas en la lista</span><button type="button" class="ecl1" data-ecnew="${esc(g.id)}">Cargar un mapa</button></div></div>`}</div>`:''}</div>`};
+   return`<div class="tb"><div class="tn2 ec ${cl}${o?' op':''}"><button type="button" class="tnb" data-mx="${esc(k)}" aria-expanded="${o}" title="${EC_N}"><b>${NUM[k]}</b><span class="tnm">${EC_N}<small class="trs">${n?`${m} de ${n} contrato${n===1?'':'s'} con mapa`:'Sin empresas en la lista'}</small></span>${n?`<span class="tcn" title="${m} de ${n} contrato${n===1?'':'s'} con mapa cargado">${m}/${n}</span>`:''}${chev}</button>${!n?'<i class="rpx2"></i>':`<button type="button" class="mpl ecup" data-ecnew="${esc(g.id)}" title="Cargar el mapa de una empresa en ${esc(g.nombre)}" aria-label="Cargar el mapa de una empresa en ${esc(g.nombre)}">${UPI}</button>`}<i class="rpx"></i></div>${o?`<div class="tc t3 tec">${l.length?l.map(coNode).join(''):`<div class="tb"><div class="tn3 ecv"><span>Sin empresas en la lista</span></div></div>`}</div>`:''}</div>`};
   const mac=g=>{const cs=kidsOf(g.id),cv2=g.banda==='cv',it=[...cs,...cs.flatMap(c=>subsOf(c.id))],cl=cv2?'cvn':'apn',go=GX.has(g.id)||Q,ks=go?procsOf(g):[];
    return`<div class="tb"><div class="tn1 ${cl}${go?' op':''}"><span class="tk">${cv2?'Macroproceso de cadena de valor':'Macroproceso habilitador'}</span><button type="button" class="tnb" data-mxg="${esc(g.id)}" aria-expanded="${!!go}" title="${esc(g.nombre)} · ${cv2?'Macroproceso de cadena de valor':'Macroproceso habilitador'}"><span class="tnn">${NUM[g.id]}</span><span class="tnm">${esc(g.nombre)}<small class="trs">${esc(g.responsable||'Sin responsable')}</small></span>${cs.length?chev:''}</button>${mpl(g)}${rp(g)}</div>${ks.length||(go&&ecVis(g))?`<div class="tc t2">${ks.map(c=>proc(c,cl)).join('')}${ecVis(g)?ecNode(g,cl):''}</div>`:''}</div>`};
   const vis=shownU.filter(g=>!Q||procsOf(g).length||ecVis(g));const nQ=Q?vis.flatMap(g=>procsOf(g)).flatMap(c=>subsOf(c.id)).filter(qm).length+vis.filter(ecVis).flatMap(g=>cosOf(g.id)).flatMap(c=>seOf(c.id)).filter(qm).length:0,nQe=Q?vis.filter(ecVis).flatMap(g=>cosOf(g.id)).filter(coQ).length:0;
@@ -1084,56 +1086,54 @@ let suppressClick=false;
 document.addEventListener('click',e=>{if(suppressClick){e.stopPropagation();e.preventDefault()}},true);
 /* ===== Últimas modificaciones ===== */
 /* ===== Carga MUP EE.CC.: cada empresa sube el Excel de su contrato y queda publicado de inmediato en su macroproceso ===== */
-const EF={id:null,man:false,map:null,files:'',err:'',msg:'',busy:0,done:null,del:null,q:'',f:'all'};let EV=null;
-const eN=(n,s,p)=>`${n.toLocaleString('es-CL')} ${n===1?s:p||s+'s'}`,ctrN=v=>String(v||'').toUpperCase().replace(/\s+/g,''),eFe=d=>d?new Date(d).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-const e$=s=>EV.querySelector(s),nomK=v=>norm2(v).replace(/[^a-z0-9ñ]+/g,''),eSel=()=>EF.id&&CO.find(c=>c.id===EF.id)||null,eMan=()=>{const c=eSel();return EF.man||!!(c&&!ELST[c.id])};
+const EF={id:null,map:null,files:'',err:'',msg:'',busy:0,done:null,del:null,q:'',f:'all'};let EV=null;
+const eN=(n,s,p)=>`${n.toLocaleString('es-CL')} ${n===1?s:p||s+'s'}`,eFe=d=>d?new Date(d).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const e$=s=>EV.querySelector(s),eSel=()=>EF.id&&CO.find(c=>c.id===EF.id)||null;
+/* clave del contrato: la comprueba la base; aquí solo se recuerda mientras la pestaña esté abierta */
+const eKey={g:id=>{try{return sessionStorage.getItem('eecc_k:'+id)||''}catch(e){return''}},s:(id,v)=>{try{v?sessionStorage.setItem('eecc_k:'+id,v):sessionStorage.removeItem('eecc_k:'+id)}catch(e){}}},EURL=new URL('empresas/',location.href.split(/[?#]/)[0]).href;
 function eeccBuild(){EV=document.createElement('div');EV.className='ecw';
  EV.innerHTML=`<section class="cd ecf" id="ecf"><div class="ch"><div><h3 id="ect"></h3><p id="ecs"></p></div><a class="ecpl" href="plantilla_mapa_eecc.xlsx" download="Plantilla Mapa de Procesos EECC.xlsx">Descargar plantilla</a></div>
  <label class="ecl ecl0"><span>Empresa y contrato</span><select id="ecs1"></select></label><div id="eck"></div>
- <div class="ecg" id="ecg"><label class="ecl"><span>Macroproceso</span><select id="ecm"></select></label><label class="ecl"><span>Empresa</span><input id="ece" type="text" maxlength="120" autocomplete="off" placeholder="Nombre de la empresa"></label><label class="ecl"><span>N° de contrato</span><input id="ecc" type="text" maxlength="34" autocomplete="off" placeholder="Ej.: 4600012345"></label></div>
  <label class="ecd" id="ecd"><input type="file" id="ecx" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple><i>${UPI}</i><span><b id="ecd1"></b><small id="ecd2"></small></span></label>
- <div id="ecp" aria-live="polite"></div><div class="ecb"><button type="button" class="cta" id="ecgo"></button><button type="button" class="cta ghost2" id="ecno">Cancelar</button></div></section>
- <section class="cd ecls"><div class="ch"><div><h3>Empresas y contratos</h3><p>Para corregir un mapa ya cargado, sube el Excel corregido con «Reemplazar Excel»</p></div><span class="tag" id="ecn"></span></div><div class="ecpb"><i id="ecpb"></i></div>
+ <div id="ecp" aria-live="polite"></div><label class="ecl ecl0" id="eckl"><span>Clave del contrato</span><input id="ecc" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="La misma que recibió la empresa"></label><div id="ecms" aria-live="polite"></div><div class="ecb"><button type="button" class="cta" id="ecgo"></button><button type="button" class="cta ghost2" id="ecno">Cancelar</button></div></section>
+ <section class="cd ecls"><div class="ch"><div><h3>Empresas y contratos</h3><p>Para corregir un mapa ya cargado, sube el Excel corregido con «Reemplazar Excel»</p></div><span class="tag" id="ecn"></span></div><div class="ecln"><span>Enlace para las empresas: <a id="ecu" target="_blank" rel="noopener"></a></span><button type="button" id="ecuc">Copiar enlace</button></div><div class="ecpb"><i id="ecpb"></i></div>
  <div class="ecfl"><div class="ecfb" role="group" aria-label="Filtrar empresas"><button type="button" data-eflt="all"></button><button type="button" data-eflt="pe"></button><button type="button" data-eflt="ok"></button></div><label class="ecq" id="ecqw"><span>Buscar empresa, contrato o servicio</span><input type="search" id="ecq" placeholder="Empresa, contrato o servicio…" autocomplete="off"></label></div><div id="ecr"></div></section>`;
  e$('#ecx').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)eeccRead(f)});
  const dz=e$('#ecd');['dragenter','dragover'].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.add('ov')}));['dragleave','drop'].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.remove('ov')}));dz.addEventListener('drop',e=>{const f=[...((e.dataTransfer||{}).files||[])];if(f.length)eeccRead(f)});
- e$('#ecs1').addEventListener('change',e=>{const v=e.target.value;EF.msg='';EF.done=null;if(v==='otra'){EF.id=null;EF.man=true;e$('#ece').value='';e$('#ecc').value=''}else eeccPick(v);eeccPaint();eeccList()});
- ['#ecm','#ece','#ecc'].forEach(s=>e$(s).addEventListener(s==='#ecm'?'change':'input',()=>{EF.msg='';EF.done=null;eeccPaint()}));
- e$('#ecc').addEventListener('blur',e=>{e.target.value=ctrN(e.target.value)});
+ e$('#ecs1').addEventListener('change',e=>{EF.msg='';EF.done=null;eeccPick(e.target.value);eeccPaint();eeccList()});
+ e$('#ecc').addEventListener('input',()=>{if(EF.msg){EF.msg='';eeccPaint()}});e$('#ecc').addEventListener('keydown',e=>{if(e.key==='Enter')eeccSend()});
+ {const u=e$('#ecu');u.href=EURL;u.textContent=EURL.replace(/^https?:\/\//,'')}
+ e$('#ecuc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(EURL);toast('Enlace copiado')}catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents(e$('#ecu'));s.removeAllRanges();s.addRange(g);toast('Copia el enlace seleccionado')}});
  e$('#ecq').addEventListener('input',e=>{EF.q=e.target.value;eeccList()});
  e$('#ecgo').addEventListener('click',eeccSend);e$('#ecno').addEventListener('click',()=>{eeccReset();eeccPaint();eeccList()});
  EV.addEventListener('click',e=>{const b=e.target.closest('[data-erep],[data-edel],[data-edelok],[data-edelno],[data-esee],[data-eflt]');if(!b)return;const d=b.dataset;
   if(d.erep){eeccGo(d.erep);e$('#ecx').click();return}
   if(d.eflt){EF.f=d.eflt;eeccList();return}
-  if(d.edel){EF.del=d.edel;eeccList();const n=e$('[data-edelno]');if(n)n.focus();return}
+  if(d.edel){EF.del=d.edel;eeccList();const n=e$('#ecdk');if(n)n.focus();return}
   if(d.edelno!==undefined){EF.del=null;eeccList();return}
   if(d.edelok){eeccDel(d.edelok);return}
   if(d.esee){RET=d.esee;V='mup';render();window.scrollTo(0,0)}})}
-function eeccPick(id){const c=CO.find(x=>x.id===id)||null;EF.id=c?c.id:null;EF.man=false;if(c){e$('#ecm').value=c.padre_id;e$('#ece').value=c.nombre;e$('#ecc').value=ctr(c)}}
+function eeccPick(id){const c=CO.find(x=>x.id===id)||null;EF.id=c?c.id:null;e$('#ecc').value=c?eKey.g(c.id):''}
 function eeccGo(id){eeccReset();eeccPick(id);eeccPaint();eeccList();e$('#ecf').scrollIntoView({block:'start'});window.scrollBy(0,innerWidth<=900?-14:-100)}
-function eeccReset(){Object.assign(EF,{id:null,man:false,map:null,files:'',err:'',msg:'',busy:0,done:null,del:null});e$('#ece').value='';e$('#ecc').value='';e$('#ecm').value=''}
+function eeccReset(){Object.assign(EF,{id:null,map:null,files:'',err:'',msg:'',busy:0,done:null,del:null});e$('#ecc').value=''}
 function eeccView(L1){if(!EV)eeccBuild();
  const op=(el,h)=>{if(el.dataset.h!==h){const v=el.value;el.innerHTML=h;el.dataset.h=h;el.value=v;if(el.selectedIndex<0)el.selectedIndex=0}};
- op(e$('#ecm'),'<option value="">Elige el macroproceso</option>'+L1.map(g=>`<option value="${esc(g.id)}">${NUM[g.id]} · ${esc(g.nombre)}</option>`).join(''));
- op(e$('#ecs1'),'<option value="">Elige tu empresa y contrato</option>'+[...CO].sort(coS).map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)} · ${esc(ctr(c))}${EDOC[c.id]?' ✓':''}</option>`).join('')+'<option value="otra">Mi empresa o contrato no está en la lista…</option>');
- let go=null;if(EF.pre){const p=EF.pre;EF.pre=null;eeccReset();if(p.c)eeccPick(p.c);else if(p.g&&cosOf(p.g).length)go=p.g;else if(p.g){EF.man=true;e$('#ecm').value=p.g}}
+ op(e$('#ecs1'),'<option value="">Elige la empresa y el contrato</option>'+[...CO].sort(coS).map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)} · ${esc(ctr(c))}${EDOC[c.id]?' ✓':''}</option>`).join(''));
+ let go=null;if(EF.pre){const p=EF.pre;EF.pre=null;eeccReset();if(p.c)eeccPick(p.c);else if(p.g&&cosOf(p.g).length)go=p.g}
  if(EF.id&&!eSel()&&!EF.busy)eeccReset();
  if(view.firstElementChild!==EV){view.innerHTML='';view.appendChild(EV)}
  eeccPaint();eeccList();
  if(go)setTimeout(()=>{EF.f='all';EF.q=e$('#ecq').value='';eeccList();const n=document.getElementById('ecg-'+go);if(n){n.scrollIntoView({block:'start'});window.scrollBy(0,innerWidth<=900?-14:-110);n.classList.add('flash');setTimeout(()=>n.classList.remove('flash'),1600)}},30)}
-/* registro manual: misma empresa y contrato = reemplazo; mismo contrato con otra empresa = posible subcontrato */
-const eeccSame=()=>{const c=ctrN(e$('#ecc').value),m=e$('#ecm').value;return c&&m?CO.filter(x=>x.padre_id===m&&ctr(x)===c&&x.id!==EF.id):[]},eeccDup=()=>eMan()?eeccSame().find(x=>nomK(x.nombre)===nomK(e$('#ece').value))||null:null;
-function eeccPaint(){const c=eSel(),man=eMan(),dup=eeccDup(),M=EF.map,tg=c||dup,e0=tg&&EDOC[tg.id],rep=!!(c&&EDOC[c.id]),L=c&&ELST[c.id];
- e$('#ecf').classList.toggle('rep',rep);e$('#ecs1').value=EF.man?'otra':c?c.id:'';
+function eeccPaint(){const c=eSel(),M=EF.map,tg=c,e0=tg&&EDOC[tg.id],rep=!!(c&&EDOC[c.id]),L=c&&ELST[c.id];
+ e$('#ecf').classList.toggle('rep',rep);e$('#ecs1').value=c?c.id:'';
  e$('#ect').textContent=rep?'Reemplazar el Excel de una empresa':'Cargar el mapa de una empresa';
- e$('#ecs').textContent=rep?'El Excel nuevo reemplaza por completo el mapa actual.':'Elige tu empresa y sube el Excel del contrato; si tienes más de uno, selecciónalos juntos. Queda publicado en el MUP de inmediato.';
+ e$('#ecs').textContent=rep?'El Excel nuevo reemplaza por completo el mapa actual.':'Elige la empresa y sube el Excel del contrato; si hay más de uno, selecciónalos juntos. Queda publicado en el MUP de inmediato.';
  {const h=L?`<dl class="eck"><div><dt>Servicio</dt><dd>${esc(L.servicio)}</dd></div><div><dt>Se publica en</dt><dd>${NUM[c.padre_id]} ${esc((P.find(g=>g.id===c.padre_id)||{}).nombre||'')} <small>${esc(L.direccion)}</small></dd></div></dl>`:'';if(e$('#eck').dataset.h!==h){e$('#eck').innerHTML=h;e$('#eck').dataset.h=h}}
- e$('#ecg').hidden=!man;
+ e$('#eckl').hidden=!M;
  e$('#ecd').classList.toggle('ok',!!M);e$('#ecd').classList.toggle('bad',!!EF.err);
  e$('#ecd1').textContent=EF.busy===1?'Leyendo el Excel…':M?EF.files:rep?'Elegir el Excel corregido':'Elegir el Excel del mapa';
  e$('#ecd2').textContent=EF.busy===1?'':M?'Clic para cambiar el archivo':'Clic o arrastra el archivo aquí · formato GCEO-MP-001 (.xlsx)';
- let h='';const ot=man&&!dup?eeccSame()[0]:null;
- if(ot)h+=`<p class="ecm warn">El contrato ${esc(ctr(ot))} ya está en la lista con ${esc(ot.nombre)}. Si es tu empresa, elígela arriba; si eres subcontrato, puedes continuar.</p>`;
+ let h='';
  if(EF.err)h+=`<p class="ecm bad" role="alert">${esc(EF.err)}</p>`;
  else if(M){const D=M.data;
   h+=`<div class="ecv1"><div class="ecch"><span><b>${M.subs.length}</b> ${M.subs.length===1?'subproceso':'subprocesos'}</span><span><b>${M.nt}</b> ${M.nt===1?'tarea':'tareas'}</span><span><b>${D.entradas.length}</b> ${D.entradas.length===1?'entrada':'entradas'}</span><span><b>${D.salidas.length}</b> ${D.salidas.length===1?'salida':'salidas'}</span><span><b>${D.kpis.length}</b> KPI</span></div>
@@ -1142,34 +1142,31 @@ function eeccPaint(){const c=eSel(),man=eMan(),dup=eeccDup(),M=EF.map,tg=c||dup,
   ${M.sep?`<p class="ecn1">Había celdas con varias tareas juntas: se separaron, una por fila.</p>`:''}
   ${e0?`<p class="ecm warn">Se reemplazará el mapa actual de ${esc(tg.nombre)} (${esc(e0.archivo||'')}, ${eFe(e0.fecha)} · ${eN((e0.sub||[]).length,'subproceso')}, ${eN(e0.nt||0,'tarea')}), incluidos los cambios hechos en el sitio.</p>`:''}</div>`}
  if(EF.done)h+=`<div class="ecm good" role="status"><b>${EF.done.rep?'Mapa reemplazado':'Mapa cargado'}</b> · ${esc(EF.done.t)}<span class="ecm2"><button type="button" class="ab" data-esee="${esc(EF.done.id)}">Ver en el MUP</button><a class="ab" href="editor.html?id=${encodeURIComponent(EF.done.id)}">Abrir el mapa</a></span></div>`;
- if(EF.msg)h+=`<p class="ecm bad" role="alert">${esc(EF.msg)}</p>`;
+ {const m=EF.msg?`<p class="ecm bad" role="alert">${esc(EF.msg)}</p>`:'';if(e$('#ecms').dataset.h!==m){e$('#ecms').innerHTML=m;e$('#ecms').dataset.h=m}}
  if(e$('#ecp').dataset.h!==h){e$('#ecp').innerHTML=h;e$('#ecp').dataset.h=h}
  const g=e$('#ecgo');g.textContent=EF.busy===2?(e0?'Reemplazando…':'Cargando…'):e0?'Reemplazar mapa en el MUP':'Cargar al MUP';g.disabled=!!EF.busy||!M;
- e$('#ecno').hidden=!(c||EF.man||M||EF.err);e$('.ecb').hidden=!(M||c||EF.man||EF.err)}
+ e$('#ecno').hidden=!(c||M||EF.err);e$('.ecb').hidden=!(M||c||EF.err)}
 async function eeccRead(files){if(EF.busy===2)return;Object.assign(EF,{map:null,err:'',msg:'',done:null,busy:1,files:files.map(f=>f.name).join(' + ')});eeccPaint();
  try{if(!window.JSZip)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='./jszip-3.10.1.min.js';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el lector de Excel. Revisa tu conexión y vuelve a intentarlo.'));document.head.appendChild(s)});
   if(!window.MapaExcel)throw new Error('No se pudo cargar el lector de Excel. Actualiza la página y vuelve a intentarlo.');
   EF.map=await window.MapaExcel.leer(files);if(EF.map.subs.length>40)throw new Error('El Excel trae más de 40 subprocesos. Revisa la columna «SUBPROCESO» de la hoja «Actividades».')}
  catch(e){EF.map=null;EF.err=e.message||String(e)}EF.busy=0;eeccPaint()}
-async function eeccSend(){if(EF.busy||!EF.map)return;const m=e$('#ecm'),n=e$('#ece'),c=e$('#ecc'),man=eMan(),nv=n.value.replace(/\s+/g,' ').trim(),cv=ctrN(c.value);
+async function eeccSend(){if(EF.busy||!EF.map)return;const c=eSel(),k=e$('#ecc').value.trim();
  const bad=(el,t)=>{EF.msg=t;eeccPaint();el.focus()};
- if(!EF.id&&!man)return bad(e$('#ecs1'),'Elige tu empresa y contrato.');
- if(man){if(!m.value)return bad(m,'Elige el macroproceso.');if(nv.length<2)return bad(n,'Escribe el nombre de la empresa.');
-  if(!/^[A-Z0-9][A-Z0-9._\/-]{2,29}$/.test(cv))return bad(c,cv?'Revisa el N° de contrato: usa solo números, letras, punto, guion o «/».':'Escribe el N° de contrato.')}
+ if(!c)return bad(e$('#ecs1'),'Elige la empresa y el contrato.');if(!k)return bad(e$('#ecc'),'Escribe la clave del contrato.');
  if(!sb){EF.msg='Sin conexión con la base de datos.';return eeccPaint()}
- const dup=eeccDup();if(EF.id&&dup)return bad(c,`${dup.nombre} ya está en ese macroproceso con el contrato ${cv}.`);
- const pid=EF.id||(dup&&dup.id)||null,had=!!(pid&&EDOC[pid]),mv=m.value,D=JSON.parse(JSON.stringify(EF.map.data));D.origen=EF.map.archivo;EF.busy=2;EF.msg='';eeccPaint();
- try{const{data,error}=await sb.rpc('eecc_cargar',{p_macro:mv,p_empresa:nv,p_contrato:cv,p_archivo:EF.map.archivo,p_subs:EF.map.subs.map(s=>s.nombre),p_data:D,p_id:pid});if(error)throw error;
-  const t=`${nv} · Contrato ${cv}: ${eN(data.subprocesos,'subproceso')} y ${eN(data.tareas,'tarea')}, en ${NUM[ecK(mv)]} ${EC_N}.`;eeccReset();EF.done={rep:had,t,id:data.id};await load();toast(had?'Mapa reemplazado en el MUP':'Mapa cargado en el MUP')}
- catch(e){console.error(e);EF.busy=0;EF.msg=e&&(e.code==='P0001'||e.code==='23505')?e.message:'No se pudo cargar el mapa. Revisa la conexión y vuelve a intentarlo.';eeccPaint()}}
-async function eeccDel(id){const c=CO.find(x=>x.id===id);if(!c||EF.busy)return;EF.busy=2;eeccPaint();try{const{error}=await sb.rpc('eecc_quitar',{p_id:id});if(error)throw error;EF.busy=0;EF.del=null;if(EF.done&&EF.done.id===id)EF.done=null;await load();toast('Mapa eliminado del MUP')}catch(e){console.error(e);EF.busy=0;eeccPaint();toast('No se pudo eliminar el mapa. Revisa la conexión.')}}
+ const had=!!EDOC[c.id],D=JSON.parse(JSON.stringify(EF.map.data));D.origen=EF.map.archivo;EF.busy=2;EF.msg='';eeccPaint();
+ try{const{data,error}=await sb.rpc('eecc_subir',{p_id:c.id,p_clave:k,p_archivo:EF.map.archivo,p_subs:EF.map.subs.map(s=>s.nombre),p_data:D});if(error)throw error;eKey.s(c.id,k);
+  const t=`${c.nombre} · Contrato ${ctr(c)}: ${eN(data.subprocesos,'subproceso')} y ${eN(data.tareas,'tarea')}, en ${NUM[ecK(c.padre_id)]} ${EC_N}.`;eeccReset();EF.done={rep:had,t,id:data.id};await load();toast(had?'Mapa reemplazado en el MUP':'Mapa cargado en el MUP')}
+ catch(e){console.error(e);EF.busy=0;const p=e&&e.code==='P0001';if(p&&/clave/.test(e.message))eKey.s(c.id,'');EF.msg=p?e.message:'No se pudo cargar el mapa. Revisa la conexión y vuelve a intentarlo.';eeccPaint();if(p)e$('#ecc').focus()}}
+async function eeccDel(id){const c=CO.find(x=>x.id===id),ki=e$('#ecdk'),k=ki?ki.value.trim():'';if(!c||EF.busy)return;if(!k){toast('Escribe la clave del contrato');if(ki)ki.focus();return}EF.busy=2;eeccPaint();try{const{error}=await sb.rpc('eecc_borrar',{p_id:id,p_clave:k});if(error)throw error;EF.busy=0;EF.del=null;if(EF.done&&EF.done.id===id)EF.done=null;await load();toast('Mapa eliminado del MUP')}catch(e){console.error(e);EF.busy=0;eeccPaint();toast(e&&e.code==='P0001'?e.message:'No se pudo eliminar el mapa. Revisa la conexión.')}}
 function eeccList(){const q=norm2(EF.q).split(' ').filter(Boolean),has=c=>!!EDOC[c.id],sv=c=>(ELST[c.id]||{}).servicio||'',ok=c=>{if(EF.f==='pe'&&has(c)||EF.f==='ok'&&!has(c))return false;const h=norm2(c.nombre+' '+ctr(c)+' '+sv(c));return q.every(w=>h.includes(w))},r=root(),n=CO.length,k=CO.filter(has).length;
  e$('#ecn').textContent=n?`${k} de ${n} contratos con mapa · ${Math.round(k/n*100)}%`:'Sin empresas';e$('#ecpb').style.width=n?k/n*100+'%':'0';
  [['all','Todas',n],['pe','Pendientes',n-k],['ok','Con mapa',k]].forEach(([v,t,x])=>{const b=e$(`[data-eflt=${v}]`);b.innerHTML=`${t} <b>${x}</b>`;b.setAttribute('aria-pressed',EF.f===v)});
  const row=c=>{const e=EDOC[c.id],ns=seOf(c.id).length,cur=EF.id===c.id?' cur':'';
   const id=`<div class="eci1"><b>${esc(c.nombre)}</b><span>Contrato ${esc(ctr(c))}</span></div>`,se=sv(c)?`<span class="ecsv" title="${esc(sv(c))}">${esc(sv(c))}</span>`:'';
   if(!e)return`<article class="eci pe${cur}">${id}<div class="eci2">${se}</div><div class="ecia"><button type="button" class="ecrep ln" data-erep="${esc(c.id)}">${UPI}Cargar Excel</button></div></article>`;
-  return`<article class="eci${cur}">${id}<div class="eci2">${se}<span class="ecok">${eN(ns,'subproceso')} · ${eN(e.nt||0,'tarea')}</span><small title="${esc(e.archivo||'')}">${esc(e.archivo||'')}</small><small>${e.fecha?'Cargado el '+eFe(e.fecha):''}${e.editado?' · editado en el sitio el '+eFe(e.editado):''}</small></div>${EF.del===c.id?`<div class="ecia cf"><span>¿Eliminar este mapa del MUP?${ELST[c.id]?' La empresa volverá a quedar pendiente.':''}</span><button type="button" class="ab no" data-edelok="${esc(c.id)}">Sí, eliminar</button><button type="button" class="ab gh" data-edelno>Cancelar</button></div>`:`<div class="ecia"><button type="button" class="ecrep" data-erep="${esc(c.id)}">${UPI}Reemplazar Excel</button>${mpt(c).replace('Editar mapa de procesos</a>','Ver mapa</a>')}<button type="button" class="ecx1" data-edel="${esc(c.id)}">Eliminar</button></div>`}</article>`};
+  return`<article class="eci${cur}">${id}<div class="eci2">${se}<span class="ecok">${eN(ns,'subproceso')} · ${eN(e.nt||0,'tarea')}</span><small title="${esc(e.archivo||'')}">${esc(e.archivo||'')}</small><small>${e.fecha?'Cargado el '+eFe(e.fecha):''}${e.editado?' · editado en el sitio el '+eFe(e.editado):''}</small></div>${EF.del===c.id?`<div class="ecia cf"><span>¿Eliminar este mapa del MUP?${ELST[c.id]?' La empresa volverá a quedar pendiente.':''}</span><input id="ecdk" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Clave del contrato" aria-label="Clave del contrato" value="${esc(eKey.g(c.id))}"><button type="button" class="ab no" data-edelok="${esc(c.id)}">Sí, eliminar</button><button type="button" class="ab gh" data-edelno>Cancelar</button></div>`:`<div class="ecia"><button type="button" class="ecrep" data-erep="${esc(c.id)}">${UPI}Reemplazar Excel</button>${mpt(c).replace('Editar mapa de procesos</a>','Ver mapa</a>')}<button type="button" class="ecx1" data-edel="${esc(c.id)}">Eliminar</button></div>`}</article>`};
  const L=kidsOf(r.id).map(g=>[g,cosOf(g.id).filter(ok)]).filter(x=>x[1].length),h=L.length?L.map(([g,l])=>{const a=cosOf(g.id);return`<div class="ecgr" id="ecg-${esc(g.id)}"><h4><b>${NUM[g.id]}</b>${esc(g.nombre)}<em>${a.filter(has).length}/${a.length}</em></h4>${l.map(row).join('')}</div>`}).join(''):`<p class="ecemp">${n?'Ninguna empresa coincide con el filtro.':'Aún no hay empresas.'}</p>`;
  if(e$('#ecr').dataset.h!==h){e$('#ecr').innerHTML=h;e$('#ecr').dataset.h=h}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ecnew],[data-eccar]');if(!b)return;EF.pre=b.dataset.eccar?{c:b.dataset.eccar}:{g:b.dataset.ecnew};V='eecc';render();window.scrollTo(0,0)});
