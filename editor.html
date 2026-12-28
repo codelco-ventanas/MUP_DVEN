@@ -408,7 +408,7 @@ table.x{border-radius:0;font-size:14px;border-top:1px solid var(--bd)}
 <div class="toast" id="toast"></div>
 <script src="./supabase-2.45.4.js"></script>
 <script>if(!window.supabase)document.getElementById('main').innerHTML='<div class="err">No se pudo cargar el mapa. Revisa tu conexión a internet y vuelve a intentarlo.<br><button class="mini" type="button" onclick="location.reload()" style="margin-top:10px">Reintentar</button></div>'</script>
-<script src="./mpx.js?v=1798410504"></script>
+<script src="./mpx.js?v=1798462551"></script>
 <script>
 const SUPABASE_URL='https://tsobrsncdktekjjfdnaf.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzb2Jyc25jZGt0ZWtqamZkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjU5MDcsImV4cCI6MjExMTgwMTkwN30.gPvhDa7vAUIMAIgC52CB8DHwZigImUnmQawx0j_WDSc';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -432,11 +432,14 @@ function setDirty(v){DIRTY=v;const s=$('#st');s.textContent=v?'Cambios sin guard
 /* ===== Estructura MUP ===== */
 let P=[],S=[],DOCS=[],NUM={},LBL={};
 const byO=(a,b)=>(a.orden-b.orden)||String(a.id).localeCompare(String(b.id));
-const kidsOf=pid=>P.filter(p=>p.padre_id===pid).sort(byO), subsOf=pid=>S.filter(s=>(s.proceso_id??s.proceso)===pid).sort(byO);
+/* Empresas colaboradoras: nivel 3, una por empresa y contrato dentro de un macroproceso. Sus subprocesos vienen de su Excel. */
+const isEc=p=>!!p&&p.nivel===3&&String(p.clave||'').startsWith('EECC|'),ctr=c=>String(c.clave||'').split('|')[2]||'',EC_N='Procesos de empresas colaboradoras';
+const kidsOf=pid=>P.filter(p=>p.padre_id===pid&&!isEc(p)).sort(byO), subsOf=pid=>S.filter(s=>(s.proceso_id??s.proceso)===pid).sort(byO);
 function numerar(){NUM={};LBL={};const r=P.find(p=>p.nivel===0);if(!r)return;
  kidsOf(r.id).forEach((g,i)=>{NUM[g.id]=String(i+1);LBL[g.id]=(i+1)+'. '+g.nombre;
   kidsOf(g.id).forEach((c,j)=>{NUM[c.id]=(i+1)+'.'+(j+1);LBL[c.id]=NUM[c.id]+' '+c.nombre;
-   subsOf(c.id).forEach((s,m)=>{NUM['s'+s.id]=NUM[c.id]+'.'+(m+1);LBL['s'+s.id]=NUM['s'+s.id]+' '+s.nombre})})})}
+   subsOf(c.id).forEach((s,m)=>{NUM['s'+s.id]=NUM[c.id]+'.'+(m+1);LBL['s'+s.id]=NUM['s'+s.id]+' '+s.nombre})});
+  P.filter(c=>c.padre_id===g.id&&isEc(c)).forEach(c=>{NUM[c.id]=(i+1)+'.'+(kidsOf(g.id).length+1);LBL[c.id]=c.nombre+' · Contrato '+ctr(c);subsOf(c.id).forEach((s,m)=>{NUM['s'+s.id]=NUM[c.id]+'.'+(m+1);LBL['s'+s.id]=NUM['s'+s.id]+' '+s.nombre})})})}
 const docOf=(kind,id)=>DOCS.find(d=>kind==='s'?d.subproceso_id===id:d.proceso_id===id);
 const href=(kind,id)=>'editor.html?'+(kind==='s'?'ag=':'id=')+encodeURIComponent(id);
 
@@ -449,21 +452,22 @@ async function load(){
  P=p;S=s;numerar();
  const root=P.find(x=>x.nivel===0);let n,kind,L1=null,SPn=null,AGn=null;
  if(AGID){n=S.find(x=>x.id===AGID);kind='ag';if(n){AGn=n;SPn=P.find(x=>x.id===(n.proceso_id??n.proceso));L1=SPn&&P.find(x=>x.id===SPn.padre_id)}}
- else{n=P.find(x=>x.id===PID);if(n&&n.nivel===1){kind='p1';L1=n}else if(n&&n.nivel===2){kind='p2';SPn=n;L1=P.find(x=>x.id===n.padre_id)}}
+ else{n=P.find(x=>x.id===PID);if(n&&n.nivel===1){kind='p1';L1=n}else if(n&&(n.nivel===2||isEc(n))){kind='p2';SPn=n;L1=P.find(x=>x.id===n.padre_id)}}
  if(!n||!L1){$('#main').innerHTML='<div class="err">No se encontró el macroproceso, proceso o subproceso indicado.</div>';return}
  /* solo los mapas de este macroproceso: es todo lo que usa la herencia y baja mucho la descarga en celular */
- {const ps=[L1,...kidsOf(L1.id)].map(x=>x.id),ss=kidsOf(L1.id).flatMap(c=>subsOf(c.id)).map(x=>x.id);
+ const ec=isEc(SPn);
+ {const rm=ec?[SPn]:kidsOf(L1.id),ps=(ec?[SPn]:[L1,...rm]).map(x=>x.id),ss=rm.flatMap(c=>subsOf(c.id)).map(x=>x.id);
   const {data:m,error:e3}=await sb.from('mapas_doc').select('*').or(`proceso_id.in.(${ps.join(',')})`+(ss.length?`,subproceso_id.in.(${ss.join(',')})`:''));if(e3)return falla(e3);DOCS=m||[]}
  const key=kind==='ag'?'s'+n.id:n.id;
- const sps=kidsOf(L1.id).map(sp=>({id:sp.id,label:LBL[sp.id],ags:subsOf(sp.id).map(a=>({id:a.id,label:LBL['s'+a.id],nombre:a.nombre}))}));
+ const sps=(ec?[SPn]:kidsOf(L1.id)).map(sp=>({id:sp.id,label:LBL[sp.id],ags:subsOf(sp.id).map(a=>({id:a.id,label:LBL['s'+a.id],nombre:a.nombre}))}));
  const scope=sps.filter(sp=>!SPn||sp.id===SPn.id).map(sp=>({...sp,ags:sp.ags.filter(a=>!AGn||a.id===AGn.id)}));
  /* Gobernanza de quien no dirige el macroproceso completo (p. ej. Servicios y Logística): su mapa reúne además los otros procesos de los que es responsable */
  const grp=kind==='p2'&&/^gobernanza de /.test(deacc(SPn.nombre))&&SPn.responsable&&nameKey(SPn.responsable)!==nameKey(L1.responsable||'')?kidsOf(L1.id).filter(c=>c.id!==SPn.id&&c.responsable&&nameKey(c.responsable)===nameKey(SPn.responsable)):[];
  const boxes=kind==='p1'?sps.map(x=>({id:x.id,label:x.label})):[...subsOf(SPn.id).map(a=>({id:a.id,label:LBL['s'+a.id]})),...grp.map(c=>({id:c.id,label:LBL[c.id]}))];
- META={n,kind,L1,SPn,AGn,root,num:NUM[key],label:LBL[key],sps,scope,boxes,grp};
+ META={n,kind,L1,SPn,AGn,root,ec,num:NUM[key],label:LBL[key],sps,scope,boxes,grp};
  {const bk=$('#back');if(bk)bk.href='./#mup='+encodeURIComponent(n.id)}
- const tipo={p1:'Mapa del macroproceso',p2:'Mapa del proceso',ag:'Mapa del subproceso'}[kind];
- const crumbs=[LBL[L1.id],SPn&&LBL[SPn.id],AGn&&LBL['s'+AGn.id]].filter(Boolean);
+ const tipo={p1:'Mapa del macroproceso',p2:'Mapa del proceso',ag:'Mapa del subproceso'}[kind]+(ec?' de empresa colaboradora':'');
+ const crumbs=[LBL[L1.id],ec&&NUM[SPn.id]+' '+EC_N,SPn&&LBL[SPn.id],AGn&&LBL['s'+AGn.id]].filter(Boolean);
  $('#crumb').innerHTML=esc(tipo+' · '+crumbs.slice(0,-1).join(' › '))+(crumbs.length>1?`<span class="cl"> › ${esc(crumbs[crumbs.length-1])}</span>`:esc(crumbs[0]||''));
  $('#ttl').innerHTML='<span class="tpx">Editar mapa de procesos · </span>'+esc(LBL[key]);document.title='Mapa de procesos '+LBL[key]+' · DVEN';
  const doc=docOf(kind==='ag'?'s':'p',n.id);DOCKEY=kind==='ag'?{subproceso_id:n.id}:{proceso_id:n.id};
@@ -479,14 +483,19 @@ const habL1=()=>{const r=P.find(x=>x.nivel===0);return kidsOf(r.id).filter(x=>x.
 const habSel=()=>META.L1.banda==='cv'?[]:[META.L1.id];
 /* Cargo del responsable según el organigrama de la División; se muestra como «Cargo · Nombre» en todos los mapas */
 function cargoDe(pr){const k=nameKey(pr.responsable);let c='';const f=arr=>arr.forEach(([n,g,h])=>{if(!c&&n&&nameKey(n)===k)c=g;if(h)f(h)});/* primero la rama del propio macroproceso: una persona puede tener dos cargos */[ORGBASE[META.L1&&META.L1.nombre]||[],...Object.values(ORGBASE)].forEach(f);return c}
-function locked(){const parts=[NUM[META.L1.id],META.SPn&&NUM[META.SPn.id],META.AGn&&NUM['s'+META.AGn.id]].filter(Boolean);
+/* Encabezado que trae el Excel de la empresa; sus subprocesos lo heredan */
+const ecHead=()=>{const d=META.kind==='p2'&&D?D:(docOf('p',META.SPn.id)||{}).data;return(d||{}).header||{}};
+function locked(){if(META.ec){const c=META.SPn,h=ecHead(),x=deacc(h.nombre),ex=h.nombre&&!x.includes(deacc(c.nombre))&&!x.includes(deacc(ctr(c)));
+  return{nombre:LBL[c.id]+(ex?' · '+h.nombre:''),dueno:h.dueno||'',codigo:'DVEN-MP-'+[NUM[META.L1.id],NUM[c.id],ctr(c),META.AGn&&NUM['s'+META.AGn.id]].filter(Boolean).join('-'),centro:'División Ventanas',version:'0'}}
+ const parts=[NUM[META.L1.id],META.SPn&&NUM[META.SPn.id],META.AGn&&NUM['s'+META.AGn.id]].filter(Boolean);
  const pr=META.kind==='p1'?META.L1:META.SPn;
  return{nombre:META.kind==='p1'?LBL[pr.id]:LBL[pr.id],dueno:[pr.responsable&&cargoDe(pr),pr.responsable].filter(Boolean).join(' · '),codigo:'DVEN-MP-'+parts.join('-'),centro:'División Ventanas',version:'0'}}
 function defaults(){const k=META.kind;
- return{v:3,header:{area:'',version:'0',gerencia:META.L1.nombre,superintendencia:META.SPn?META.SPn.nombre:'',fecha:new Date().toISOString().slice(0,10),objetivo:''},
+ const eh=META.ec?ecHead():null,et=META.ec&&((docOf('p',META.SPn.id)||{}).data||{}).traz;
+ return{v:3,header:eh?{area:eh.area||'',version:'0',gerencia:eh.gerencia||'',superintendencia:eh.superintendencia||'',fecha:eh.fecha||'',objetivo:''}:{area:'',version:'0',gerencia:META.L1.nombre,superintendencia:META.SPn?META.SPn.nombre:'',fecha:new Date().toISOString().slice(0,10),objetivo:''},
  macro:{todos:false,sel:MACROS.map((_,i)=>i===5)},entradas:[],salidas:[],actividades:[],
  kpis:[{nombre:'',indicador:''}],
- org:baseOrg(),traz:ROLES.map(rol=>({rol,nombre:'',cargo:'',fecha:''}))}}
+ org:baseOrg(),traz:et&&et.length===3?JSON.parse(JSON.stringify(et)):ROLES.map(rol=>({rol,nombre:'',cargo:'',fecha:''}))}}
 /* ===== Organigrama base (organigrama DVEN) ===== */
 const GG={nombre:'Paulina Andreoli Celis',cargo:'Gerente/a General'};
 const ORGBASE={
@@ -516,6 +525,8 @@ function divOrg(){const people=[],KM={};const mk=(nombre,cargo,jefe)=>{const o={
    KM['p'+sp.id]=ow.id;
    /* subproceso con jefatura propia: si bajo el dueño hay un único cargo con su nombre, la línea llega hasta él (p. ej. 3.2.3 Logística) */
    subsOf(sp.id).forEach(a=>{const n=deacc(a.nombre),ch=people.filter(o=>o.jefe===ow.id&&deacc(o.cargo).endsWith(' '+n));KM['s'+a.id]=ch.length===1?ch[0].id:ow.id})})});
+ /* empresa colaboradora: bajo quien encabeza el macroproceso */
+ if(META.ec){const c=META.SPn,o=mk(c.nombre,'Empresa colaboradora · Contrato '+ctr(c),KM['p'+META.L1.id]||root.id);KM['p'+c.id]=o.id;subsOf(c.id).forEach(a=>KM['s'+a.id]=o.id)}
  kidsOf(rootP.id).forEach(L1=>{const j=ORGJEFE[L1.nombre];if(!j)return;const h=people.find(o=>o.id===KM['p'+L1.id]),b=people.find(o=>o.nombre&&nameKey(o.nombre)===nameKey(j));if(h&&b&&h!==b){h.jefe=b.id;h.ext=true}});
  const by=Object.fromEntries(people.map(o=>[o.id,o]));const k=META.kind;
  const tgt=KM[k==='ag'?'s'+META.AGn.id:k==='p2'?'p'+META.SPn.id:'p'+META.L1.id];
@@ -547,7 +558,7 @@ function migKpi(arr){return(arr||[]).map(k=>{if(k.nombre!=null)return{nombre:k.n
 function normalize(d){const z=defaults();d=d?JSON.parse(JSON.stringify(d)):z;for(const k in z)if(d[k]==null)d[k]=z[k];d.header={...z.header,...d.header};
  d.macro={todos:false,sel:MACROS.map((_,i)=>i===5),hab:Array.isArray((d.macro||{}).hab)?d.macro.hab:null};d.header=d.header||{};d.header.version='0';d.entradas=(d.entradas||[]).filter(e=>e.origen||e.entrada);d.salidas=(d.salidas||[]).filter(e=>e.salida||e.destino);d.kpis=migKpi(d.kpis);if(!d.kpis.length)d.kpis=[{nombre:'',indicador:''}];
  d.org=orgFix(d.org);
- d.actividades=migrateActs(d.actividades,META.kind,META.n).map(a=>({id:a.id||uid(),...a}));
+ d.actividades=migrateActs(d.actividades,META.kind,META.n).map(a=>({...a,id:/^[\w-]{1,60}$/.test(a.id||'')?a.id:uid()}));
  while(d.traz.length<3)d.traz.push({rol:ROLES[d.traz.length],nombre:'',cargo:'',fecha:''});d.traz.forEach((t,i)=>t.rol=ROLES[i]);
  return d}
 
@@ -560,7 +571,7 @@ function inherit(){const out={acts:[],entradas:[],salidas:[],kpis:[]};const k=ME
   migrateActs(d.actividades,kind,node).filter(a=>a.tarea||a.esp).forEach(a=>out.acts.push({...a,from}))};
  const agDocs=sp=>subsOf(sp.id).forEach(a=>addDoc(docOf('s',a.id),{kind:'s',id:a.id,label:LBL['s'+a.id]},'ag',a));
  if(k==='p2'){agDocs(META.SPn);META.grp.forEach(sp=>{addDoc(docOf('p',sp.id),{kind:'p',id:sp.id,label:LBL[sp.id]},'p2',sp);agDocs(sp)})}
- if(k==='ag'){const pd=docOf('p',META.SPn.id);if(pd){const from={kind:'p',id:META.SPn.id,label:LBL[META.SPn.id],down:1};migrateActs((pd.data||{}).actividades,'p2',META.SPn).filter(a=>a.agid===META.n.id&&(a.tarea||a.esp)).forEach(a=>out.acts.push({...a,from}));const pdd=pd.data||{};(pdd.entradas||[]).filter(e=>e.origen||e.entrada).forEach(e=>out.entradas.push({...e,from}));(pdd.salidas||[]).filter(e=>e.salida||e.destino).forEach(e=>out.salidas.push({...e,from}))}}
+ if(k==='ag'){const pd=docOf('p',META.SPn.id);if(pd){const from={kind:'p',id:META.SPn.id,label:LBL[META.SPn.id],down:1};migrateActs((pd.data||{}).actividades,'p2',META.SPn).filter(a=>a.agid===META.n.id&&(a.tarea||a.esp)).forEach(a=>out.acts.push({...a,from}));const pdd=pd.data||{};(pdd.entradas||[]).filter(e=>e.origen||e.entrada).forEach(e=>out.entradas.push({...e,from}));(pdd.salidas||[]).filter(e=>e.salida||e.destino).forEach(e=>out.salidas.push({...e,from}));if(META.ec)migKpi(pdd.kpis).filter(e=>e.indicador||e.nombre).forEach(e=>out.kpis.push({...e,from}))}}
  if(k==='p1')kidsOf(META.L1.id).forEach(sp=>{addDoc(docOf('p',sp.id),{kind:'p',id:sp.id,label:LBL[sp.id]},'p2',sp);agDocs(sp)});
  const dd=(arr,key)=>{const seen=new Set();return arr.filter(x=>{const kk=key(x);if(seen.has(kk))return false;seen.add(kk);return true})};
  out.entradas=dd(out.entradas,x=>norm(x.origen)+'|'+norm(x.entrada));out.salidas=dd(out.salidas,x=>norm(x.salida)+'|'+norm(x.destino));out.kpis=dd(out.kpis,x=>norm(x.nombre)+'|'+norm(x.indicador));
@@ -587,12 +598,12 @@ function vMapa(){const L=locked(),I=INH;
  return `<div class="sec"><div class="sh">ENCABEZADO</div><div class="sb grid g3">${fld('Área / Sigla',inp('header.area','Ej.: Seguridad / DSSO DVEN'))}${lk('Código de documento',L.codigo,'Código preestablecido: MP-DVEN-N° proceso-N° subproceso')}${lk('Versión','0','Todos los mapas están en versión 0')}</div></div>
  <div class="sec"><div class="sh">A.1&nbsp; MACROPROCESO CADENA DE VALOR <small>— Para todos los mapas de la División corresponde a Fundición, Refinería y Tostación</small></div><div class="sb"><div class="mac lockd">${MACROS.map((m,i)=>`<label class="${i===5?'on':''}"><input type="checkbox" disabled ${i===5?'checked':''}>${esc(m)}</label>`).join('')}</div></div></div>
  <div class="sec"><div class="sh">A.2&nbsp; MACROPROCESO HABILITADOR <small>— ${META.L1.banda==='cv'?'No aplica: el proceso pertenece a la cadena de valor':'Corresponde al macroproceso habilitador de la División al que pertenece el proceso'}</small></div><div class="sb"><div class="mac lockd">${habL1().map(m=>{const on=habSel().includes(m.id);return `<label class="${on?'on':''}"><input type="checkbox" disabled ${on?'checked':''}>${NUM[m.id]}. ${esc(m.nombre)}</label>`}).join('')}</div></div></div>
- <div class="sec"><div class="sh">B. ANTECEDENTES GENERALES</div><div class="sb grid g4">${lk('Centro de trabajo',L.centro,'Igual para todos los mapas')}${fld('Gerencia',inp('header.gerencia'))}${fld('Superintendencia / Área',inp('header.superintendencia'))}${fld('Fecha de levantamiento / actualización',inp('header.fecha','','date'))}</div><div class="sb grid g2 gdu" style="padding-top:0">${lk('Nombre del proceso',L.nombre)}${lk('Dueño del proceso',L.dueno||'Por definir en el MUP','Responsable del proceso en el Mapa Único de Procesos')}</div></div>
+ <div class="sec"><div class="sh">B. ANTECEDENTES GENERALES</div><div class="sb grid g4">${lk('Centro de trabajo',L.centro,'Igual para todos los mapas')}${fld('Gerencia',inp('header.gerencia'))}${fld('Superintendencia / Área',inp('header.superintendencia'))}${fld('Fecha de levantamiento / actualización',inp('header.fecha','','date'))}</div><div class="sb grid g2 gdu" style="padding-top:0">${lk('Nombre del proceso',L.nombre)}${META.ec?(META.kind==='p2'?fld('Dueño del proceso',inp('header.dueno','Administrador/a de Contrato (EECC)')):lk('Dueño del proceso',L.dueno||'Por definir','Viene del mapa de la empresa')):lk('Dueño del proceso',L.dueno||'Por definir en el MUP','Responsable del proceso en el Mapa Único de Procesos')}</div></div>
  <div class="sec"><div class="sh">C. OBJETIVO Y VALOR DEL PROCESO <small>— ¿Cuál es su razón de ser? · Producto o servicio que entrega</small></div><div class="sb obj">${ta('header.objetivo','Verbo en infinitivo + qué entrega + valor para el cliente (1 a 2 líneas)',2)}</div></div>
  <div class="sec"><div class="sh">D. ELEMENTOS DEL PROCESO</div><div class="sb"><div class="elem">
   <div class="col"><h4>Entradas <em>${D.entradas.length+I.entradas.length}</em></h4><div class="row re rhd"><span></span><b>Proceso de origen (proveedor)</b><b>Entrada: ¿qué activa el proceso?</b><span></span></div>${I.entradas.map((e,i)=>`<div class="row re inh"><span class="cd">E${i+1}</span>${fw('Origen',rt(e.origen))}${fw('Entrada',rt(e.entrada))}${fromTag(e.from)}</div>`).join('')}
    ${D.entradas.map((e,i)=>{const ed=EDR.has(e);return `<div class="row re${ed?' edr':''}" data-arr="entradas" data-i="${i}"><span class="cd">E${I.entradas.length+i+1}</span>${fw('Origen',ed?ta(`entradas.${i}.origen`,'Proceso de origen (proveedor)'):rt(e.origen))}${fw('Entrada',ed?ta(`entradas.${i}.entrada`,'Entrada: ¿qué activa el proceso?'):rt(e.entrada))}${ioBtns('entradas',i,ed)}</div>`}).join('')}<button class="add" data-add="entradas" type="button">+ Agregar entrada E${D.entradas.length+I.entradas.length+1}</button></div>
-  <div class="col"><h4>${META.kind==='p1'?'Procesos':META.grp.length?'Subprocesos y procesos a cargo':'Subprocesos'} <em>${META.boxes.length}</em></h4>${META.boxes.map((c,i)=>`<div class="row rsp" style="grid-template-columns:44px minmax(0,1fr)${META.AGn&&META.AGn.id!==c.id?';opacity:.55':''}"><span class="cd">SP${i+1}</span><div class="rtx">${esc(c.label)}</div></div>`).join('')||'<p class="hint">Sin elementos definidos en el MUP.</p>'}<p class="hint">Vienen del Mapa Único de Procesos y se actualizan automáticamente.${META.AGn?' Se destaca el subproceso de este mapa.':''}</p></div>
+  <div class="col"><h4>${META.kind==='p1'?'Procesos':META.grp.length?'Subprocesos y procesos a cargo':'Subprocesos'} <em>${META.boxes.length}</em></h4>${META.boxes.map((c,i)=>`<div class="row rsp" style="grid-template-columns:44px minmax(0,1fr)${META.AGn&&META.AGn.id!==c.id?';opacity:.55':''}"><span class="cd">SP${i+1}</span><div class="rtx">${esc(c.label)}</div></div>`).join('')||'<p class="hint">Sin elementos definidos en el MUP.</p>'}<p class="hint">${META.ec?'Vienen del Excel de la empresa. Para cambiarlos, reemplaza el Excel en «Carga MUP EE.CC.».':'Vienen del Mapa Único de Procesos y se actualizan automáticamente.'}${META.AGn?' Se destaca el subproceso de este mapa.':''}</p></div>
   <div class="col"><h4>Salidas <em>${D.salidas.length+I.salidas.length}</em></h4><div class="row rs rhd"><span></span><b>Salida: ¿qué entrega?</b><b>Proceso de destino (cliente)</b><span></span></div>${I.salidas.map((e,i)=>`<div class="row rs inh"><span class="cd">S${i+1}</span>${fw('Salida',rt(e.salida))}${fw('Destino',rt(e.destino))}${fromTag(e.from)}</div>`).join('')}
    ${D.salidas.map((s,i)=>{const ed=EDR.has(s);return `<div class="row rs${ed?' edr':''}" data-arr="salidas" data-i="${i}"><span class="cd">S${I.salidas.length+i+1}</span>${fw('Salida',ed?ta(`salidas.${i}.salida`,'Salida: ¿qué entrega?'):rt(s.salida))}${fw('Destino',ed?ta(`salidas.${i}.destino`,'Proceso de destino (cliente)'):rt(s.destino))}${ioBtns('salidas',i,ed)}</div>`}).join('')}<button class="add" data-add="salidas" type="button">+ Agregar salida S${D.salidas.length+I.salidas.length+1}</button></div>
  </div>${(I.entradas.length||I.salidas.length)?'<p class="hint" style="margin-top:8px">Las filas punteadas vienen de los mapas de niveles inferiores y se actualizan solas; para cambiarlas, abre el mapa de origen.</p>':''}</div></div>`}
@@ -820,10 +831,12 @@ async function save(){if(!D||SAVING)return;SAVING=true;$('#save').disabled=true;
   const {data:cur}=await sb.from('mapas_doc').select('actualizado,actualizado_por').eq(col,val);
   if(cur&&cur.length&&LOADED_AT&&new Date(cur[0].actualizado)>new Date(LOADED_AT)){if(!confirm('Otra persona guardó este mapa después de que lo abriste'+(cur[0].actualizado_por?' ('+cur[0].actualizado_por+')':'')+'. ¿Sobrescribir con tus cambios?'))return}
   if(cur&&cur.length&&!LOADED_AT&&!confirm('Este mapa fue creado por otra persona mientras lo editabas. ¿Sobrescribir?'))return;
+  if(META.ec&&META.kind==='p2'){const tt=id=>D.actividades.filter(a=>a.agid===id&&String(a.tarea||'').trim()).length,sb2=subsOf(META.SPn.id).map(s=>tt(s.id));
+   D.eecc={...(D.eecc||{}),sub:sb2,nt:sb2.reduce((x,y)=>x+y,0),ne:D.entradas.length,ns:D.salidas.length,nk:D.kpis.filter(k=>k.nombre||k.indicador).length,editado:new Date().toISOString()}}
   const now=new Date().toISOString(),who=null;
   const {error}=await sb.from('mapas_doc').upsert({...DOCKEY,data:D,actualizado:now,actualizado_por:who},{onConflict:col});
   if(error)throw error;
-  sb.from('historial').insert({accion:'mapa:guardar',proceso:META.label,subproceso_id:DOCKEY.subproceso_id||null,antes:null,despues:who}).then(()=>{});
+  sb.from('historial').insert({accion:'mapa:guardar',proceso:META.ec?LBL[META.SPn.id]+(META.AGn?' · '+META.AGn.nombre:''):META.label,subproceso_id:DOCKEY.subproceso_id||null,antes:null,despues:who}).then(()=>{});
   LOADED_AT=now;setDirty(false);toast('Mapa de procesos guardado');
  }catch(e){toast('No se pudo guardar: '+(e.message||e))}finally{SAVING=false;$('#save').disabled=false}}
 function exportData(){const L=locked(),acts=[];
