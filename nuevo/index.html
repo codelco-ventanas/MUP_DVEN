@@ -730,7 +730,7 @@ footer{font-size:11px;padding-top:16px!important}
 html.out .rail,html.out .page,html.out header.top .kp,html.out header.top .live,html.out #usr,html.emp .rail,html.emp .page,html.emp header.top .kp,html.emp header.top .live{display:none!important}
 html:not(.out) #acceso,html:not(.emp) #emp{display:none}
 html.out header.top,html.emp header.top{padding-left:max(1.6vw,24px)!important;position:static;background:none;backdrop-filter:none}
-html.out header.top .grcr,html.emp header.top .grcr{margin-left:auto}
+html.out header.top .grcr,html.emp header.top #usr{margin-left:auto!important}
 html.out body,html.emp body{background:var(--bg)}
 #acceso{min-height:calc(100vh - 96px);min-height:calc(100svh - 96px);display:flex;flex-direction:column;box-sizing:border-box;padding:12px 24px 22px;font:500 14px/1.5 Montserrat,Arial,sans-serif;color:var(--ink)}
 .acg{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,440px);gap:clamp(32px,6vw,96px);align-items:center;max-width:1080px;width:100%;margin:0 auto}
@@ -1045,7 +1045,7 @@ html.intro-activa body{overflow:hidden}
    <button type="button" class="acl" id="acX">Volver a Ingresar</button>
   </form>
  </div>
- <p class="acp">Personas de la División: correo Codelco. Empresas colaboradoras: correo de su Administrador/a de Contrato.</p>
+ <p class="acp">Personas de la División: correo Codelco. Empresas colaboradoras: correo del Administrador/a de Contrato o del Asesor/a en Prevención de Riesgos.</p>
 </main>
 <div id="emp"></div>
 <div id="usm" role="dialog" aria-label="Usuario conectado" hidden></div>
@@ -1468,16 +1468,17 @@ footer{color:var(--mu);font-size:12.5px;padding:22px 0 40px}footer p{margin:0 0 
 <h1>Carga de mapas de procesos</h1>
 <p class="sub"><b>Empresas colaboradoras · División Ventanas.</b> Sube uno o varios Excel del mapa de procesos de tu contrato. Al publicarlos quedan incorporados al Mapa Único de Procesos de la División.</p>
 <div id="ld" class="cd ld" role="status">Cargando tus contratos…</div>
-<section class="cd" id="ct" hidden><h2>Tus contratos</h2><p>Elige el contrato para cargar o corregir su mapa.</p><ul class="ctl" id="cl"></ul></section>
+<section class="cd" id="ct" hidden><h2>Tus contratos</h2><p id="cte">Elige el contrato para cargar o corregir su mapa.</p><ul class="ctl" id="cl"></ul></section>
 <section id="ap" hidden>
  <div class="cd"><div class="who"><h2 id="wn"></h2><button type="button" class="lk" id="out">Cambiar de contrato</button><p id="wc"></p></div></div>
- <div class="cd"><div class="mt"><h2 id="ut"></h2><a class="lk" href="./plantilla_mapa_eecc.xlsx" download="Plantilla Mapa de Procesos EECC.xlsx">Descargar plantilla</a></div><p id="us"></p>
+ <div class="cd" id="ex"><div class="mt"><h2 id="ut"></h2><a class="lk" href="./plantilla_mapa_eecc.xlsx" download="Plantilla Mapa de Procesos EECC.xlsx">Descargar plantilla</a></div><p id="us"></p>
   <ul class="fi" id="fl"></ul>
   <label class="dz" id="dz"><input type="file" id="fx" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13.5V4.5M6 8l4-4 4 4M4 12.5v3.5h12v-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b id="d1"></b><small id="d2"></small></span></label>
   <input type="file" id="fr" hidden accept=".xlsx,.xlsm">
   <div id="pv" aria-live="polite"></div>
   <div class="bt" id="bt"><button type="button" class="cta" id="up"></button><button type="button" class="gh" id="no">Cancelar</button></div>
  </div>
+ <p class="m a" id="sv" hidden>Tu usuario puede consultar este mapa. Para cargarlo o corregirlo debe ingresar el Administrador/a de Contrato de la empresa.</p>
  <div class="cd" id="mp"></div>
 </section>
 </main>
@@ -1491,6 +1492,8 @@ if(!window.JSZip){const s=document.createElement('script');s.src='./jszip-3.10.1
 const nN=(n,s,p)=>`${n.toLocaleString('es-CL')} ${n===1?s:p||s+'s'}`,fe=d=>d?new Date(d).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'',ctr=c=>String(c.clave||'').split('|')[2]||'';
 let CO=[],LI={},CON=new Set(),C=null,DOC=null,SUB=[],EX=[],FU=[],MAL=[],M=null,ER='',OKM='',BUSY=0,REP=null;/* FU: Excel del mapa en pantalla; REP: el que se está reemplazando */
 const RED='No se pudo conectar. Revisa tu conexión a internet y vuelve a intentarlo.',ver=k=>['ld','ct','ap'].forEach(x=>$('#'+x).hidden=x!==k);
+$('.sub').innerHTML='<b>Empresas colaboradoras · División Ventanas.</b> '+(YO.carga.length?'Sube uno o varios Excel del mapa de procesos de tu contrato. Al publicarlos quedan incorporados al Mapa Único de Procesos de la División.':'Consulta el mapa de procesos de tu contrato. Solo el Administrador/a de Contrato de la empresa puede cargarlo o corregirlo.');
+if(!YO.carga.length){$('h1').textContent='Mapas de procesos';$('#cte').textContent='Elige el contrato para ver su mapa.'}
 async function ini(){$('#ld').innerHTML='Cargando tus contratos…';ver('ld');
  try{const[a,b,m]=await Promise.all([sb.from('procesos').select('id,clave,nombre,padre_id').eq('nivel',3),sb.from('eecc_lista').select('proceso_id,servicio'),sb.from('mapas_doc').select('proceso_id').not('proceso_id','is',null)]);if(a.error||b.error||m.error)throw a.error||b.error||m.error;
   LI={};b.data.forEach(r=>LI[r.proceso_id]=r);CON=new Set(m.data.map(x=>x.proceso_id));CO=a.data.sort((x,y)=>x.nombre.localeCompare(y.nombre,'es')||ctr(x).localeCompare(ctr(y)));
@@ -1507,7 +1510,8 @@ async function trae(){const{data:s,error:e1}=await sb.from('subprocesos').select
  const{data:d,error:e2}=await sb.from('mapas_doc').select('proceso_id,subproceso_id,data').or(`proceso_id.eq.${C.id}`+(SUB.length?`,subproceso_id.in.(${SUB.map(x=>x.id).join(',')})`:''));if(e2)throw e2;
  const m=(d||[]).find(x=>x.proceso_id===C.id);DOC=m?m.data:null;EX=(d||[]).filter(x=>x.subproceso_id)}
 function une(){M=null;if(!FU.length||!cambios())return;try{M=window.MapaExcel.juntar(FU);if(M.subs.length>40){M=null;ER='Los Excel suman más de 40 subprocesos. Quita alguno.'}}catch(e){console.error(e);ER='No se pudieron unir los Excel.'}}
-function pinta(){const l=LI[C.id]||{},P=pub(),ch=cambios(),pid=new Set(P.map(f=>f.id));$('#wn').textContent=C.nombre;$('#wc').innerHTML=`<b>Contrato ${esc(ctr(C))}</b>${l.servicio?' · '+esc(l.servicio):''}`;
+const carga=()=>YO.carga.includes(C.id);
+function pinta(){$('#ex').hidden=!carga();$('#sv').hidden=carga();const l=LI[C.id]||{},P=pub(),ch=cambios(),pid=new Set(P.map(f=>f.id));$('#wn').textContent=C.nombre;$('#wc').innerHTML=`<b>Contrato ${esc(ctr(C))}</b>${l.servicio?' · '+esc(l.servicio):''}`;
  $('#ut').textContent='Excel del contrato';$('#us').textContent=FU.length?'Puedes agregar más Excel, o reemplazar y quitar cada uno por separado. Todos forman un solo mapa.':'Usa la plantilla GCEO-MP-001. Puedes subir varios Excel a la vez: todos forman un solo mapa.';
  $('#fl').innerHTML=FU.map(f=>`<li><b>${esc(f.archivo)}${pid.has(f.id)?'':`<em>${f.rep?'Reemplaza al publicado':'Sin publicar'}</em>`}</b><small>${nN(f.subs.length,'subproceso')} · ${nN(f.nt,'tarea')}${pid.has(f.id)?' · publicado el '+fe(f.fecha):''}</small><span class="ac"><button type="button" class="lk" data-r="${esc(f.id)}">Reemplazar</button><button type="button" class="lk q" data-q="${esc(f.id)}">Quitar</button></span></li>`).join('')+MAL.map((x,i)=>`<li class="x"><b>${esc(x.n)}</b><small>No se agregó: ${esc(x.t)}</small><span class="ac"><button type="button" class="lk" data-d="${i}">Descartar</button></span></li>`).join('');
  $('#d1').textContent=BUSY===1?'Leyendo…':FU.length?'Agregar otro Excel':'Elegir Excel';$('#d2').textContent=BUSY===1?'':'Selecciona uno o varios, o arrástralos aquí (.xlsx)';
@@ -1593,7 +1597,7 @@ addEventListener('hashchange',()=>{if(location.hash.startsWith('#crear='))enlace
 /* menú de usuario */
 const cierra=()=>{$('#usm').hidden=true;$('#usr').setAttribute('aria-expanded','false')};
 $('#usr').addEventListener('click',e=>{e.stopPropagation();const m=$('#usm');if(!m.hidden)return cierra();if(!YO)return;
- const n=YO.tipo==='empresa'?`Empresa colaboradora · ${YO.contratos.length} contrato${YO.contratos.length===1?'':'s'}`:YO.admin?'Administra todos los mapas':YO.a_cargo.length?'Responsable de mapas':'Visualización';
+ const n=YO.tipo==='empresa'?(YO.carga.length?`Carga de mapas · ${YO.carga.length} contrato${YO.carga.length===1?'':'s'}`:'Visualización'):YO.admin?'Administra todos los mapas':YO.a_cargo.length?'Responsable de mapas':'Visualización';
  m.innerHTML=`<b>${esc(YO.nombre)}</b><p>${esc(YO.correo)}</p>${YO.cargo?`<p>${esc(YO.cargo)}</p>`:''}<span class="pf">${n}</span><button type="button" data-us="clave">Cambiar clave</button><button type="button" data-us="salir">Cerrar sesión</button>`;
  const r=$('#usr').getBoundingClientRect();m.hidden=false;m.style.top=(r.bottom+scrollY+8)+'px';m.style.left=Math.max(12,Math.min(r.right-290,innerWidth-302))+'px';$('#usr').setAttribute('aria-expanded','true');m.querySelector('button').focus()});
 document.addEventListener('click',e=>{if(!$('#usm').hidden&&!e.target.closest('#usm'))cierra()});
