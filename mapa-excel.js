@@ -162,12 +162,15 @@ function interpretar(hojas,archivo){
  return{archivo,subs:subs.map((x,i)=>({nombre:x.nombre,nt:nS[i]})),nt,sep,avisos:av,data:{v:4,header,macro:{todos:false},entradas,salidas,actividades:act,kpis,traz,subprocesos:[]}}}
 
 /* Varios Excel del mismo contrato se unen en un solo mapa */
-function unir(L){if(L.length===1)return L[0];
+function unir(L){L=L.map(m=>({sep:0,avisos:[],...m}));if(L.length===1)return L[0];
  const subs=[],data={...L[0].data,header:{...L[0].data.header},entradas:[],salidas:[],kpis:[],actividades:[]},avisos=[],obj=[];let sep=0;
- L.forEach(m=>{const map=m.subs.map(s=>{let i=subs.findIndex(x=>dea(x.nombre)===dea(s.nombre));if(i<0){subs.push({nombre:s.nombre,nt:0});i=subs.length-1}subs[i].nt+=s.nt;return i});
+ L.forEach(m=>{const map=m.subs.map(s=>{let i=subs.findIndex(x=>dea(x.nombre)===dea(s.nombre));if(i<0){subs.push({nombre:s.nombre,nt:0,de:0});i=subs.length-1}subs[i].nt+=s.nt;if(s.nt)subs[i].de++;return i});
   m.data.actividades.forEach(a=>data.actividades.push({...a,sp:map[a.sp],id:'a'+(data.actividades.length+1)}));
   const add=(k,q)=>m.data[k].forEach(x=>{const j=q(x);if(!data[k].some(y=>q(y)===j))data[k].push(x)});add('entradas',x=>dea(x.origen+'|'+x.entrada));add('salidas',x=>dea(x.salida+'|'+x.destino));add('kpis',x=>dea(x.nombre+'|'+x.indicador));
   const o=m.data.header.objetivo;if(o&&!obj.some(x=>dea(x)===dea(o)))obj.push(o);sep+=m.sep;m.avisos.forEach(a=>avisos.push(m.archivo+': '+a))});
+ subs.forEach(s=>{if(s.de>1)avisos.unshift(`El subproceso «${s.nombre}» viene en ${s.de} archivos: sus tareas quedarán juntas.`);delete s.de});
+ ['area','gerencia','superintendencia','fecha','nombre','dueno'].forEach(k=>{if(!data.header[k])data.header[k]=(L.find(m=>m.data.header[k])||{data:{header:{}}}).data.header[k]||''});
+ if(!(data.traz||[]).some(x=>x.nombre||x.cargo))data.traz=(L.find(m=>(m.data.traz||[]).some(x=>x.nombre||x.cargo))||L[0]).data.traz;
  data.header.objetivo=obj.join(' ');data.actividades=data.actividades.map((a,i)=>[a,i]).sort((x,y)=>x[0].sp-y[0].sp||x[1]-y[1]).map(x=>x[0]);
  return{archivo:L.map(m=>m.archivo).join(' + '),subs,nt:L.reduce((n,m)=>n+m.nt,0),sep,avisos,data}}
 
@@ -176,5 +179,7 @@ window.MapaExcel={Aviso,
    if(!/\.xls[xm]$/i.test(f.name))throw new Aviso(`«${f.name}» no es un Excel .xlsx.`);
    if(f.size>15*1024*1024)throw new Aviso(`«${f.name}» pesa más de 15 MB. Quita imágenes u hojas que no sean del mapa.`);
    try{L.push(interpretar(await abrir(await f.arrayBuffer()),f.name))}catch(e){if(e instanceof Aviso){if(files.length>1)throw new Aviso(`«${f.name}»: ${e.message}`);throw e}console.error(e);throw new Aviso(`No se pudo leer «${f.name}». Revisa que use la plantilla GCEO-MP-001.`)}}
-  return unir(L)}};
+  return this.juntar(L.map(m=>({...m,id:'x'+Math.random().toString(36).slice(2,10),fecha:new Date().toISOString()})))},
+ /* L: Excel ya leídos. Devuelve el mapa unido y, en fuentes, cada Excel por separado para poder reemplazarlo o quitarlo después */
+ juntar(L){const u=unir(L);return{...u,archivo:L.length===1?L[0].archivo:L.length+' Excel: '+L.map(m=>m.archivo).join(' + '),fuentes:L.map(({id,archivo,fecha,nt,subs,data})=>({id,archivo,fecha,nt,subs,data}))}}};
 })();
