@@ -1571,12 +1571,12 @@ async function entra(t){sb=cli(t);YO=await rpc(sb,'mup_sesion');if(!YO){salida(m
  {const p=YO.nombre.split(/\s+/).filter(x=>/^\p{L}/u.test(x));$('#usr').textContent=((p[0]||'?')[0]+((p.length>2?p[p.length-2]:p[1])||' ')[0]).toUpperCase().trim();$('#usr').setAttribute('aria-label','Usuario: '+YO.nombre);$('#usr').title=YO.nombre}
  if(emp)window.mupEmpresa($('#emp'),sb,YO);else window.mupPortal(sb,YO);return true}
 window.mupVencida=()=>salida('Tu sesión venció. Vuelve a ingresar.');
-/* enlace del correo: #crear=<usuario>.<código>. Si la clave se pidió desde el Reporte de Incidentes, al guardarla se vuelve allá */
+/* enlace del correo: #crear=<usuario>.<código>. Si la clave se pidió desde el Informe Flash, al guardarla se vuelve allá */
 const volver=d=>{const v=d&&d.volver;return typeof v==='string'&&/^\/informe_flash\/(#\/[a-z0-9\/-]*)?$/.test(v)?v:''};
 async function enlace(){const m=/^#crear=([0-9a-f-]{36})\.([0-9a-f]{20,80})$/i.exec(location.hash);if(!m)return false;try{history.replaceState(null,'',location.pathname)}catch(e){}
  modo('out');let d;try{d=await rpc(pub,'mup_invitacion',{p_id:m[1],p_codigo:m[2]})}catch(e){console.error(e);forma(false);msg('#acM',RED);return true}
- if(!d.ok){const v=volver(d);forma(false);msg('#acM',v?`Este enlace ya se usó o venció. <a href="${v}">Vuelve al Reporte de Incidentes</a> para ingresar o pedir uno nuevo.`:'Este enlace ya se usó o venció. Escribe tu usuario y pulsa «Solicitar clave» para recibir uno nuevo.');return true}
- INV={id:m[1],cod:m[2],correo:d.correo};$('#acQ').innerHTML=`${esc(d.nombre)}<br>Usuario: <b>${esc(d.correo)}</b>${volver(d)?'<br>Al guardarla entrarás al Reporte de Incidentes.':''}`;$('#acKU').value=d.correo;$('#ac1').value=$('#ac2').value='';msg('#acR','');forma(true);return true}
+ if(!d.ok){const v=volver(d);forma(false);msg('#acM',v?`Este enlace ya se usó o venció. <a href="${v}">Vuelve al Informe Flash</a> para ingresar o pedir uno nuevo.`:'Este enlace ya se usó o venció. Escribe tu usuario y pulsa «Solicitar clave» para recibir uno nuevo.');return true}
+ INV={id:m[1],cod:m[2],correo:d.correo};$('#acQ').innerHTML=`${esc(d.nombre)}<br>Usuario: <b>${esc(d.correo)}</b>${volver(d)?'<br>Al guardarla entrarás al Informe Flash.':''}`;$('#acKU').value=d.correo;$('#ac1').value=$('#ac2').value='';msg('#acR','');forma(true);return true}
 async function inicio(){if(!pub){modo('out');msg('#acM',RED);return}if(await enlace())return;const t=mem.g();if(!t){modo('out');return}
  try{await entra(t)}catch(e){console.error(e);modo('out');msg('#acM',RED)}}
 $('#acE').addEventListener('submit',async e=>{e.preventDefault();if(BUSY)return;msg('#acN','');const u=correo(),k=$('#acC').value.trim();
